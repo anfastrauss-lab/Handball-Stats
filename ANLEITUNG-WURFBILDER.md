@@ -92,6 +92,40 @@ notify pgrst, 'reload schema';
 
 Ohne die Spalte werden die Würfe trotzdem gespeichert, nur ohne Laufweg. Das Tool zeigt dann einen Hinweis.
 
+## Nachtrag: Videoanalyse
+
+Für den Import der Videoanalyse (Spiideo) braucht die Tabelle zusätzliche Spalten. Führe dafür im SQL Editor diesen Text einmal aus. Er ist gefahrlos: Bestehende Würfe bleiben erhalten und bekommen die Quelle «erfasst».
+
+```sql
+alter table public.wuerfe add column if not exists quelle          text not null default 'erfasst'; -- 'erfasst' oder 'videoanalyse'
+alter table public.wuerfe add column if not exists halbzeit        smallint;
+alter table public.wuerfe add column if not exists minute          smallint;
+alter table public.wuerfe add column if not exists zone_sicherheit text;     -- sicher, mittel, unsicher
+alter table public.wuerfe add column if not exists laufweg_text    text;     -- z. B. «von RR zur Mitte gezogen»
+alter table public.wuerfe add column if not exists lauf_sicherheit text;     -- sicher, mittel, unsicher
+alter table public.wuerfe add column if not exists abwurfbereich   text;     -- Rückraum links/Mitte/rechts, Nahwurf …, Aussen …, 7 m
+alter table public.wuerfe add column if not exists tempo           text;     -- Positionsangriff, Tempogegenstoss, schnelle Mitte, schneller Angriff, 7 m
+alter table public.wuerfe add column if not exists spielsituation  text;     -- z. B. 6 gegen 6, Thun 7 gegen 6
+alter table public.wuerfe add column if not exists leeres_tor      boolean not null default false;
+alter table public.wuerfe add column if not exists im_torbild      boolean;
+alter table public.wuerfe add column if not exists bemerkung       text;
+alter table public.wuerfe add column if not exists spiideo_game_id text;
+alter table public.wuerfe add column if not exists wurf_nr         integer;
+create index if not exists wuerfe_quelle on public.wuerfe (quelle);
+notify pgrst, 'reload schema';
+```
+
+Die Rechte bleiben wie sie sind. Solange die Spalten fehlen, bricht der Import mit einem Hinweis ab und importiert nichts.
+
+### Videoanalyse importieren
+
+- Im Reiter «Wurfbilder», Bereich «Videoanalyse», mit dem Knopf «Videoanalyse importieren (JSON)» eine Datei im Format `videoanalyse-v1` wählen.
+- Die Seite sucht zu jedem Wurf das Spiel (Datum ±1 Tag und beide Teams), das Team, den Werfer (Rückennummer, sonst Nachname) und den Torhüter (Nachname).
+- Ein zweiter Import derselben Spiele ersetzt den ersten. Es entstehen keine doppelten Würfe.
+- Danach steht ein Bericht da: Würfe pro Spiel und was nicht zugeordnet werden konnte.
+- Die Würfe erscheinen auch in der Auswertung, in der Gegner-Vorbereitung und im PDF, gekennzeichnet als «Video».
+- Die JSON-Datei gehört nicht ins Repository (es ist öffentlich), nur in den Zentralspeicher.
+
 ## So funktioniert der Reiter
 
 - **Erfassen:** Spiel wählen (kommende Spiele aus dem Spielplan für die Erfassung an der Linie, gespielte Spiele für das Video). Dann pro Wurf: Werfer antippen, Position auf dem Feld antippen, Ziel im Tor antippen, Ergebnis antippen. Mit dem Ergebnis ist der Wurf gespeichert. Bei «Vorbei» und «Geblockt» braucht es kein Ziel im Tor. Wer im Tor steht, wählst du oben einmal aus (bei Wechsel neu wählen).
