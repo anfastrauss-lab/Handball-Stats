@@ -247,6 +247,8 @@ td .lg { margin-left: 0; }
 .vascroll { overflow-x: auto; -webkit-overflow-scrolling: touch; } .vascroll table { min-width: 100%; } .vascroll td, .vascroll th { white-space: nowrap; }
 .vabadge { display: inline-block; padding: 0 5px; border-radius: 4px; border: 1px solid var(--ink-2); color: var(--ink-2); font-size: 11px; font-weight: 700; line-height: 15px; vertical-align: 1px; }
 .vareport ul { margin: 4px 0; padding-left: 18px; } .vafile { display: none; }
+svg.court .fzline { stroke: var(--ink-2); stroke-width: 1px; stroke-dasharray: 2 3; opacity: .45; vector-effect: non-scaling-stroke; }
+svg.court .fzpick { cursor: pointer; } svg.court .fzpick.on { fill: var(--signal); }
 @media (max-width: 900px) { .wsgrid { grid-template-columns: 1fr 1fr; grid-template-areas: "top top" "sh sh" "sit sit" "court goal" "act act"; } }
 @media (max-width: 1200px) { body.wslive .topbar { position: static; } }
 @media (max-width: 640px) { .wsana { grid-template-columns: 1fr; } .wsprep { grid-template-columns: 1fr; } .wscap { padding: 10px; } .wsgrid { gap: 8px; } .wsshooters { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; } .wsp { min-height: 40px; padding: 6px 5px; font-size: 13px; } .wsp b { min-width: 18px; } .wsstep { font-size: 13px; margin-bottom: 2px; } .chipbtn { min-height: 32px; padding: 4px 9px; font-size: 13px; } .wsres .btn { min-height: 46px; padding: 6px 2px; } .wsres .btn.secondary { font-size: 13px; } .wsatk button { font-size: 14px; } .wsart, .wsa-sit { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 4px; padding-bottom: 2px; scrollbar-width: none; } .wsart .chipbtn, .wsa-sit .chipbtn { flex: 0 0 auto; } .wstw select { padding: 6px 8px; } }
@@ -3243,7 +3245,7 @@ const wsZoneTxt = (z) => (z ? (z[0] === 'm' && z[1] === 'm' ? 'Mitte' : WS_ROW[z
 const wsResTxt = (r) => (WS_RES.find((x) => x[0] === r) || [r, r])[1];
 const WS_LOCAL = 'scouting.wuerfe';
 function wsBlank(sit) { return { pid: null, nr: null, name: '', unknown: false, x: null, y: null, zov: '', gx: null, gy: null, sit: sit || 'position', art: '' }; }
-state.ws = { sub: lsGet('scouting.wsub', 'erfassen'), q: '', pickMode: lsGet('scouting.wspickmode', 'spiel'), freeQ: '', tws: { home: '', away: '' }, pick: false, store: 'local', note: '', shots: [], loaded: false, game: '', atk: 'home', tw: '', cur: wsBlank(), allLeagues: null, persp: lsGet('scouting.wspersp', 'werfer'), ana: { kind: 'werfer', team: '', id: '', sit: '' }, prep: lsGet('scouting.wsprep', ''), msg: '', quelle: lsGet('scouting.wsquelle', ''), va: { team: '', sp: '', art: 'std', ab: '', tempo: '', erg: '', spiel: '', sicher: '', report: null } };
+state.ws = { sub: lsGet('scouting.wsub', 'erfassen'), q: '', pickMode: lsGet('scouting.wspickmode', 'spiel'), freeQ: '', tws: { home: '', away: '' }, pick: false, store: 'local', note: '', shots: [], loaded: false, game: '', atk: 'home', tw: '', cur: wsBlank(), allLeagues: null, persp: lsGet('scouting.wspersp', 'werfer'), ana: { kind: 'werfer', team: '', id: '', sit: '' }, prep: lsGet('scouting.wsprep', ''), msg: '', quelle: lsGet('scouting.wsquelle', ''), va: { team: '', sp: '', art: 'std', ab: '', tempo: '', erg: '', spiel: '', sicher: '', fz: '', hlZone: null, hlShot: null, report: null } };
 const wsTopLeague = (d, gid) => /QHL|NLA|NLB|SPL|Mobiliar/i.test(ligaKey(d.groups[gid] || { name: '' }));
 
 // ---- Speicher: Zentralspeicher (Tabelle «wuerfe») oder dieser Browser ----
@@ -3737,6 +3739,9 @@ const vaSur = (n) => norm(splitName(n).sur);
 const vaPk = (s) => (s.player_id ? 'p' + s.player_id : 'n' + norm(s.spieler || '?'));
 const vaName = (s) => (s.spieler ? splitName(s.spieler).sur : 'unbekannt');
 const vaPct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+// Feldzone aus dem Abwurfort: 9 m = an oder hinter der 9-m-Linie, 6 m = davor; mitte = 5 m breit vor dem Tor
+const VA_FZ = ['9 m links', '9 m mitte', '9 m rechts', '6 m links', '6 m mitte', '6 m rechts'];
+const vaFz = (s) => { if (vaIs7(s)) return '7 m'; if (s.x == null || s.y == null) return ''; const x = +s.x, px = Math.min(Math.max(x, 85), 115); return (Math.hypot(x - px, +s.y) >= 90 ? '9 m ' : '6 m ') + (x < 75 ? 'links' : x > 125 ? 'rechts' : 'mitte'); };
 function vaFindPlayer(ros, name, nr) {
   const sur = norm(String(name || '').trim()), bySur = sur ? ros.filter((p) => vaSur(p.name) === sur || norm(p.name).split(/\s+/).includes(sur)) : [];
   const byNr = nr != null && nr !== '' ? ros.filter((p) => Number(p.nr) === Number(nr)) : [];
@@ -3878,7 +3883,7 @@ function vaView(d) {
   const nur7 = new Set(); { const by = new Map(); for (const s of TS) { const k = vaPk(s); by.set(k, (by.get(k) || []).concat(s)); } for (const [k, L] of by) { const mp = metaSp(L[0]); if ((mp && mp.nur_7m) || L.every(vaIs7)) nur7.add(k); } }
   const artOk = (s) => (va.art === 'alle' ? true : va.art === 'feld' ? !vaIs7(s) : va.art === '7m' ? vaIs7(s) : nur7.has(vaPk(s)) ? vaIs7(s) : !vaIs7(s));
   const ergOk = (s) => !va.erg || (va.erg === 'daneben' ? ['vorbei', 'pfosten', 'block'].includes(s.ergebnis) : s.ergebnis === va.erg);
-  const pass = (s, ohneSp) => (ohneSp || !va.sp || vaPk(s) === va.sp) && artOk(s) && ergOk(s) && (!va.ab || s.abwurfbereich === va.ab) && (!va.tempo || (va.tempo === 'pos' ? s.tempo === 'Positionsangriff' : VA_TEMPO.includes(s.tempo))) && (!va.spiel || String(s.game_id) === va.spiel) && (!va.sicher || ['sicher', 'mittel'].includes(s.zone_sicherheit));
+  const pass = (s, skip) => (skip === 'sp' || !va.sp || vaPk(s) === va.sp) && (skip === 'fz' || !va.fz || vaFz(s) === va.fz) && artOk(s) && ergOk(s) && (!va.ab || s.abwurfbereich === va.ab) && (!va.tempo || (va.tempo === 'pos' ? s.tempo === 'Positionsangriff' : VA_TEMPO.includes(s.tempo))) && (!va.spiel || String(s.game_id) === va.spiel) && (!va.sicher || ['sicher', 'mittel'].includes(s.zone_sicherheit));
   const L = TS.filter((s) => pass(s)), IB = L.filter(vaInBild);
   const cnt = (A, f) => { const m = {}; for (const s of A) { const k = f(s); if (k) m[k] = (m[k] || 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
   const tore = (A) => A.filter((s) => s.ergebnis === 'tor').length;
@@ -3906,31 +3911,58 @@ function vaView(d) {
     sel('tempo', 'Angriffsart', [['', 'Alle'], ['pos', 'Positionsangriff'], ['tempo', 'Tempo (Gegenstoss, schnelle Mitte, schneller Angriff)']]),
     sel('erg', 'Ergebnis', [['', 'alle'], ['tor', 'Tor'], ['parade', 'gehalten'], ['daneben', 'daneben (inkl. Pfosten, geblockt)']]),
     sel('spiel', 'Spiel', [['', 'alle Spiele']].concat(G.map((g) => [g.id, fmtDate(g.datum) + ' gegen ' + g.gegner]))),
+    sel('fz', 'Feldzone', [['', 'alle']].concat(VA_FZ.concat(['7 m']).map((z) => [z, z]))),
     sel('sicher', 'Sicherheit Torzone', [['', 'alle'], ['sm', 'nur sicher und mittel']]))));
   // Kennzahlen
   const par = L.filter((s) => s.ergebnis === 'parade').length, dan = L.filter((s) => ['vorbei', 'pfosten', 'block'].includes(s.ergebnis)).length;
   const kpi = (v, l) => vaEl('div', {}, vaEl('b', {}, String(v)), vaEl('span', {}, l));
   root.append(vaEl('div', { class: 'vakpis' }, kpi(L.length, 'Würfe'), kpi(tore(L), 'Tore'), kpi(vaPct(tore(L), L.length) + ' %', 'Trefferquote'), kpi(par, 'gehalten'), kpi(dan, 'daneben/geblockt'), kpi(IB.length, 'im Torbild')));
-  // Torbild 3×3 und Abwurforte
+  // Torbild 3×3 und Abwurforte, gegenseitig anklickbar
+  const hlS = va.hlShot != null ? L.find((s) => String(s.id) === String(va.hlShot)) || null : null; if (!hlS) va.hlShot = null;
+  if (va.hlZone && !IB.some((s) => s.tor_zone === va.hlZone)) va.hlZone = null;
+  const selZ = hlS ? (vaInBild(hlS) ? hlS.tor_zone : '') : va.hlZone || '', anySel = !!hlS || !!va.hlZone;
+  const inSel = (s) => (hlS ? s === hlS : !!va.hlZone && vaInBild(s) && s.tor_zone === va.hlZone);
   const cells = {}; for (const s of IB) { const c = (cells[s.tor_zone] ||= { n: 0, tor: 0 }); c.n++; if (s.ergebnis === 'tor') c.tor++; }
   const max = Math.max(1, ...Object.values(cells).map((c) => c.n));
-  const goal = vaEl('svg', { class: 'goal', viewBox: '-14 -14 328 228', role: 'img', 'aria-label': 'Tor mit 3×3 Zonen' });
+  const goal = vaEl('svg', { class: 'goal', viewBox: '-14 -14 328 228', role: 'img', 'aria-label': 'Tor mit 3×3 Zonen. Ein Feld antippen zeigt die Abwurforte dieser Würfe.' });
   ['o', 'm', 'u'].forEach((r, ri) => ['l', 'm', 'r'].forEach((c, ci) => {
-    const v = cells[r + c], x = (mir ? 2 - ci : ci) * 100, y = ri * (200 / 3);
-    goal.append(vaEl('rect', { x, y: y.toFixed(1), width: 100, height: (200 / 3).toFixed(1), class: 'gcell', style: 'fill-opacity:' + (v ? (0.12 + 0.6 * v.n / max).toFixed(2) : 0) }));
-    if (v) goal.append(vaEl('text', { x: x + 50, y: (y + 32).toFixed(1), class: 'gbig' }, v.tor + '/' + v.n), vaEl('text', { x: x + 50, y: (y + 52).toFixed(1), class: 'gsub' }, vaPct(v.n, IB.length) + ' %'));
+    const z = r + c, v = cells[z], x = (mir ? 2 - ci : ci) * 100, y = ri * (200 / 3);
+    goal.append(vaEl('rect', { x, y: y.toFixed(1), width: 100, height: (200 / 3).toFixed(1), class: 'gcell' + (v ? ' zpick' : '') + (selZ === z ? ' zsel' : ''), style: 'fill-opacity:' + (v ? (0.12 + 0.6 * v.n / max).toFixed(2) : 0), 'data-vagz': v ? z : null }));
+    if (v) goal.append(vaEl('text', { x: x + 50, y: (y + 32).toFixed(1), class: 'gbig', style: 'pointer-events:none' }, v.tor + '/' + v.n), vaEl('text', { x: x + 50, y: (y + 52).toFixed(1), class: 'gsub', style: 'pointer-events:none' }, vaPct(v.n, IB.length) + ' %'));
   }));
-  goal.append(vaEl('rect', { x: 0, y: 0, width: 300, height: 200, class: 'gframe' }));
+  goal.append(vaEl('rect', { x: 0, y: 0, width: 300, height: 200, class: 'gframe', style: 'pointer-events:none' }));
   const weg = cnt(L.filter((s) => !vaInBild(s)), (s) => (s.leeres_tor ? 'leeres Tor' : s.ergebnis === 'block' ? 'geblockt' : !/^[omu][lmr]$/.test(s.tor_zone || '') ? 'ohne Torzone' : 'nicht im Torbild'));
   const heber = IB.filter((s) => /heber|aufsetzer/i.test((s.art || '') + ' ' + (s.bemerkung || ''))).length;
   const persp = vaEl('div', { class: 'seg', style: 'margin:0 0 8px' }, vaEl('button', { 'data-wspersp': 'werfer', 'aria-pressed': String(!mir) }, 'Sicht Werfer'), vaEl('button', { 'data-wspersp': 'tw', 'aria-pressed': String(mir) }, 'Sicht Torhüter'));
-  const court = vaEl('svg', { class: 'court', viewBox: '0 0 200 140', role: 'img', 'aria-label': 'Abwurforte auf dem Spielfeld' }, vaEl('rect', { x: 0, y: 0, width: 200, height: 140, class: 'cbg' }), vaEl('polyline', { points: dLine(60), class: 'l6' }), vaEl('polyline', { points: dLine(90), class: 'l9' }), vaEl('line', { x1: 96, y1: 70, x2: 104, y2: 70, class: 'l7' }), vaEl('line', { x1: 85, y1: 1.5, x2: 115, y2: 1.5, class: 'lgoal' }));
+  const court = vaEl('svg', { class: 'court', viewBox: '0 0 200 140', role: 'img', 'aria-label': 'Abwurforte auf dem Spielfeld. Einen Punkt antippen zeigt das Ziel im Tor.' }, vaEl('rect', { x: 0, y: 0, width: 200, height: 140, class: 'cbg' }), vaEl('polyline', { points: dLine(60), class: 'l6' }), vaEl('polyline', { points: dLine(90), class: 'l9' }), vaEl('line', { x1: 96, y1: 70, x2: 104, y2: 70, class: 'l7' }), vaEl('line', { x1: 85, y1: 1.5, x2: 115, y2: 1.5, class: 'lgoal' }),
+    vaEl('line', { x1: 75, y1: 0, x2: 75, y2: 140, class: 'fzline' }), vaEl('line', { x1: 125, y1: 0, x2: 125, y2: 140, class: 'fzline' }));
+  // Feldzonen: Zahl Tore/Würfe, antippen filtert
+  const LF = TS.filter((s) => pass(s, 'fz')), FZP = { '9 m links': [37, 132], '9 m mitte': [100, 132], '9 m rechts': [163, 132], '6 m links': [40, 60], '6 m mitte': [100, 82], '6 m rechts': [160, 60] };
+  for (const [fz, [x, y]] of Object.entries(FZP)) { const A = LF.filter((s) => vaFz(s) === fz); if (A.length) court.append(vaEl('text', { x, y, class: 'ztxt fzpick' + (va.fz === fz ? ' on' : ''), 'data-vafz': fz }, vaEl('title', {}, fz + ': antippen filtert auf diese Zone'), tore(A) + '/' + A.length)); }
   const onCourt = L.filter((s) => s.x != null && s.y != null && !vaIs7(s));
-  for (const s of onCourt) court.append(vaEl('circle', { cx: (+s.x).toFixed(1), cy: (+s.y).toFixed(1), r: 2.6, class: 'dot ' + wsDotCls(s) }, vaEl('title', {}, (s.nr ? s.nr + ' ' : '') + vaName(s) + ' · ' + (s.zone || '?') + ' → ' + (s.abwurfbereich || '?') + ' · ' + wsResTxt(s.ergebnis) + (vaZt(s.tor_zone) ? ' · ' + vaZt(s.tor_zone) : ''))));
+  for (const s of onCourt) {
+    const cx = (+s.x).toFixed(1), cy = (+s.y).toFixed(1), on = anySel && inSel(s);
+    if (on) court.append(vaEl('circle', { cx, cy, r: 5.5, class: 'hlring' }));
+    court.append(vaEl('circle', { cx, cy, r: 2.6, class: 'dot ' + wsDotCls(s) + (anySel && !on ? ' dim' : '') }), vaEl('circle', { cx, cy, r: 5, class: 'hit', 'data-vasid': s.id }, vaEl('title', {}, (s.nr ? s.nr + ' ' : '') + vaName(s) + ' · ' + (s.zone || '?') + ' → ' + (s.abwurfbereich || '?') + ' · ' + wsResTxt(s.ergebnis) + (vaZt(s.tor_zone) ? ' · ' + vaZt(s.tor_zone) : ''))));
+  }
+  // Auswahl beschreiben
+  let info = null;
+  const clear = vaEl('button', { class: 'linkbtn small', 'data-vahl': '' }, 'Auswahl aufheben');
+  if (hlS) info = vaEl('div', { class: 'notice wshl' }, vaEl('span', { class: 'lg ' + wsDotCls(hlS) }), ' ', vaEl('b', {}, (hlS.nr ? hlS.nr + ' ' : '') + vaName(hlS)), ': ' + (hlS.zone || '?') + ' → ' + (hlS.abwurfbereich || '?') + ', ' + wsResTxt(hlS.ergebnis) + (vaZt(hlS.tor_zone) ? ', nach ' + vaZt(hlS.tor_zone) + (hlS.zone_sicherheit ? ' (' + hlS.zone_sicherheit + ')' : '') : '') + (hlS.tw_name ? ', im Tor ' + splitName(hlS.tw_name).sur : hlS.leeres_tor ? ', leeres Tor' : '') + '. ',
+    vaEl('span', { class: 'small muted' }, (hlS.minute != null ? hlS.minute + '. Minute, ' : '') + fmtDate(hlS.datum) + ' gegen ' + (hlS.tw_team || '') + (hlS.laufweg_text ? ' · Laufweg: ' + hlS.laufweg_text : '') + (hlS.art ? ' · ' + hlS.art : '') + (vaInBild(hlS) ? '' : ' · nicht im Torbild')), ' ', clear);
+  else if (va.hlZone) {
+    const A = IB.filter((s) => s.tor_zone === va.hlZone), seven = A.filter(vaIs7).length, by = cnt(A, (s) => vaName(s)).map(([k, n]) => k + ' ' + n).join(', '), fr = cnt(A.filter((s) => !vaIs7(s)), vaFz).map(([k, n]) => k + ' ' + n).join(', ');
+    info = vaEl('div', { class: 'notice wshl' }, 'Feld ', vaEl('b', {}, vaZt(va.hlZone)), ' (Sicht Werfer): ' + A.length + ' Würfe, ' + tore(A) + ' Tore, ' + A.filter((s) => s.ergebnis === 'parade').length + ' gehalten. Werfer: ' + by + '.' + (fr ? ' Von: ' + fr + '.' : '') + ' Auf dem Feld markiert, die anderen Würfe sind ausgeblendet.' + (seven ? ' ' + seven + ' davon 7 m, die stehen nicht auf dem Feld.' : '') + ' ', clear);
+  }
+  if (info) root.append(info);
   root.append(vaEl('div', { class: 'vagrid' },
-    vaCard('Wohin geworfen wird', persp, vaSmall('Pro Feld: Tore/Würfe und Anteil aller Würfe im Torbild. Je dunkler, desto mehr Würfe. Würfe daneben oder an den Pfosten zählen in der Zone, an der sie vorbeigingen. ' + (mir ? 'Sicht Torhüter (gespiegelt).' : 'Sicht Werfer.')), goal,
-      vaEl('p', { class: 'small muted', style: 'margin:6px 0 0' }, IB.length + ' Würfe im Torbild.' + (weg.length ? ' Nicht im Torbild: ' + weg.map(([k, n]) => k + ' ' + n).join(', ') + '.' : '') + (heber ? ' Davon Heber oder Aufsetzer: ' + heber + '.' : ''))),
-    vaCard('Abwurforte', vaSmall('Farbe nach Ergebnis. Mit der Maus auf einen Punkt zeigen: Nummer, Spieler, Weg, Ergebnis und Zone.' + (L.length - onCourt.length ? ' ' + (L.length - onCourt.length) + ' Würfe (7 m oder ohne Ort) sind nicht eingezeichnet.' : '')), court, vaEl('p', { class: 'small muted wslegend' }, vaEl('span', { class: 'lg g' }), ' Tor ', vaEl('span', { class: 'lg s' }), ' gehalten ', vaEl('span', { class: 'lg o' }), ' Pfosten, vorbei oder geblockt'))));
+    vaCard('Wohin geworfen wird', persp, vaSmall('Pro Feld: Tore/Würfe und Anteil aller Würfe im Torbild. Je dunkler, desto mehr Würfe. Ein Feld antippen zeigt rechts, von wo diese Würfe kamen. ' + (mir ? 'Sicht Torhüter (gespiegelt).' : 'Sicht Werfer.')), goal,
+      vaEl('p', { class: 'small muted', style: 'margin:6px 0 0' }, IB.length + ' Würfe im Torbild.' + (weg.length ? ' Nicht im Torbild: ' + weg.map(([k, n]) => k + ' ' + n).join(', ') + '.' : '') + (heber ? ' Davon Heber oder Aufsetzer: ' + heber + '.' : '') + ' Würfe daneben oder an den Pfosten zählen in der Zone, an der sie vorbeigingen.')),
+    vaCard('Abwurforte', vaSmall('Einen Punkt antippen zeigt links, wohin der Ball ging. Die Zahlen sind Tore/Würfe pro Feldzone (9 m und 6 m, je links, mitte, rechts); antippen filtert auf diese Zone.' + (L.length - onCourt.length ? ' ' + (L.length - onCourt.length) + ' Würfe (7 m oder ohne Ort) sind nicht eingezeichnet.' : '')), court, vaEl('p', { class: 'small muted wslegend' }, vaEl('span', { class: 'lg g' }), ' Tor ', vaEl('span', { class: 'lg s' }), ' gehalten ', vaEl('span', { class: 'lg o' }), ' Pfosten, vorbei oder geblockt'))));
+  // Nach Feldzone
+  const fzRows = VA_FZ.concat(['7 m']).map((fz) => { const A = LF.filter((s) => vaFz(s) === fz), z = cnt(A.filter(vaInBild), (s) => s.tor_zone)[0]; return A.length ? [fz, A.length, tore(A), vaPct(tore(A), A.length) + ' %', A.filter((s) => s.ergebnis === 'parade').length, z ? vaZt(z[0]) + ' (' + z[1] + ')' : '–'] : null; }).filter(Boolean);
+  root.append(vaCard('Nach Feldzone', vaSmall('9 m = Abwurf an oder hinter der 9-m-Linie, 6 m = zwischen 6-m- und 9-m-Linie. Links, mitte, rechts aus Sicht des Werfers (mitte = 5 m breit vor dem Tor). Mit dem Filter «Feldzone» oder einem Tipp auf die Zahl im Feld zeigst du nur eine Zone.'),
+    vaTable(['Feldzone', 'Würfe', 'Tore', 'Quote', 'gehalten', 'Häufigste Torzone'], fzRows, { left: [0, 5] })));
   // Muster «von wo wohin»
   const hw = (A, i, keys) => keys.map((k) => k + ' ' + A.filter((s) => s.tor_zone[i] === k).length).join(' · ');
   const GR = vaGroups(L).sort((a, b) => a.name.localeCompare(b.name, 'de') || b.all.length - a.all.length);
@@ -3943,7 +3975,7 @@ function vaView(d) {
     vaCard('Wann geworfen wird', vaSmall('Würfe und Tore je 10 Spielminuten.'), vaTable(['Minute', 'Würfe', 'Tore', 'Quote'], bins)),
     vaCard('Angriffsart', vaSmall('Tempo = Tempogegenstoss, schnelle Mitte und schneller Angriff.'), vaTable(['Angriffsart', 'Würfe', 'Tore', 'Quote', 'Häufigste Zone'], tempi, { left: [0, 4] }))));
   // Spieler im Vergleich (alle Filter ausser Spieler)
-  const LP = TS.filter((s) => pass(s, true)), agg = new Map(aggregate(d, { role: 'F', group: [], team: va.team }).map((a) => [String(a.id), a.goals]));
+  const LP = TS.filter((s) => pass(s, 'sp')), agg = new Map(aggregate(d, { role: 'F', group: [], team: va.team }).map((a) => [String(a.id), a.goals]));
   const spRows = cnt(LP, vaPk).map(([k]) => { const A = LP.filter((s) => vaPk(s) === k), s = A[0], mp = metaSp(s), z = cnt(A.filter(vaInBild), (x) => x.tor_zone)[0];
     const st = mp && mp.saisontore != null ? mp.saisontore : s.player_id && agg.has(String(s.player_id)) ? agg.get(String(s.player_id)) : '–';
     return [vaName(s) + (s.nr ? ' (' + s.nr + ')' : '') + (nur7.has(k) ? ' · 7 m' : ''), st, A.length, tore(A), vaPct(tore(A), A.length) + ' %', A.filter((x) => x.ergebnis === 'parade').length, A.filter((x) => ['vorbei', 'pfosten', 'block'].includes(x.ergebnis)).length, z ? vaZt(z[0]) + ' (' + z[1] + ')' : '–', A.filter(vaInBild).length, new Set(A.map((x) => String(x.game_id))).size]; });
@@ -3952,9 +3984,10 @@ function vaView(d) {
   // Alle Würfe
   const AL = L.slice().sort((a, b) => String(b.datum).localeCompare(String(a.datum)) || (+a.halbzeit || 0) - (+b.halbzeit || 0) || (+a.minute || 0) - (+b.minute || 0));
   root.append(vaEl('details', { class: 'card' }, vaEl('summary', {}, vaEl('b', {}, 'Alle Würfe'), ' ', vaEl('span', { class: 'small muted' }, L.length + ' Würfe mit den gewählten Filtern')),
-    vaTable(['Spiel', 'Minute', 'Spieler', 'Ergebnis', 'Torhüter', 'Torzone', 'Sicherheit Zone', 'Ausgangsposition', 'Laufweg', 'Abwurfbereich', 'Distanz m', 'Wurfart', 'Angriffsart', 'Spielsituation', 'Sicherheit Laufweg', 'Bemerkung'],
-      AL.map((s) => [fmtDate(s.datum) + ' gegen ' + (s.tw_team || ''), s.minute != null ? s.minute + '.' : '–', (s.nr ? s.nr + ' ' : '') + vaName(s), wsResTxt(s.ergebnis), s.tw_name ? splitName(s.tw_name).sur : s.leeres_tor ? 'leeres Tor' : '–', vaZt(s.tor_zone) || '–', s.zone_sicherheit || '–', WS_ZONES[s.zone] || s.zone || '–', s.laufweg_text || '–', s.abwurfbereich || '–', s.y != null ? nf(+s.y / 10, 1) : '–', s.art || '–', s.tempo || '–', s.spielsituation || '–', s.lauf_sicherheit || '–', s.bemerkung || '']),
-      { left: [0, 2, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15] })));
+    vaTable(['Spiel', 'Minute', 'Spieler', 'Ergebnis', 'Torhüter', 'Torzone', 'Sicherheit Zone', 'Feldzone', 'Ausgangsposition', 'Laufweg', 'Abwurfbereich', 'Distanz m', 'Wurfart', 'Angriffsart', 'Spielsituation', 'Sicherheit Laufweg', 'Bemerkung'],
+      AL.map((s) => [fmtDate(s.datum) + ' gegen ' + (s.tw_team || ''), s.minute != null ? s.minute + '.' : '–', (s.nr ? s.nr + ' ' : '') + vaName(s), wsResTxt(s.ergebnis), s.tw_name ? splitName(s.tw_name).sur : s.leeres_tor ? 'leeres Tor' : '–', vaZt(s.tor_zone) || '–', s.zone_sicherheit || '–', vaFz(s) || '–', WS_ZONES[s.zone] || s.zone || '–', s.laufweg_text || '–', s.abwurfbereich || '–', s.y != null ? nf(+s.y / 10, 1) : '–', s.art || '–', s.tempo || '–', s.spielsituation || '–', s.lauf_sicherheit || '–', s.bemerkung || '']),
+      { left: [0, 2, 3, 4, 5, 7, 8, 9, 10, 12, 13, 14, 16] })));
+  root.append(vaReport(L, IB));
   // Methode
   root.append(vaEl('details', { class: 'card' }, vaEl('summary', {}, vaEl('b', {}, 'So ist die Auswertung entstanden')),
     vaEl('ul', { class: 'small' }, [
@@ -4001,11 +4034,49 @@ window.wsNaechsteSpiele = (teamName) => {
     .sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 20)
     .map((f) => ({ datum: f.date, heim: f.homeName, gast: f.awayName, liga: ligaKey(d.groups[f.groupId] || { name: '' }), game_id: f.gameId }));
 };
+// Kurzer Analysebericht in Worten (aus den gefilterten Würfen)
+function vaReport(L, IB) {
+  const cnt = (A, f) => { const m = {}; for (const s of A) { const k = f(s); if (k) m[k] = (m[k] || 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+  const tore = (A) => A.filter((s) => s.ergebnis === 'tor').length, par = (A) => A.filter((s) => s.ergebnis === 'parade').length, out = [];
+  if (!L.length) return vaCard('Kurzbericht', vaSmall('Mit diesen Filtern gibt es keine Würfe.'));
+  out.push(L.length + ' Würfe, ' + tore(L) + ' Tore (' + vaPct(tore(L), L.length) + ' %). Der Torhüter hält ' + par(L) + ' Würfe, das sind ' + vaPct(par(L), tore(L) + par(L)) + ' % der Würfe aufs Tor.');
+  if (IB.length >= 5) {
+    const share = (i, k) => vaPct(IB.filter((s) => s.tor_zone[i] === k).length, IB.length);
+    const H = [['unten', share(0, 'u')], ['mitte', share(0, 'm')], ['oben', share(0, 'o')]].sort((a, b) => b[1] - a[1]);
+    const S = [['links', share(1, 'l')], ['mitte', share(1, 'm')], ['rechts', share(1, 'r')]].sort((a, b) => b[1] - a[1]), tw = { links: 'rechte', rechts: 'linke' };
+    out.push('Höhe: ' + H.map(([k, p]) => k + ' ' + p + ' %').join(', ') + '.' + (H[0][1] >= 45 ? ' Die Bälle kommen vor allem ' + H[0][0] + '.' : ' Keine klare Höhe.'));
+    out.push('Seite aus Sicht Werfer: ' + S.map(([k, p]) => k + ' ' + p + ' %').join(', ') + '.' + (S[0][1] >= 45 && S[0][0] !== 'mitte' ? ' Für den Torhüter also eher auf seine ' + tw[S[0][0]] + ' Seite.' : ''));
+    const z = cnt(IB, (s) => s.tor_zone); out.push('Häufigste Zielzonen: ' + z.slice(0, 3).map(([k, n]) => vaZt(k) + ' (' + n + ')').join(', ') + '.');
+  }
+  const F = L.filter((s) => !vaIs7(s)), fz = cnt(F, vaFz).filter(([k]) => k).map(([k, n]) => { const A = F.filter((s) => vaFz(s) === k); return { k, n, q: vaPct(tore(A), n) }; });
+  if (fz.length) {
+    out.push('Die meisten Würfe kommen aus ' + fz[0].k + ' (' + fz[0].n + ' Würfe, ' + fz[0].q + ' %).' + (fz[1] ? ' Danach ' + fz[1].k + ' (' + fz[1].n + ', ' + fz[1].q + ' %).' : ''));
+    const big = fz.filter((x) => x.n >= 5).sort((a, b) => b.q - a.q);
+    if (big.length >= 2) out.push('Am gefährlichsten aus ' + big[0].k + ' (' + big[0].q + ' %), am schwächsten aus ' + big[big.length - 1].k + ' (' + big[big.length - 1].q + ' %).');
+  }
+  const pos = L.filter((s) => s.tempo === 'Positionsangriff'), tem = L.filter((s) => VA_TEMPO.includes(s.tempo));
+  if (pos.length >= 3 && tem.length >= 3) out.push('Positionsangriff ' + vaPct(tore(pos), pos.length) + ' % (' + pos.length + ' Würfe), Tempo ' + vaPct(tore(tem), tem.length) + ' % (' + tem.length + ' Würfe).');
+  const s7 = L.filter(vaIs7); if (s7.length) { const z = cnt(s7.filter(vaInBild), (s) => s.tor_zone); out.push('7 m: ' + tore(s7) + ' von ' + s7.length + ' verwandelt' + (z[0] ? ', am häufigsten ' + vaZt(z[0][0]) + ' (' + z[0][1] + ')' : '') + '.'); }
+  const bins = [0, 1, 2, 3, 4, 5].map((i) => [i, L.filter((s) => s.minute != null && Math.min(5, Math.max(0, Math.floor((+s.minute - 1) / 10))) === i).length]).sort((a, b) => b[1] - a[1]);
+  if (bins[0][1] >= 5) out.push('Am meisten Würfe in den Minuten ' + (bins[0][0] * 10 + 1) + '–' + (bins[0][0] * 10 + 10) + ' (' + bins[0][1] + ').');
+  const unsicher = IB.filter((s) => s.zone_sicherheit === 'unsicher').length; if (unsicher) out.push(vaPct(unsicher, IB.length) + ' % der Torzonen sind eine beste Schätzung (unsicher).');
+  // pro Werfer
+  const pl = cnt(L, vaPk).slice(0, 6).map(([k]) => {
+    const A = L.filter((s) => vaPk(s) === k), s = A[0], ib = A.filter(vaInBild), z = cnt(ib, (x) => x.tor_zone)[0], mu = vaMuster(A.filter((x) => !vaIs7(x)));
+    return (s.nr ? s.nr + ' ' : '') + vaName(s) + ': ' + A.length + ' Würfe, ' + vaPct(tore(A), A.length) + ' %' + (z ? ', am häufigsten ' + vaZt(z[0]) + ' (' + z[1] + ' von ' + ib.length + ')' : '') + '.' + (mu ? ' Muster: von ' + mu.weg + ', ' + mu.n + ' von ' + mu.m + ' Würfen nach ' + mu.zone + '.' : '');
+  });
+  return vaCard('Kurzbericht', vaSmall('Entsteht automatisch aus den Würfen mit den gewählten Filtern. Zonen aus Sicht des Werfers.'),
+    vaEl('ul', { class: 'insights' }, out.map((x) => vaEl('li', {}, x))),
+    pl.length ? [vaEl('p', { style: 'margin:10px 0 4px' }, vaEl('b', {}, 'Die Werfer')), vaEl('ul', { class: 'insights' }, pl.map((x) => vaEl('li', {}, x)))] : null);
+}
 // Ereignisse im Reiter
 document.querySelectorAll('[data-wsub]').forEach((b) => (b.onclick = () => { state.ws.sub = b.dataset.wsub; state.ws.hl = null; state.ws.hlZone = null; lsSet('scouting.wsub', state.ws.sub); renderWurf(); }));
 $('#wsNote').addEventListener('click', (e) => { if (e.target.closest('#wsImport')) wsImport(); });
 $('#wsBody').addEventListener('click', (e) => {
   const ws = state.ws, t = e.target;
+  const vz = t.closest('[data-vagz]'); if (vz) { const va = ws.va; va.hlZone = va.hlZone === vz.dataset.vagz && va.hlShot == null ? null : vz.dataset.vagz; va.hlShot = null; return renderWurf(); }
+  const vsh = t.closest('[data-vasid]'); if (vsh) { const va = ws.va; va.hlShot = String(va.hlShot) === vsh.dataset.vasid ? null : vsh.dataset.vasid; va.hlZone = null; return renderWurf(); }
+  const vfz = t.closest('[data-vafz]'); if (vfz) { const va = ws.va; va.fz = va.fz === vfz.dataset.vafz ? '' : vfz.dataset.vafz; va.hlZone = null; va.hlShot = null; return renderWurf(); }
   const hit = t.closest('[data-sid]'); if (hit) { ws.hl = String(ws.hl) === hit.dataset.sid ? null : hit.dataset.sid; ws.hlZone = null; return renderWurf(); }
   const gz = t.closest('[data-gz]'); if (gz) { ws.hlZone = wsZoneSel(gz.dataset.gw, gz.dataset.gz) ? null : { gw: gz.dataset.gw, z: gz.dataset.gz }; ws.hl = null; return renderWurf(); }
   if (t.closest('#wsCourt')) return; // Feld: siehe Zeichnen unten (pointerdown/-move/-up)
@@ -4026,6 +4097,7 @@ $('#wsBody').addEventListener('click', (e) => {
   if (b.dataset.wskind) { ws.ana.missing = ''; ws.ana.kind = b.dataset.wskind; ws.ana.id = ''; ws.ana.team = ''; return renderWurf(); }
   if (b.dataset.wspersp) { ws.persp = b.dataset.wspersp; lsSet('scouting.wspersp', ws.persp); return renderWurf(); }
   if (b.id === 'wsPrepPdf') return wsPrepOpen();
+  if (b.dataset.vahl !== undefined) { ws.va.hlZone = null; ws.va.hlShot = null; return renderWurf(); }
   if (b.id === 'vaImportBtn') { const f = $('#vaFile'); if (f) f.click(); return; }
   if (b.id === 'vaImportOpen') { ws.va.importOpen = true; return renderWurf(); }
   if (b.dataset.wsdelgame || b.dataset.wsdelteam) {
@@ -4080,7 +4152,7 @@ $('#wsBody').addEventListener('input', (e) => {
 $('#wsBody').addEventListener('change', (e) => {
   const ws = state.ws, t = e.target;
   if (t.id === 'vaFile') { const f = t.files && t.files[0]; if (f) vaFromFile(f); return; }
-  if (t.dataset && t.dataset.va) { const k = t.dataset.va; if (k === 'team') { ws.va = { ...ws.va, team: t.value, sp: '', ab: '', spiel: '' }; } else ws.va[k] = t.value; return renderWurf(); }
+  if (t.dataset && t.dataset.va) { const k = t.dataset.va; ws.va.hlZone = null; ws.va.hlShot = null; if (k === 'team') { ws.va = { ...ws.va, team: t.value, sp: '', ab: '', spiel: '' }; } else ws.va[k] = t.value; return renderWurf(); }
   if (t.id === 'wsQuelle') { ws.quelle = t.value; lsSet('scouting.wsquelle', ws.quelle); return renderWurf(); }
   if (t.id === 'wsFree') { if (!t.value) return; ws.game = 't:' + t.value; ws.atk = 'home'; ws.tws = { home: '', away: '' }; ws.cur = wsBlank(); ws.pick = false; ws.scrollCap = true; }
   else   if (t.id === 'wsGame') { ws.game = t.value; ws.atk = 'home'; ws.tws = { home: '', away: '' }; ws.cur = wsBlank(); ws.pick = false; ws.scrollCap = true; }
