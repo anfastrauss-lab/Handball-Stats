@@ -3739,9 +3739,9 @@ const vaSur = (n) => norm(splitName(n).sur);
 const vaPk = (s) => (s.player_id ? 'p' + s.player_id : 'n' + norm(s.spieler || '?'));
 const vaName = (s) => (s.spieler ? splitName(s.spieler).sur : 'unbekannt');
 const vaPct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-// Feldzone aus dem Abwurfort: 9 m (Rückraum) = ab 8 m Abstand zum Tor, 6 m (Durchbrüche, Nahwürfe) = näher als 8 m; mitte = 5 m breit vor dem Tor
+// Feldzone aus dem Abwurfort: 9 m (Rückraum) = ab 8 m Abstand zum Tor, 6 m (Durchbrüche, Nahwürfe) = näher als 8 m; mitte = 6 m breit vor dem Tor
 const VA_FZ = ['9 m links', '9 m mitte', '9 m rechts', '6 m links', '6 m mitte', '6 m rechts'];
-const vaFz = (s) => { if (vaIs7(s)) return '7 m'; if (s.x == null || s.y == null) return ''; const x = +s.x, px = Math.min(Math.max(x, 85), 115); return (Math.hypot(x - px, +s.y) >= 80 ? '9 m ' : '6 m ') + (x < 75 ? 'links' : x > 125 ? 'rechts' : 'mitte'); };
+const vaFz = (s) => { if (vaIs7(s)) return '7 m'; if (s.x == null || s.y == null) return ''; const x = +s.x, px = Math.min(Math.max(x, 85), 115); return (Math.hypot(x - px, +s.y) >= 80 ? '9 m ' : '6 m ') + (x < 70 ? 'links' : x > 130 ? 'rechts' : 'mitte'); };
 function vaFindPlayer(ros, name, nr) {
   const sur = norm(String(name || '').trim()), bySur = sur ? ros.filter((p) => vaSur(p.name) === sur || norm(p.name).split(/\s+/).includes(sur)) : [];
   const byNr = nr != null && nr !== '' ? ros.filter((p) => Number(p.nr) === Number(nr)) : [];
@@ -3936,7 +3936,7 @@ function vaView(d) {
   const persp = vaEl('div', { class: 'seg', style: 'margin:0 0 8px' }, vaEl('button', { 'data-wspersp': 'werfer', 'aria-pressed': String(!mir) }, 'Sicht Werfer'), vaEl('button', { 'data-wspersp': 'tw', 'aria-pressed': String(mir) }, 'Sicht Torhüter'));
   const court = vaEl('svg', { class: 'court', viewBox: '0 0 200 140', role: 'img', 'aria-label': 'Abwurforte auf dem Spielfeld. Einen Punkt antippen zeigt das Ziel im Tor.' }, vaEl('rect', { x: 0, y: 0, width: 200, height: 140, class: 'cbg' }), vaEl('polyline', { points: dLine(60), class: 'l6' }), vaEl('polyline', { points: dLine(90), class: 'l9' }), vaEl('line', { x1: 96, y1: 70, x2: 104, y2: 70, class: 'l7' }), vaEl('line', { x1: 85, y1: 1.5, x2: 115, y2: 1.5, class: 'lgoal' }),
     vaEl('polyline', { points: dLine(80), class: 'fzline' }),
-    vaEl('line', { x1: 75, y1: 0, x2: 75, y2: 140, class: 'fzline' }), vaEl('line', { x1: 125, y1: 0, x2: 125, y2: 140, class: 'fzline' }));
+    vaEl('line', { x1: 70, y1: 0, x2: 70, y2: 140, class: 'fzline' }), vaEl('line', { x1: 130, y1: 0, x2: 130, y2: 140, class: 'fzline' }));
   // Feldzonen: Zahl Tore/Würfe, antippen filtert
   const LF = TS.filter((s) => pass(s, 'fz')), FZP = { '9 m links': [37, 132], '9 m mitte': [100, 132], '9 m rechts': [163, 132], '6 m links': [40, 60], '6 m mitte': [100, 82], '6 m rechts': [160, 60] };
   for (const [fz, [x, y]] of Object.entries(FZP)) { const A = LF.filter((s) => vaFz(s) === fz); if (A.length) court.append(vaEl('text', { x, y, class: 'ztxt fzpick' + (va.fz === fz ? ' on' : ''), 'data-vafz': fz }, vaEl('title', {}, fz + ': antippen filtert auf diese Zone'), tore(A) + '/' + A.length)); }
@@ -3962,7 +3962,7 @@ function vaView(d) {
     vaCard('Abwurforte', vaSmall('Einen Punkt antippen zeigt links, wohin der Ball ging. Die gepunkteten Linien trennen die Feldzonen (8-m-Bogen, links, mitte, rechts), die Zahlen sind Tore/Würfe pro Zone (9 m ab 8 m, 6 m näher); antippen filtert auf diese Zone.' + (L.length - onCourt.length ? ' ' + (L.length - onCourt.length) + ' Würfe (7 m oder ohne Ort) sind nicht eingezeichnet.' : '')), court, vaEl('p', { class: 'small muted wslegend' }, vaEl('span', { class: 'lg g' }), ' Tor ', vaEl('span', { class: 'lg s' }), ' gehalten ', vaEl('span', { class: 'lg o' }), ' Pfosten, vorbei oder geblockt'))));
   // Nach Feldzone
   const fzRows = VA_FZ.concat(['7 m']).map((fz) => { const A = LF.filter((s) => vaFz(s) === fz), z = cnt(A.filter(vaInBild), (s) => s.tor_zone)[0]; return A.length ? [fz, A.length, tore(A), vaPct(tore(A), A.length) + ' %', A.filter((s) => s.ergebnis === 'parade').length, z ? vaZt(z[0]) + ' (' + z[1] + ')' : '–'] : null; }).filter(Boolean);
-  root.append(vaCard('Nach Feldzone', vaSmall('9 m = Rückraumwurf, Abwurf ab 8 m Abstand zum Tor. 6 m = Durchbruch oder Nahwurf, Abwurf näher als 8 m. Links, mitte, rechts aus Sicht des Werfers (mitte = 5 m breit vor dem Tor). Mit dem Filter «Feldzone» oder einem Tipp auf die Zahl im Feld zeigst du nur eine Zone.'),
+  root.append(vaCard('Nach Feldzone', vaSmall('9 m = Rückraumwurf, Abwurf ab 8 m Abstand zum Tor. 6 m = Durchbruch oder Nahwurf, Abwurf näher als 8 m. Links, mitte, rechts aus Sicht des Werfers (mitte = 6 m breit vor dem Tor). Mit dem Filter «Feldzone» oder einem Tipp auf die Zahl im Feld zeigst du nur eine Zone.'),
     vaTable(['Feldzone', 'Würfe', 'Tore', 'Quote', 'gehalten', 'Häufigste Torzone'], fzRows, { left: [0, 5] })));
   // Muster «von wo wohin»
   const hw = (A, i, keys) => keys.map((k) => k + ' ' + A.filter((s) => s.tor_zone[i] === k).length).join(' · ');
