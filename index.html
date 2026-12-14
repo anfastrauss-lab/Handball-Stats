@@ -3103,6 +3103,12 @@ const SB = {
     if (res.status === 401 && retry) { try { await SB.refresh(); } catch (e) { throw abgelaufen(); } return SB.req(path, opts, false); }
     return res;
   },
+  // ohne Anmeldung: nur die Würfe der Videoanalyse lesen (öffentlicher Schlüssel, Freigabe «anon» in Supabase)
+  async videoPublic() {
+    const out = [], c = state.zs.cfg;
+    for (let i = 0; i < 100; i++) { const j = await sbJson(await fetch(c.url + '/rest/v1/wuerfe?select=*&quelle=eq.videoanalyse&order=id&limit=1000&offset=' + i * 1000, { headers: { apikey: c.key, Authorization: 'Bearer ' + c.key } })); out.push(...j); if (j.length < 1000) break; }
+    return out;
+  },
   async getAll(path) {
     const out = [];
     for (let i = 0; i < 100; i++) { const j = await sbJson(await SB.req(path + (path.includes('?') ? '&' : '?') + 'limit=1000&offset=' + i * 1000)); out.push(...j); if (j.length < 1000) break; }
@@ -3263,7 +3269,11 @@ async function wsLoad() {
       const fehlt = e.status === 404 || /wuerfe|relation|schema cache|does not exist|not find/i.test(e.message || '');
       ws.store = 'local'; ws.note = fehlt ? 'fehlt' : 'fehler:' + (e.message || ''); ws.shots = lsGet(WS_LOCAL, []);
     }
-  } else { ws.store = 'local'; ws.note = mode === 'anmelden' ? 'anmelden' : ''; ws.shots = lsGet(WS_LOCAL, []); }
+  } else if (mode === 'anmelden') {
+    // nicht angemeldet: Videoanalyse nur ansehen, nichts erfassen, importieren oder löschen
+    ws.store = 'view'; ws.note = 'ansicht';
+    try { ws.shots = await SB.videoPublic(); } catch (e) { ws.shots = []; ws.note = 'ansicht-fehler:' + (e.message || 'keine Verbindung'); }
+  } else { ws.store = 'local'; ws.note = ''; ws.shots = lsGet(WS_LOCAL, []); }
   ws.loaded = true; if (state.view === 'wurf') renderWurf();
 }
 async function wsAdd(row) {
@@ -3501,7 +3511,8 @@ function renderWurf() {
   else if (ws.store === 'shared') n = 'Die Würfe werden im Zentralspeicher gespeichert: Alle Angemeldeten sehen sie und können erfassen.' + (local ? ' <button class="btn secondary" id="wsImport">' + local + ' Würfe aus diesem Browser übertragen</button>' : '');
   else if (ws.note === 'fehlt') n = '<b>Die Tabelle für Wurfbilder ist im Zentralspeicher noch nicht eingerichtet.</b> Anleitung: ANLEITUNG-WURFBILDER.md. Bis dahin werden Würfe nur in diesem Browser gespeichert.';
   else if (ws.note.startsWith('fehler:')) n = 'Der Zentralspeicher ist gerade nicht erreichbar (' + esc(ws.note.slice(7)) + '). Würfe werden vorerst in diesem Browser gespeichert.';
-  else n = 'Ohne Anmeldung werden die Würfe nur in diesem Browser gespeichert.' + (ws.note === 'anmelden' ? ' Melde dich im Reiter «Spielerübersicht Stäfa» an, damit alle sie sehen.' : '');
+  else if (ws.store === 'view') n = 'Nur Ansicht – zum Erfassen oder Importieren anmelden (Reiter «Spielerübersicht Stäfa»). Ohne Anmeldung sind nur die Würfe aus der Videoanalyse sichtbar.' + (ws.note.startsWith('ansicht-fehler:') ? ' <span class="msg err">Die Würfe liessen sich nicht laden (' + esc(ws.note.slice(15)) + ').</span>' : '');
+  else n = 'Ohne Anmeldung werden die Würfe nur in diesem Browser gespeichert.';
   if (ws.laufFehlt && ws.store === 'shared') n += '<br><b>Laufwege werden noch nicht gespeichert:</b> Im Zentralspeicher fehlt die Spalte dafür. Den einen Befehl dazu findest du in ANLEITUNG-WURFBILDER.md (Abschnitt «Nachtrag: Laufweg»). Die Würfe selbst werden gespeichert.';
   if (ws.videoFehlt && ws.store === 'shared' && ws.sub === 'video') n += '<br><b>Die Videoanalyse kann noch nicht gespeichert werden:</b> Im Zentralspeicher fehlen die Spalten dafür. Den Befehl findest du in ANLEITUNG-WURFBILDER.md (Abschnitt «Nachtrag: Videoanalyse»).';
   note.innerHTML = n + (ws.msg ?'<br><span class="msg err">' + esc(ws.msg) + '</span>' : ''); note.hidden = !n; ws.msg = '';
@@ -3526,6 +3537,7 @@ function wsGameOptions(d) {
 function wsCurZone() { const c = state.ws.cur; if (c.sit === '7m') return '7M'; if (c.x == null) return ''; return c.zov || wsZone(c.x, c.y, c.sit); }
 function wsCurWing() { const z = wsCurZone(); return z === 'LA' || z === 'RA' ? z : ''; }
 function wsCaptureHTML(d) {
+  if (state.ws.store === 'view') return '<div class="card empty"><p class="muted" style="margin:0">Erfassen ist nur mit Anmeldung möglich. Melde dich im Reiter «Spielerübersicht Stäfa» an. Die Würfe aus der Videoanalyse siehst du auch ohne Anmeldung unter «Auswertung», «Gegner-Vorbereitung» und «Videoanalyse».</p></div>';
   const ws = state.ws, g = wsGameObj(d), c = ws.cur;
   const wz = wsCurWing();
   // Spielwahl: nach der Wahl zusammengeklappt, damit beim Erfassen wenig gescrollt werden muss
@@ -3614,7 +3626,7 @@ function wsQuoteTable(L, kind) {
 }
 // Erfasste Würfe verwalten: Spiele und Teams löschen
 function wsManageHTML(d) {
-  const ws = state.ws, S = ws.shots; if (!S.length) return '';
+  const ws = state.ws, S = ws.shots; if (!S.length || ws.store === 'view') return '';
   const games = new Map(); for (const s of S) { const k = String(s.game_id), o = games.get(k) || { id: k, spiel: s.spiel, datum: s.datum, liga: s.liga, n: 0, von: new Set() }; o.n++; if (s.erfasst_von) o.von.add(s.erfasst_von); games.set(k, o); }
   const G = [...games.values()].sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
   const teams = new Map(); for (const s of S) { const k = String(s.angriff_team_id), o = teams.get(k) || { id: k, label: s.angriff_team + (s.liga ? ' (' + s.liga + ')' : ''), n: 0 }; o.n++; teams.set(k, o); }
@@ -3870,7 +3882,8 @@ function vaView(d) {
     if ((nz.spieler || []).length) repBox.append(vaEl('p', { class: 'small', style: 'margin:6px 0 0' }, vaEl('b', {}, 'Werfer nicht im Kader gefunden (mit Name und Nummer importiert):')), vaEl('ul', { class: 'small' }, nz.spieler.map((x) => vaEl('li', {}, x))));
     if ((nz.torhueter || []).length) repBox.append(vaEl('p', { class: 'small', style: 'margin:6px 0 0' }, vaEl('b', {}, 'Torhüter nicht im Kader gefunden (mit Name importiert):')), vaEl('ul', { class: 'small' }, nz.torhueter.map((x) => vaEl('li', {}, x))));
   }
-  if (!T.length || va.importOpen || rep) root.append(vaCard('Videoanalyse importieren', vaSmall('Datei im Format «videoanalyse-v1» aus der Spiideo-Analyse wählen. Ein zweiter Import derselben Spiele ersetzt den ersten.'),
+  const nurAnsicht = ws.store === 'view';
+  if (!nurAnsicht && (!T.length || va.importOpen || rep)) root.append(vaCard('Videoanalyse importieren', vaSmall('Datei im Format «videoanalyse-v1» aus der Spiideo-Analyse wählen. Ein zweiter Import derselben Spiele ersetzt den ersten.'),
     vaEl('div', { class: 'row' }, vaEl('button', { class: 'btn', id: 'vaImportBtn', type: 'button' }, 'Videoanalyse importieren (JSON)'), vaEl('input', { type: 'file', id: 'vaFile', class: 'vafile', accept: '.json,application/json' })), repBox));
   if (!T.length) { root.append(vaCard('', vaEl('p', { class: 'muted', style: 'margin:0' }, ws.loaded ? 'Noch keine Würfe aus der Videoanalyse vorhanden.' : 'Würfe werden geladen …'))); return root; }
   // Team: Standard ist der nächste Gegner aus dem Spielplan
@@ -3893,7 +3906,7 @@ function vaView(d) {
   const topZ = cnt(IB, (s) => s.tor_zone)[0], mu = vaMuster(L);
   root.append(vaEl('div', { class: 'card vahead' },
     vaEl('div', { class: 'row', style: 'align-items:end' }, vaEl('div', { class: 'field', style: 'flex:1 1 260px' }, vaEl('label', { for: 'vaTeam' }, 'Team'), vaEl('select', { id: 'vaTeam', 'data-va': 'team' }, T.sort((a, b) => a.name.localeCompare(b.name, 'de')).map((t) => { const o = vaEl('option', { value: t.id }, t.name + ' · ' + t.n + ' Würfe'); o.selected = t.id === va.team; return o; }))),
-      vaEl('button', { class: 'btn secondary', id: 'vaImportOpen', type: 'button' }, 'Weitere Datei importieren')),
+      nurAnsicht ? null : vaEl('button', { class: 'btn secondary', id: 'vaImportOpen', type: 'button' }, 'Weitere Datei importieren')),
     vaEl('h3', { style: 'margin-top:12px' }, team.name),
     vaEl('p', { class: 'small' }, 'Analysierte Spiele: ' + G.map((g) => fmtDate(g.datum) + ' gegen ' + g.gegner).join(' · ')),
     vaEl('p', { class: 'small muted' }, 'Analyse vom ' + (team.last ? fmtDate(team.last) : '–') + (next ? ' · Nächstes Spiel: ' + fmtWhen(next.date) + ', ' + next.homeName + ' – ' + next.awayName : '')),
@@ -4191,7 +4204,7 @@ async function loadAppConfig() {
 }
 function zsLogout(abgelaufen) {
   smOff(); // Merkliste wieder aus diesem Browser
-  state.zs.session = null; lsSet('scouting.sb', null); state.zs.me = null; state.zs.akten = {}; state.zs.tests = []; state.zs.loaded = false; state.zs.open = null; zsStopPoll();
+  state.zs.session = null; lsSet('scouting.sb', null); state.ws.loaded = false; if (state.view === 'wurf') wsLoad(); state.zs.me = null; state.zs.akten = {}; state.zs.tests = []; state.zs.loaded = false; state.zs.open = null; zsStopPoll();
   $('#akteDrawer').hidden = true; if (!abgelaufen || state.view === 'staefa') { renderStaefa(); if (abgelaufen) { $('#zsLoginMsg').className = 'msg err'; $('#zsLoginMsg').textContent = 'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.'; } }
 }
 async function zsLoad(silent) {
@@ -5260,7 +5273,7 @@ $('#wipe').onclick = async (e) => {
   renderAll();
   window.__scout = state; // für Tests
   loadShared();
-  loadAppConfig().then(() => { if (state.view === 'staefa') renderStaefa(); else if (zsMode() === 'verbunden') zsLoad(true); }); // angemeldet: Zentralspeicher und gemeinsame Merkliste gleich laden
+  loadAppConfig().then(() => { if (state.view === 'wurf') wsLoad(); if (state.view === 'staefa') renderStaefa(); else if (zsMode() === 'verbunden') zsLoad(true); }); // angemeldet: Zentralspeicher und gemeinsame Merkliste gleich laden
 })();
 })();
 </script>
