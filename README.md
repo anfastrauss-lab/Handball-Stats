@@ -65,7 +65,7 @@ Schick ihnen den Link. Das Passwort schickst du **in einer separaten Nachricht**
 
 ## Danach läuft es von selbst
 
-Jeden Montag um etwa 5:30 bis 6:30 Uhr holt GitHub die neuen Spiele und veröffentlicht die Seite neu. Unter «Actions» siehst du jeden Lauf. Ein roter Kreis heisst: Das Holen hat nicht geklappt (siehe unten). Die Seite läuft dann mit den letzten Daten weiter. GitHub schickt dir bei Fehlern normalerweise eine E-Mail.
+In der Nacht auf Montag (geplant kurz nach Mitternacht) holt GitHub die neuen Spiele und veröffentlicht die Seite neu. GitHub startet geplante Läufe oft mehrere Stunden später, manchmal erst am Nachmittag oder Abend. Wer nicht warten will, klickt unter «Actions» auf «Run workflow». Unter «Actions» siehst du jeden Lauf. Ein roter Kreis heisst: Das Holen hat nicht geklappt (siehe unten). Die Seite läuft dann mit den letzten Daten weiter. GitHub schickt dir bei Fehlern normalerweise eine E-Mail.
 
 In der Seite steht im Reiter «Daten» bei «Gemeinsame Daten», von wann der Stand ist.
 
@@ -97,7 +97,7 @@ Sind alle Spiele einer Gruppe seit mindestens 14 Tagen vorbei und vollständig g
 Bei jedem Lauf speichert das Programm auch die kommenden Spiele der geladenen Gruppen. Die Merkliste zeigt damit, wann deine gemerkten Spieler spielen. Verschiebungen unter der Woche erscheinen erst beim nächsten Lauf; die Halle steht auf der verlinkten Spielseite von handball.ch.
 
 **Wann handball.ch abgefragt wird.**
-Nur montags früh und wenn du unter «Actions» von Hand auf «Run workflow» klickst. Wenn du Dateien hochlädst (zum Beispiel eine neue `index.html`), wird nur die Website neu veröffentlicht, ohne handball.ch abzufragen.
+Nur einmal in der Nacht auf Montag (oder etwas später, wenn GitHub den Lauf verzögert) und wenn du unter «Actions» von Hand auf «Run workflow» klickst. Wenn du Dateien hochlädst (zum Beispiel eine neue `index.html`), wird nur die Website neu veröffentlicht, ohne handball.ch abzufragen.
 
 **GitHub schaltet den Wochenplan ab.**
 GitHub stellt geplante Jobs in öffentlichen Projekten ab, wenn 60 Tage lang nichts im Projekt passiert. Weil der Job jede Woche eine neue Datei speichert, sollte das nicht vorkommen. Falls doch, bekommst du eine E-Mail. Unter «Actions» kannst du den Plan mit einem Klick wieder einschalten.

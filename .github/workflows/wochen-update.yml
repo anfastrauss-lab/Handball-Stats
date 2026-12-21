@@ -5,7 +5,7 @@ name: Wochen-Update
 
 on:
   schedule:
-    - cron: '30 4 * * 1'   # jeden Montag um 04:30 UTC, in der Schweiz 05:30 (Winter) bzw. 06:30 Uhr (Sommer)
+    - cron: '17 23 * * 0'  # Sonntag 23:17 UTC, in der Schweiz Montag 00:17 (Winter) bzw. 01:17 Uhr (Sommer). GitHub startet oft Stunden später.
   workflow_dispatch:       # Knopf «Run workflow» im Reiter Actions
   push:                    # nur Website neu veröffentlichen, keine Abfrage bei handball.ch
     branches: [main]
