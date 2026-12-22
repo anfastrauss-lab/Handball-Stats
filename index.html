@@ -595,6 +595,12 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 .trwoche { display: grid; gap: 8px; max-width: 640px; } .trp { display: grid; grid-template-columns: 30px minmax(0, 1fr) 118px 10px 118px; gap: 8px; align-items: center; } .trp input, .trp select { min-width: 0; width: 100%; } .trp.neu > b { background: var(--signal); color: #161616; border-radius: 6px; text-align: center; padding: 2px 0; } .trh { margin: 20px 0 8px; font-size: 16px; } .trnur { margin-top: 16px; } .trnur summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 @media (max-width: 640px) { .trp { grid-template-columns: 30px minmax(0, 1fr) 10px minmax(0, 1fr); padding-bottom: 8px; border-bottom: 1px solid var(--line); } .trp select { grid-column: 2 / -1; } .trp [name=von] { grid-column: 2; } }
 .rmc { width: 20px; height: 20px; margin: 0 10px 0 0; vertical-align: middle; accent-color: var(--ink); } .rmbar { position: sticky; top: 8px; z-index: 6; } @media (max-width: 860px) { .rmbar { top: 66px; padding: 10px 12px; } .rmbar .row { gap: 8px; } .rmbar .btn { padding: 9px 11px; font-size: 14px; } .rmbar [data-rm="leer"] { display: none; } }
+/* Handy-App */
+body[data-view="start"] .newbox, body[data-view="start"] .pagehead { display: none; } .tab-start { display: none !important; } .stkopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 14px; } .stkopf h2 { margin: 0; } .stg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-bottom: 14px; } .stk { display: flex; flex-direction: column; gap: 10px; } .stk > .btn { min-height: 48px; font-size: 16px; margin-top: auto; } .stk p { margin: 0; } .sth { display: flex; gap: 12px; align-items: center; } .sth h3 { margin: 0; font-size: 19px; } .sti { flex: none; width: 46px; height: 46px; border-radius: 13px; background: #FFDD1C; display: grid; place-items: center; } .sti svg { width: 25px; height: 25px; fill: none; stroke: #161616; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+.stw { font-weight: 700; } .stz { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; align-items: center; text-align: left; min-height: 56px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); padding: 10px 14px; font-size: 16px; cursor: pointer; } .stz span { grid-row: 2; font-size: 14px; color: var(--ink-2); } .stz em { grid-column: 2; grid-row: 1 / 3; font-style: normal; font-weight: 700; } .stmehr { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; } .stmehr .btn { min-height: 48px; }
+.appbox { margin-bottom: 14px; } .appbox summary { cursor: pointer; } .appbox h4 { margin: 14px 0 4px; } .appbox ol { margin: 0 0 12px; padding-left: 22px; } .appbox li { margin: 5px 0; } .applos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 28px; }
+body.vorrat #zsSub, body.vorrat #zsAddBtn, body.vorrat #zsAdd, body.vorrat #zsExport, body.vorrat #zsSicherung { display: none; }
+@media (max-width: 860px) { .tab-start { display: flex !important; } #tabDaten { display: none; } }
 /* Anwesenheit */
 #zsAnw .card, #zsAnw .notice { margin-bottom: 14px; } #zsAnw .chipbtn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); } .anwo { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; } .anwo .btn { min-width: 44px; font-size: 18px; padding: 8px 12px; } .antage { display: flex; flex-wrap: wrap; gap: 8px; } .antage button { display: grid; gap: 1px; text-align: left; min-width: 104px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); padding: 10px 13px; cursor: pointer; } .antage small { color: var(--ink-2); } .antage button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
 .anl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 0 28px; align-items: start; } .anp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); } .ann { min-width: 0; overflow-wrap: anywhere; } .ann > small { display: block; } .anb { display: grid; grid-template-columns: 74px 86px; gap: 4px; } .anb button { min-height: 44px; border: 0; border-radius: 11px; background: var(--surface-2); color: var(--ink-2); font-weight: 600; cursor: pointer; } .anb button[aria-pressed="true"] { background: var(--ink); color: var(--bg); } .anp.ab .anb button[aria-pressed="true"] { background: var(--bad); color: var(--bg); } .ang { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .ang label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .ang input { width: auto; }
@@ -642,6 +648,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
   <button class="themebtn" id="helpBtn" title="Kurze Einführung in das Tool" aria-label="Einführung anzeigen">?</button>
   <button class="themebtn" id="themeBtn"></button>
   <nav class="tabs" role="tablist" aria-label="Ansicht">
+    <button class="tab tab-start" role="tab" id="tabStart" aria-selected="false" aria-controls="viewStart" title="Start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="tl">Start</span><span class="ts">Start</span></button>
     <button class="tab" role="tab" id="tabSpieler" aria-selected="true" aria-controls="viewSpieler" title="Spieler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-5 4-6 8-6s8 1 8 6"/></svg><span class="tl">Spieler</span><span class="ts">Spieler</span></button>
     <button class="tab" role="tab" id="tabTeams" aria-selected="false" aria-controls="viewTeams" title="Teams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-4 3-5 7-5s7 1 7 5M16 5a3 3 0 0 1 0 6M18 15c3 .5 4 2 4 5"/></svg><span class="tl">Teams</span><span class="ts">Teams</span></button>
     <button class="tab" role="tab" id="tabWurf" aria-selected="false" aria-controls="viewWurf" title="Wurfbilder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V5h18v15M3 10h18M9 5v15M15 5v15"/></svg><span class="tl">Wurfbilder</span><span class="ts">Würfe</span></button>
@@ -852,6 +859,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
   </div>
 </section>
 
+<section id="viewStart" role="tabpanel" aria-labelledby="tabStart" hidden></section>
 <section id="viewHalle" role="tabpanel" aria-labelledby="tabHalle" hidden><div id="haBody"></div></section>
 <section id="viewStaefa" role="tabpanel" aria-labelledby="tabStaefa" hidden>
   <div class="toolbar">
@@ -889,6 +897,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
           <p class="small muted">Von Hand erfasste Spieler haben keine Statistik. Der Jahrgang steht in den Notizen der Akte.</p>
         </details>
       </div>
+      <div class="notice" id="zsVorrat" style="margin-bottom:14px" hidden><b>Kein Netz.</b> Die Anwesenheit geht trotzdem: Deine Einträge bleiben auf diesem Gerät und werden später von selbst übertragen. Akten, Training und Kaderplaner sind wieder da, sobald du Internet hast.</div>
       <div class="tiles" id="zsTiles"></div>
       <div class="seg" id="zsSub" role="group" aria-label="Bereich"><button data-zsub="uebersicht">Übersicht</button><button data-zsub="anwesend">Anwesenheit</button><button data-zsub="training">Training und Belastung</button><button data-zsub="kader">Kaderplaner</button></div>
       <div id="zsExNote" data-exnote></div>
@@ -947,6 +956,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
     <p id="sharedInfo" style="margin-bottom:10px"></p>
     <div class="row"><button class="btn" id="sharedUnlock" hidden>Passwort eingeben</button><button class="btn" id="sharedReload" hidden>Jetzt aktualisieren</button><button class="btn secondary" id="sharedForget" hidden>Passwort vergessen</button></div>
   </div>
+  <div class="card appbox" id="appBox" style="margin-bottom:20px"></div>
   <div class="cols">
     <div class="card">
       <h2>Geladene Daten</h2>
@@ -2405,23 +2415,23 @@ async function loadFiles(files) {
 }
 
 /* ---------- Steuerung ---------- */
-const VIEWS = ['spieler', 'teams', 'wurf', 'report', 'merk', 'daten', 'staefa', 'halle'];
+const VIEWS = ['start', 'spieler', 'teams', 'wurf', 'report', 'merk', 'daten', 'staefa', 'halle'];
 function hashSave() { const h = '#' + state.view + (state.view === 'teams' && state.teamMode === 'liga' ? '/liga' : state.view === 'teams' && state.team ? '/' + encodeURIComponent(state.team) : ''); if (location.hash !== h) try { history.replaceState(null, '', h); } catch (e) { /* egal */ } }
 function hashRead() { const m = /^#([a-z]+)(?:\/(.+))?$/.exec(location.hash || ''); return m && VIEWS.includes(m[1]) ? { v: m[1], team: m[2] ? decodeURIComponent(m[2]) : null } : null; }
 function setView(v) {
   document.body.classList.remove('wslive');
   if (v === 'talent') { state.mode = 'talent'; lsSet('scouting.modus', 'talent'); v = 'spieler'; } // früherer Reiter «Talent-Radar»
   if (v !== 'spieler') dockHide();
-  state.view = v;
+  state.view = v; document.body.dataset.view = v;
   $('#pageTitle').hidden = v !== 'spieler';
   hashSave();
-  $('#viewSpieler').hidden = v !== 'spieler'; $('#viewStaefa').hidden = v !== 'staefa'; $('#viewReport').hidden = v !== 'report'; $('#viewTeams').hidden = v !== 'teams'; $('#viewMerk').hidden = v !== 'merk'; $('#viewDaten').hidden = v !== 'daten'; $('#viewWurf').hidden = v !== 'wurf'; $('#viewHalle').hidden = v !== 'halle';
-  for (const [k, id] of [['spieler', 'tabSpieler'], ['staefa', 'tabStaefa'], ['report', 'tabReport'], ['teams', 'tabTeams'], ['merk', 'tabMerk'], ['daten', 'tabDaten'], ['wurf', 'tabWurf'], ['halle', 'tabHalle']]) $('#' + id).setAttribute('aria-selected', v === k);
+  $('#viewSpieler').hidden = v !== 'spieler'; $('#viewStaefa').hidden = v !== 'staefa'; $('#viewReport').hidden = v !== 'report'; $('#viewTeams').hidden = v !== 'teams'; $('#viewMerk').hidden = v !== 'merk'; $('#viewDaten').hidden = v !== 'daten'; $('#viewWurf').hidden = v !== 'wurf'; $('#viewHalle').hidden = v !== 'halle'; $('#viewStart').hidden = v !== 'start';
+  for (const [k, id] of [['start', 'tabStart'], ['spieler', 'tabSpieler'], ['staefa', 'tabStaefa'], ['report', 'tabReport'], ['teams', 'tabTeams'], ['merk', 'tabMerk'], ['daten', 'tabDaten'], ['wurf', 'tabWurf'], ['halle', 'tabHalle']]) $('#' + id).setAttribute('aria-selected', v === k);
   const at = $('.tab[aria-selected="true"]'), tb = $('.tabs'); // Handy: gewählten Reiter in die wischbare Leiste holen
   if (at && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = at.offsetLeft - tb.offsetLeft - (tb.clientWidth - at.offsetWidth) / 2;
-  if (v === 'daten') renderData(); else if (v === 'merk') { renderMerk(); if (zsMode() === 'demo' || zsMode() === 'verbunden') smLoad(); } else if (v === 'report') renderReport(); else if (v === 'staefa') { renderStaefa(); zsStartPoll(); } else if (v === 'wurf') { renderWurf(); wsLoad(); } else if (v === 'halle') renderHalle(); else if (v === 'teams') renderTeam(); else renderPlayers();
+  if (v === 'start') renderStart(); else if (v === 'daten') renderData(); else if (v === 'merk') { renderMerk(); if (zsMode() === 'demo' || zsMode() === 'verbunden') smLoad(); } else if (v === 'report') renderReport(); else if (v === 'staefa') { renderStaefa(); zsStartPoll(); } else if (v === 'wurf') { renderWurf(); wsLoad(); } else if (v === 'halle') renderHalle(); else if (v === 'teams') renderTeam(); else renderPlayers();
 }
-function renderAll() { migrateMerk(); renderStatus(); $('#merkCount').textContent = state.merk.size || ''; if (state.view === 'daten') renderData(); else if (state.view === 'merk') renderMerk(); else if (state.view === 'report') renderReport(); else if (state.view === 'staefa') renderStaefa(); else if (state.view === 'teams') renderTeam(); else if (state.view === 'wurf') renderWurf(); else if (state.view === 'halle') renderHalle(); else renderPlayers(); renderDrawer(); renderCmpBar(); renderNewBox(); tourMaybe(); }
+function renderAll() { migrateMerk(); renderStatus(); $('#merkCount').textContent = state.merk.size || ''; if (state.view === 'start') renderStart(); else if (state.view === 'daten') renderData(); else if (state.view === 'merk') renderMerk(); else if (state.view === 'report') renderReport(); else if (state.view === 'staefa') renderStaefa(); else if (state.view === 'teams') renderTeam(); else if (state.view === 'wurf') renderWurf(); else if (state.view === 'halle') renderHalle(); else renderPlayers(); renderDrawer(); renderCmpBar(); renderNewBox(); tourMaybe(); }
 function startDemo() { closeDetail(); zsReset(); state.demo = makeDemo(); state.f = { ...state.f, hand: '', min: null, up: false, group: [], team: '', q: '', yearFrom: 0, yearTo: 0, pos: '', center: null, cantons: new Set() }; $('#fName').value = ''; $('#fYearFrom').value = ''; $('#fYearTo').value = ''; setView('spieler'); renderAll(); smLoad(); exLoad(); }
 function setRole(r) {
   state.f.role = r; state.sort = defaultSort(r); state.sortDefault = true; state.limit = 100; state.t.sort = [{ key: 'score', dir: -1 }]; state.t.limit = 100;
@@ -3350,7 +3360,7 @@ const SB = {
     if (!state.zs.session) throw Object.assign(new Error('Nicht angemeldet'), { status: 401 });
     const abgelaufen = () => { zsLogout(true); return Object.assign(new Error('Die Anmeldung ist abgelaufen. Bitte melde dich neu an.'), { status: 401 }); };
     if (state.zs.session.expires_at - Date.now() / 1000 < 60) { try { await SB.refresh(); } catch (e) { if (!e.status) throw e; throw abgelaufen(); } }
-    const res = await fetch(state.zs.cfg.url + '/rest/v1/' + path, { method: opts.method || 'GET', headers: { apikey: state.zs.cfg.key, Authorization: 'Bearer ' + state.zs.session.access_token, 'Content-Type': 'application/json', ...(opts.headers || {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    const res = await fetch(state.zs.cfg.url + '/rest/v1/' + path, { signal: !opts.method || opts.frist ? frist() : undefined, method: opts.method || 'GET', headers: { apikey: state.zs.cfg.key, Authorization: 'Bearer ' + state.zs.session.access_token, 'Content-Type': 'application/json', ...(opts.headers || {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined });
     if (res.status === 401 && retry) { try { await SB.refresh(); } catch (e) { if (!e.status) throw e; throw abgelaufen(); } return SB.req(path, opts, false); }
     return res;
   },
@@ -3374,7 +3384,8 @@ const SB = {
     const [akten, tests] = await Promise.all([SB.getAll('spieler_akten?select=*&order=player_id'), SB.getAll('techniktests?select=*&geloescht=eq.false&order=datum.desc,id.desc')]);
     const m = {}; for (const a of akten) m[a.player_id] = a; return { akten: m, tests };
   },
-  save: async (pid, name, version, felder) => sbJson(await SB.req('rpc/akte_speichern', { method: 'POST', body: { p_player_id: pid, p_name: name, p_version: version, p_felder: felder } })),
+  save: async (pid, name, version, felder) => { if (state.zs.vorrat) throw new Error('Kein Netz. Akten kannst du wieder ändern, sobald du Internet hast.'); return SB.save0(pid, name, version, felder); },
+  save0: async (pid, name, version, felder) => sbJson(await SB.req('rpc/akte_speichern', { method: 'POST', body: { p_player_id: pid, p_name: name, p_version: version, p_felder: felder } })),
   addTest: async (pid, t) => (await sbJson(await SB.req('techniktests', { method: 'POST', headers: { Prefer: 'return=representation' }, body: { player_id: pid, datum: t.datum, test: t.test, ergebnis: t.ergebnis, bemerkung: t.bemerkung } })))[0],
   delTest: async (id) => (await sbJson(await SB.req('techniktests?id=eq.' + eq(id), { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: { geloescht: true } })))[0],
   // Merklisten (Einrichtung siehe ANLEITUNG-MERKLISTE.md). Die Zugriffsregeln im Zentralspeicher sorgen dafür,
@@ -3396,8 +3407,9 @@ const SB = {
   // Wurfbilder (Einrichtung siehe ANLEITUNG-WURFBILDER.md)
   shotDelWhere: async (feld, wert) => sbJson(await SB.req('wuerfe?' + feld + '=eq.' + eq(wert), { method: 'DELETE', headers: { Prefer: 'return=minimal' } })),
   shotsAll: async () => SB.getAll('wuerfe?select=*&order=id'),
-  shotAdd: async (row) => (await sbJson(await SB.req('wuerfe', { method: 'POST', headers: { Prefer: 'return=representation' }, body: row })))[0],
-  shotDel: async (id) => sbJson(await SB.req('wuerfe?id=eq.' + eq(id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } })),
+  shotFind: async (row) => (await sbJson(await SB.req('wuerfe?select=*&erfasst_am=eq.' + eq(row.erfasst_am) + '&angriff_team_id=eq.' + eq(row.angriff_team_id) + '&limit=1')))[0] || null,
+  shotAdd: async (row) => (await sbJson(await SB.req('wuerfe', { frist: true, method: 'POST', headers: { Prefer: 'return=representation' }, body: row })))[0],
+  shotDel: async (id) => sbJson(await SB.req('wuerfe?id=eq.' + eq(id), { frist: true, method: 'DELETE', headers: { Prefer: 'return=minimal' } })),
   // Videoanalyse: Spalten prüfen, frühere Importe eines Spiels ersetzen, in Blöcken einfügen
   videoCheck: async () => sbJson(await SB.req('wuerfe?select=' + VA_FELDER.join(',') + '&limit=1')),
   videoDel: async (gid, tid) => ((await sbJson(await SB.req('wuerfe?quelle=eq.videoanalyse&game_id=eq.' + eq(gid) + '&angriff_team_id=eq.' + eq(tid) + '&select=id', { method: 'DELETE', headers: { Prefer: 'return=representation' } }))) || []).length,
@@ -3510,13 +3522,16 @@ async function wsLoad() {
   const ws = state.ws, mode = zsMode();
   if (mode === 'demo' || mode === 'verbunden') {
     try {
-      ws.shots = await zsStore().shotsAll(); ws.store = 'shared'; ws.note = '';
+      if (mode === 'verbunden') await wsFlush(); ws.frisch = [];
+      const L = await zsStore().shotsAll(), da = new Set(L.map((s) => s.id)); if (zsMode() !== mode) return; // inzwischen ab- oder angemeldet
+      ws.shots = mode === 'demo' ? L : wsMitQ([...L, ...ws.frisch.filter((s) => !da.has(s.id))]); ws.store = 'shared'; ws.note = '';
       // fehlen die Spalten der Videoanalyse? (select=* liefert dann kein Feld «quelle»)
       if (ws.shots.length) ws.videoFehlt = !('quelle' in ws.shots[0]) && !state.demo;
       else { try { await zsStore().videoCheck(); ws.videoFehlt = false; } catch (e) { ws.videoFehlt = /quelle|column|42703|schema cache/i.test(e.message || ''); } }
     }
     catch (e) {
       if (e.status === 401) return;
+      if (mode === 'verbunden' && istNetz(e)) { ws.shots = ws.loaded && ws.store === 'shared' ? ws.shots : wsMitQ([]); ws.store = 'shared'; ws.note = 'offline'; ws.loaded = true; if (state.view === 'wurf') renderWurf(); return; }
       const fehlt = e.status === 404 || /wuerfe|relation|schema cache|does not exist|not find/i.test(e.message || '');
       ws.store = 'local'; ws.note = fehlt ? 'fehlt' : 'fehler:' + (e.message || ''); ws.shots = lsGet(WS_LOCAL, []);
     }
@@ -3527,8 +3542,43 @@ async function wsLoad() {
   } else { ws.store = 'local'; ws.note = ''; ws.shots = lsGet(WS_LOCAL, []); }
   ws.loaded = true; if (state.view === 'wurf') renderWurf();
 }
+// Warteschlange: Jeder Wurf wird zuerst auf dem Gerät gesichert und dann übertragen. Vorläufige Nummern sind negativ.
+state.ws.queue = lsGet('scouting.wsq', []) || []; state.ws.frisch = []; state.ws.idmap = new Map(); state.ws.qnote = '';
+const wsSaveQ = () => lsSet('scouting.wsq', state.ws.queue), wsMein = (q) => !q.mail || q.mail === exMail();
+function wsMitQ(L) { const Q = state.ws.queue.filter(wsMein), weg = new Set(Q.filter((q) => q.op === 'del').map((q) => q.id)); return [...L.filter((s) => !weg.has(s.id)), ...Q.filter((q) => q.op === 'put' && !q.weg).map((q) => ({ ...q.row, id: q.id }))]; }
+async function wsHoch(row) { try { return await SB.shotAdd(row); } catch (e) { if (!row.lauf || !/lauf/i.test(e.message || '')) throw e; delete row.lauf; state.ws.laufFehlt = true; return SB.shotAdd(row); } }
+function wsNetzTxt() { const ws = state.ws, n = state.demo ? 0 : ws.queue.length, w = n === 1 ? '1 Wurf wartet' : n + ' Einträge warten'; return state.demo ? '' : ws.qnote.startsWith('fehler:') ? '<span class="msg err">Nicht übertragen: ' + esc(ws.qnote.slice(7)) + '. ' + w + ' auf diesem Gerät.</span>' : ws.note === 'offline' || ws.qnote === 'offline' ? '<b>Kein Netz.</b> Du kannst weiter erfassen.' + (n ? ' ' + w + ' auf diesem Gerät und wird später von selbst übertragen.'.replace('wird', n === 1 ? 'wird' : 'werden') : '') : n ? 'Wird übertragen …' : ''; }
+const wsNetz = () => document.querySelectorAll('[data-wsnetz]').forEach((e) => { e.innerHTML = wsNetzTxt(); });
+async function wsFlush() {
+  const ws = state.ws; if (ws.busy) { ws.again = true; return; } if (state.demo || zsMode() !== 'verbunden' || !ws.queue.length) return;
+  ws.busy = true;
+  try {
+    do {
+      ws.again = false;
+      for (const q of ws.queue.slice()) {
+        if (!wsMein(q) || !ws.queue.includes(q)) continue;
+        try {
+          if (q.op === 'del') await SB.shotDel(q.id);
+          else {
+            let r = null; if (q.versucht) r = await SB.shotFind(q.row); else { q.versucht = true; wsSaveQ(); } // nach einem Abbruch zuerst nachsehen, ob der Wurf doch angekommen ist
+            if (!r) r = (await wsHoch(q.row)) || { ...q.row, id: q.id };
+            ws.idmap.set(q.id, r.id); const s = ws.shots.find((y) => y.id === q.id); if (s) Object.assign(s, r); if (!q.weg) ws.frisch.push(s || r);
+            if (ws.last && ws.last.id === q.id) ws.last.id = r.id; if (String(ws.hl) === String(q.id)) ws.hl = r.id;
+            if (q.weg) { ws.queue.push({ op: 'del', id: r.id, mail: q.mail }); ws.again = true; }
+          }
+          ws.queue = ws.queue.filter((y) => y !== q); wsSaveQ(); ws.qnote = ''; if (ws.note === 'offline') ws.note = '';
+        } catch (e) { ws.qnote = e.status === 401 ? '' : istNetz(e) ? 'offline' : 'fehler:' + (e.message || 'unbekannt'); if (!e.status || e.status === 401) { ws.again = false; break; } }
+      }
+    } while (ws.again);
+  } finally { ws.busy = false; }
+  wsNetz(); if (state.view === 'start') renderStart();
+}
 async function wsAdd(row) {
   row.erfasst_von = (state.zs.me && state.zs.me.name) || ''; row.erfasst_am = new Date().toISOString();
+  if (state.ws.store === 'shared' && !state.demo) {
+    const ws = state.ws; let id = -Date.now(); while (ws.shots.some((s) => s.id === id)) id--;
+    ws.queue.push({ op: 'put', id, row, mail: exMail() }); wsSaveQ(); const s = { ...row, id }; ws.shots.push(s); wsFlush(); return s;
+  }
   if (state.ws.store === 'shared') {
     let r;
     try { r = await zsStore().shotAdd(row); }
@@ -3538,13 +3588,18 @@ async function wsAdd(row) {
   const all = lsGet(WS_LOCAL, []); row.id = -Date.now(); all.push(row); lsSet(WS_LOCAL, all); state.ws.shots = all; return row;
 }
 async function wsDel(id) {
+  if (state.ws.store === 'shared' && !state.demo) {
+    const ws = state.ws, q = ws.queue.find((y) => y.op === 'put' && y.id === id);
+    if (q) { if (ws.busy || q.versucht) q.weg = true; else ws.queue = ws.queue.filter((y) => y !== q); } else { const echt = ws.idmap.get(id) || id; ws.queue.push({ op: 'del', id: echt, mail: exMail() }); ws.shots = ws.shots.filter((s) => s.id !== echt); }
+    wsSaveQ(); ws.shots = ws.shots.filter((s) => s.id !== id); wsFlush(); return;
+  }
   if (state.ws.store === 'shared' && id > 0) await zsStore().shotDel(id);
   else lsSet(WS_LOCAL, lsGet(WS_LOCAL, []).filter((s) => s.id !== id));
   state.ws.shots = state.ws.shots.filter((s) => s.id !== id);
 }
 // Alle Würfe eines Spiels (game_id) oder eines Teams (angriff_team_id) löschen
 async function wsDelWhere(feld, wert) {
-  if (state.ws.store === 'shared') await zsStore().shotDelWhere(feld, wert);
+  if (state.ws.store === 'shared') { await wsFlush(); await zsStore().shotDelWhere(feld, wert); if (!state.demo) { state.ws.queue = state.ws.queue.filter((q) => q.op !== 'put' || String(q.row[feld]) !== String(wert)); wsSaveQ(); } }
   else lsSet(WS_LOCAL, lsGet(WS_LOCAL, []).filter((s) => String(s[feld]) !== String(wert)));
   state.ws.shots = state.ws.shots.filter((s) => String(s[feld]) !== String(wert));
 }
@@ -3764,6 +3819,7 @@ function renderWurf() {
   else if (ws.note.startsWith('fehler:')) n = 'Der Zentralspeicher ist gerade nicht erreichbar (' + esc(ws.note.slice(7)) + '). Würfe werden vorerst in diesem Browser gespeichert.';
   else if (ws.store === 'view') n = 'Nur Ansicht – zum Erfassen oder Importieren anmelden (Reiter «Spielerübersicht Stäfa»). Ohne Anmeldung sind nur die Würfe aus der Videoanalyse sichtbar.' + (ws.note.startsWith('ansicht-fehler:') ? ' <span class="msg err">Die Würfe liessen sich nicht laden (' + esc(ws.note.slice(15)) + ').</span>' : '');
   else n = 'Ohne Anmeldung werden die Würfe nur in diesem Browser gespeichert.';
+  if (ws.loaded && ws.store === 'shared' && !state.demo) { const t = wsNetzTxt(); n = (ws.note === 'offline' ? '' : n) + '<span data-wsnetz style="display:block">' + t + '</span>'; }
   if (ws.laufFehlt && ws.store === 'shared') n += '<br><b>Laufwege werden noch nicht gespeichert:</b> Im Zentralspeicher fehlt die Spalte dafür. Den einen Befehl dazu findest du in ANLEITUNG-WURFBILDER.md (Abschnitt «Nachtrag: Laufweg»). Die Würfe selbst werden gespeichert.';
   if (ws.videoFehlt && ws.store === 'shared' && ws.sub === 'video') n += '<br><b>Die Videoanalyse kann noch nicht gespeichert werden:</b> Im Zentralspeicher fehlen die Spalten dafür. Den Befehl findest du in ANLEITUNG-WURFBILDER.md (Abschnitt «Nachtrag: Videoanalyse»).';
   note.innerHTML = n + (ws.msg ?'<br><span class="msg err">' + esc(ws.msg) + '</span>' : ''); note.hidden = !n; ws.msg = '';
@@ -4454,24 +4510,25 @@ async function loadAppConfig() {
   } catch (e) { z.cfg = null; }
 }
 function zsLogout(abgelaufen) {
-  exReset(); smOff(); // Merkliste wieder aus diesem Browser
+  exReset(); smOff(); vorratWeg(); state.zs.vorrat = false; state.zs.ohneNetz = false; // Merkliste wieder aus diesem Browser
   state.zs.session = null; lsSet('scouting.sb', null); state.ws.loaded = false; if (state.view === 'wurf') wsLoad(); state.zs.me = null; state.zs.akten = {}; state.zs.tests = []; state.zs.loaded = false; state.zs.open = null; zsStopPoll();
   $('#akteDrawer').hidden = true; if (!abgelaufen || state.view === 'staefa') { renderStaefa(); if (abgelaufen) { $('#zsLoginMsg').className = 'msg err'; $('#zsLoginMsg').textContent = 'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.'; } }
 }
 async function zsLoad(silent) {
   const z = state.zs, mode = (z.mode = zsMode()); if (mode !== 'demo' && mode !== 'verbunden') return;
   if (z.loading) return; z.loading = true; if (!silent) { z.error = ''; renderStaefa(); }
+  const langsam = mode === 'verbunden' && !z.loaded ? setTimeout(vorratNehmen, 4000) : 0; // schlechter Empfang: nach 4 Sekunden mit dem Vorrat weiter
   try {
-    const store = zsStore(); z.me = await store.me();
-    const r = await store.loadAll(); z.akten = r.akten; z.tests = r.tests; z.loaded = true; z.lastSync = new Date(); z.error = ''; smLoad(); exLoad(); if (z.nach) { const n = z.nach; z.nach = null; setTimeout(() => wegGo(n.ziel, n.pid), 0); } // gemeinsame Merkliste mitladen
+    const store = zsStore(), me = await store.me();
+    const r = await store.loadAll(); clearTimeout(langsam); if (zsMode() !== mode) { z.loading = false; return; } z.me = me; z.vorrat = false; z.ohneNetz = false; z.akten = r.akten; z.tests = r.tests; z.loaded = true; z.lastSync = new Date(); z.error = ''; smLoad(); exLoad(); if (z.nach) { const n = z.nach; z.nach = null; setTimeout(() => wegGo(n.ziel, n.pid), 0); } // gemeinsame Merkliste mitladen
     if (z.open && !z.open.dirty) {
       const a = z.akten[z.open.pid] || null, bv = z.open.base ? z.open.base.version : 0, nv = a ? a.version : 0;
       if (nv !== bv) { z.open.base = a; z.open.form = akteForm(a); z.open.info = 'Aktualisiert: ' + (a && a.geaendert_von ? a.geaendert_von : 'jemand') + ' hat diese Akte inzwischen geändert.'; renderAkteFields(); }
       renderAkteTests();
     }
     if (z.open) { const pid = z.open.pid; store.verlauf(pid).then((v) => { if (z.open && z.open.pid === pid) { z.open.verlauf = v; renderAkteVerlauf(); } }).catch(() => {}); }
-  } catch (e) { if (e.status !== 401) { z.error = e.message || 'Keine Verbindung zum Zentralspeicher.'; if (/freigeschaltet/.test(z.error)) { z.loaded = false; z.akten = {}; z.tests = []; } } }
-  z.loading = false; if (state.view === 'staefa') renderStaefa();
+  } catch (e) { clearTimeout(langsam); if (istNetz(e)) { z.ohneNetz = true; if (!z.loaded) await vorratNehmen(); z.error = z.loaded ? '' : 'Kein Netz. Öffne die Seite einmal mit Internet, danach geht die Anwesenheit auch ohne.'; } else if (e.status !== 401) { z.error = e.message || 'Keine Verbindung zum Zentralspeicher.'; if (/freigeschaltet/.test(z.error)) { z.loaded = false; z.akten = {}; z.tests = []; } } }
+  z.loading = false; if (state.view === 'staefa') renderStaefa(); else if (state.view === 'start') renderStart();
 }
 let zsPollTimer = null;
 const zsStopPoll = () => { clearInterval(zsPollTimer); zsPollTimer = null; };
@@ -4580,7 +4637,8 @@ function renderStaefa() {
   if (mode === 'anmelden') { if (!$('#zsEmail').value) $('#zsEmail').value = z.email || ''; return; }
   if (mode === 'einrichten') return;
   $('#zsUser').textContent = z.me ? 'Angemeldet: ' + z.me.name + (z.me.rolle && z.me.rolle !== 'Trainer' ? ' (' + z.me.rolle + ')' : '') : '';
-  $('#zsSync').textContent = z.loading ? 'Lädt …' : z.error ? '' : z.lastSync ? 'Stand ' + z.lastSync.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) : '';
+  document.body.classList.toggle('vorrat', !!z.vorrat); $('#zsVorrat').hidden = !z.vorrat;
+  $('#zsSync').textContent = z.ohneNetz || z.vorrat ? 'Ohne Netz' : z.loading ? 'Lädt …' : z.error ? '' : z.lastSync ? 'Stand ' + z.lastSync.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) : '';
   $('#zsErr').hidden = !z.error; $('#zsErr').textContent = z.error;
   if (!z.loaded) { $('#zsBody').hidden = true; if (!z.loading && !z.error) zsLoad(); return; }
   $('#zsBody').hidden = false;
@@ -4635,6 +4693,7 @@ function zsAddSearch() {
 }
 // neu: { name, year, manuell } für einen Spieler, der über «Spieler hinzufügen» dazukommt
 function openAkte(pid, neu) {
+  if (state.zs.vorrat) { if (state.view !== 'staefa') setView('staefa'); return window.scrollTo(0, 0); } // ohne Netz sind die Akten nicht da
   const d = data(), z = state.zs, a = z.akten[pid] || null;
   const p = staefaPlayers(d).players.find((x) => x.id === pid) || zsExtraPlayer(d, a || { player_id: pid, name: neu ? neu.name : '' }, zsExtras(d, [pid]).get(String(pid)));
   if (neu && neu.year && !p.year) p.year = neu.year;
@@ -4852,7 +4911,7 @@ async function zsRestoreGo() {
   try { const r = await zsStore().restore(j); state.zs.restoreData = null; await zsLoad(true); info.className = 'msg ok'; info.textContent = 'Fertig: ' + r.akten + ' Akten und ' + r.tests + ' Techniktests eingespielt. Die Einspielung steht im Änderungsverlauf unter deinem Namen.'; }
   catch (e) { info.className = 'msg err'; info.textContent = 'Das Einspielen hat nicht geklappt: ' + (e.message || 'Fehler'); $('#zsRestoreGo').disabled = false; }
 }
-function zsReset() { exReset(); state.ha.form = null; state.ha.game = ''; const z = state.zs; z.me = null; z.akten = {}; z.tests = []; z.loaded = false; z.loading = false; z.error = ''; z.open = null; z.mem = null; $('#akteDrawer').hidden = true; }
+function zsReset() { state.zs.vorrat = false; state.zs.ohneNetz = false; state.ws.loaded = false; if (state.view === 'wurf') setTimeout(wsLoad, 0); exReset(); state.ha.form = null; state.ha.game = ''; const z = state.zs; z.me = null; z.akten = {}; z.tests = []; z.loaded = false; z.loading = false; z.error = ''; z.open = null; z.mem = null; $('#akteDrawer').hidden = true; }
 
 const mk = (id, role) => id + ':' + role;
 // Alte Einträge (nur die Spieler-Nummer) bekommen die Rolle, in der der Spieler wirklich gespielt hat.
@@ -5365,7 +5424,7 @@ $('#copyTable').onclick = async () => {
 /* ---------- Einführung für neue Nutzer ----------
    Erscheint einmal, sobald Daten geladen sind (gemerkt im Browser), und jederzeit über den Knopf «?» oben. */
 // v = Reiter, der für den Schritt aufgeht; neu = zeigen wir einmal auch denen, die die Einführung schon kennen
-const TOUR_NEU = 3, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
+const TOUR_NEU = 4, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
 const TOUR = [
   { neu: 1, sel: () => '#askForm', t: 'Suche per Satz', x: 'Schreib einfach, wen du suchst, zum Beispiel «Linkshänder ab Jahrgang 2009, maximal 40 km entfernt». Die Filter stellen sich dann von selbst ein.' },
   { sel: () => (matchMedia('(max-width: 860px)').matches ? '#filterToggle' : '#filterPanel'), t: 'Filter', x: 'Hier stellst du ein, wen du suchst: Liga und Gruppe (mehrere auf einmal möglich), Team, Jahrgang, Gebiet und mehr. Aktive Filter erscheinen oben über der Liste und lassen sich mit ✕ einzeln entfernen.' },
@@ -5375,6 +5434,7 @@ const TOUR = [
   { sel: () => '.qs', t: 'Schnellsuche', x: 'Kennst du den Namen, tipp ihn hier ein. Das Profil öffnet sich direkt, egal wo du gerade bist.' },
   { neu: 1, v: 'teams', sel: () => '#gbBox', t: 'Gegnerbericht', x: 'Hier stehen die nächsten Spiele unserer Teams. Ein Klick darauf öffnet den Bericht zum Gegner: Stärken, wichtige Spieler, Halle und Platz für deine Notizen. Du kannst ihn auch als PDF speichern.' },
   { neu: 1, v: 'halle', sel: () => '#haBody', t: 'Hallen-Scouting', x: 'Wähle das Spiel, das du gerade schaust, tippe auf einen Spieler und gib Noten von 1 bis 4. Dabei ist 4 die beste Note. Ohne Netz bleiben die Einträge auf deinem Gerät und werden später übertragen.' },
+  { neu: 4, v: 'daten', sel: () => '#appBox', t: 'App fürs Handy', x: 'Leg die Website wie eine App auf dein Handy. Auf ihrer Startseite öffnest du mit einem Tipp das Training von heute, bewertest Spieler oder erfasst Würfe. Das geht auch ohne Netz in der Halle.' },
   { neu: 1, v: 'halle', sel: () => '#tabHalle', t: 'Auf dem Handy', x: 'Öffne die Website auf dem Handy und wähle im Menü des Browsers «Zum Startbildschirm hinzufügen». Öffne sie einmal mit Internet, danach startet sie auch in einer Halle ohne Empfang.' },
   { v: 'merk', sel: () => '#tabMerk', t: 'Merklisten', x: 'In der Merkliste siehst du, wann deine Spieler das nächste Mal spielen. Nach der Anmeldung im Reiter «Spielerübersicht Stäfa» gibt es eine private Liste, Team-Listen und die Möglichkeit, Spieler an andere zu schicken.' },
   { neu: 1, v: 'merk', sel: () => '#tpBox', t: 'Tourenplaner', x: 'Er schlägt dir die besten Tage vor, um viele interessante Spieler mit wenig Fahrt zu sehen. Eine Tour kannst du in den Kalender übernehmen oder als Route in Google Maps öffnen.' },
@@ -5828,8 +5888,8 @@ state.ex = { rows: new Map(), loaded: false, note: '', queue: lsGet('scouting.ex
 const exId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => ((Math.random() * 16) | 0).toString(16)));
 Object.assign(SB, {
   exAll: async () => SB.getAll('eintraege?select=*&order=id'),
-  exPut: async (row) => (await sbJson(await SB.req('eintraege?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: row })))[0],
-  exDel: async (id) => sbJson(await SB.req('eintraege?id=eq.' + eq(id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } })),
+  exPut: async (row) => (await sbJson(await SB.req('eintraege?on_conflict=id', { frist: true, method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: row })))[0],
+  exDel: async (id) => sbJson(await SB.req('eintraege?id=eq.' + eq(id), { frist: true, method: 'DELETE', headers: { Prefer: 'return=minimal' } })),
 });
 Object.assign(MEM, {
   exStore() {
@@ -5864,7 +5924,7 @@ function exRows(art) {
 async function exLoad() {
   const x = state.ex, mode = zsMode(); if (mode !== 'demo' && mode !== 'verbunden') return;
   if (mode === 'verbunden') await exFlush(true);
-  try { const L = await zsStore().exAll(); if (zsMode() !== mode) return; x.rows = new Map(L.map((r) => [r.id, r])); x.loaded = true; if (!x.queue.length || x.note === 'offline' || x.note === 'fehlt') x.note = ''; }
+  try { const L = await zsStore().exAll(); if (zsMode() !== mode) return; x.rows = new Map(L.map((r) => [r.id, r])); x.loaded = true; if (!x.queue.length || x.note === 'offline' || x.note === 'fehlt') x.note = ''; vorratSichern(); }
   catch (e) { if (e.status === 401) return; x.note = exFehler(e); x.loaded = true; }
   exShow();
 }
@@ -5889,7 +5949,7 @@ async function exFlush(quiet) {
       }
     } while (x.again);
   } finally { x.busy = false; }
-  if (!quiet) exShow();
+  vorratSichern(); if (!quiet) exShow();
 }
 // Neu zeichnen, aber nie jemandem das Eingabefeld unter den Fingern wegnehmen
 function exShow(force) {
@@ -5897,7 +5957,7 @@ function exShow(force) {
   const a = document.activeElement, tippt = !force && a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   document.querySelectorAll('[data-exnote]').forEach((e) => { e.innerHTML = exNote(); }); if (tippt) return;
   prPunkt(); if (state.view === 'merk') renderPr();
-  if (state.view === 'halle') renderHalle(); else if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderStaefa();
+  if (state.view === 'start') renderStart(); else if (state.view === 'halle') renderHalle(); else if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderStaefa();
   if (state.zs.open) { renderAkAus(); renderAkTrain(); akDirty(); }
   if (state.open && !$('#drawer').hidden && (state.open.plan != null || state.open.probe || (state.open.id != null && a !== $('#dNote')))) renderDrawer();
 }
@@ -6055,7 +6115,7 @@ $('#zsTrain').addEventListener('submit', async (e) => {
 /* ---------- Unterseiten der Spielerübersicht: Übersicht, Training und Belastung, Kaderplaner ---------- */
 state.zsub = lsGet('scouting.zsub', 'uebersicht');
 function renderZsSub() {
-  const s = state.zsub; if (!state.ex.loaded && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
+  const s = state.zs.vorrat ? 'anwesend' : state.zsub; if (!state.ex.loaded && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
   document.querySelectorAll('#zsSub [data-zsub]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zsub === s));
   $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsTiles').hidden = s === 'anwesend'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
   if (s === 'anwesend') renderAnw(); else if (s === 'training') renderTrain(); else if (s === 'kader') renderKader();
@@ -6158,6 +6218,7 @@ async function wegGo(ziel, pid, rolle) {
   if (mode !== 'demo' && mode !== 'verbunden') { z.nach = { ziel, pid }; if (state.open) closeDetail(); setView('staefa'); window.scrollTo(0, 0); return; } // zuerst anmelden, danach geht es dort weiter
   if (!z.loaded) await zsLoad(true); if (!z.loaded) { if (state.open) closeDetail(); setView('staefa'); return; }
   const p = staefaPlayers(d).players.find((x) => x.id === pid), name = (p && p.name) || (zsAllPlayers(d).get(pid) || {}).name || '';
+  if (z.vorrat) { if (state.open) closeDetail(); setView('staefa'); return window.scrollTo(0, 0); }
   if (ziel === 'plan') return plOpen(pid, name);
   if (state.open && !isDocked()) closeDetail(); openAkte(pid);
 }
@@ -6606,6 +6667,85 @@ $('#akteDrawer').addEventListener('click', async (e) => {
   closeAkte(); if (!state.zs.open) await rausTun([id]);
 });
 
+/* ---------- Handy-App: Startseite, Vorrat für die Halle ohne Netz, Installieren ----------
+   Vorrat (nur auf diesem Gerät, nur angemeldet): Namen, Trainingszeiten, Ausfälle und Anwesenheit. Akten, Notizen und Gespräche kommen nicht hinein. */
+const VORRAT_ART = ['training', 'tspieler', 'ausfall', 'anwesend', 'trainingda', 'raus'];
+const istNetz = (e) => !!e && !e.status && (navigator.onLine === false || /AbortError|TimeoutError/.test(e.name || '') || /fetch|network|load failed|verbindung/i.test(e.message || ''));
+const frist = () => (window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined);
+state.app = { frage: null, vorrat: 0 };
+async function vorratSichern() {
+  const z = state.zs, x = state.ex; if (state.demo || zsMode() !== 'verbunden' || !z.loaded || z.vorrat || !x.loaded || x.note || !z.me) return;
+  const akten = Object.values(z.akten).map((a) => ({ player_id: a.player_id, name: a.name || '', trainingstage: a.trainingstage || '', notizen: zsYearFromNote(a) ? 'Jahrgang ' + zsYearFromNote(a) : '' })), mail = exMail();
+  const rows = [...x.rows.values()].filter((r) => VORRAT_ART.includes(r.art)).map((r) => ({ id: r.id, art: r.art, player_id: r.player_id, daten: r.daten, erstellt_von: r.erstellt_von, geaendert_von: r.geaendert_von, erstellt_am: r.erstellt_am, geaendert_am: r.geaendert_am }));
+  try { await idbSet('vorrat', { mail, me: { name: z.me.name, rolle: z.me.rolle }, akten, rows, stand: Date.now() }); if (exMail() !== mail) return vorratWeg(); state.app.vorrat = Date.now(); if (state.view === 'start') renderStart(); } catch (e) { /* ohne Vorrat weiter */ }
+}
+const vorratWeg = () => { state.app.vorrat = 0; return idbSet('vorrat', null).catch(() => {}); };
+// Kein oder zu langsames Netz: mit dem Vorrat weiterarbeiten, bis der Zentralspeicher antwortet
+async function vorratNehmen() {
+  const z = state.zs, x = state.ex; let v = null; try { v = await idbGet('vorrat'); } catch (e) { /* kein Speicher */ }
+  if (!v || z.loaded || zsMode() !== 'verbunden' || v.mail !== exMail()) return false;
+  z.akten = Object.fromEntries(v.akten.map((a) => [a.player_id, a])); z.tests = []; z.me = v.me; z.loaded = true; z.vorrat = true; z.lastSync = new Date(v.stand); z.error = ''; state.app.vorrat = v.stand;
+  if (!x.loaded || !x.rows.size) { x.rows = new Map(v.rows.map((r) => [r.id, r])); x.loaded = true; x.note = 'offline'; }
+  exShow(); return true;
+}
+function netzWieder() { if (state.demo || zsMode() !== 'verbunden') return; exFlush(); wsFlush(); if (state.zs.vorrat || state.zs.ohneNetz) zsLoad(true); }
+window.addEventListener('online', netzWieder); window.addEventListener('offline', () => { if (state.view === 'start') renderStart(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) netzWieder(); });
+setInterval(() => { if (!document.hidden && (state.zs.vorrat || state.zs.ohneNetz || state.ex.queue.length || state.ws.queue.length)) netzWieder(); }, 30000);
+
+const istApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const istHandy = () => matchMedia('(max-width: 860px)').matches;
+const istIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.app.frage = e; if (state.view === 'start') renderStart(); });
+window.addEventListener('appinstalled', () => { state.app.frage = null; if (state.view === 'start') renderStart(); });
+if (istApp() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+function appAnleitung() {
+  const ios = '<h4>iPhone und iPad</h4><ol><li>Öffne diese Website in <b>Safari</b>.</li><li>Tippe auf <b>Teilen</b> (Quadrat mit Pfeil nach oben).</li><li>Wähle <b>«Zum Home-Bildschirm»</b> und tippe auf «Hinzufügen».</li></ol>', and = '<h4>Android</h4><ol><li>Öffne diese Website in <b>Chrome</b>.</li><li>Tippe oben rechts auf die <b>drei Punkte</b>.</li><li>Wähle <b>«Zum Startbildschirm hinzufügen»</b> oder «App installieren».</li></ol>';
+  return (istHandy() || istIOS() ? (istIOS() ? ios : and) : '<div class="applos"><div>' + ios + '</div><div>' + and + '</div></div>') + '<p><b>Danach einmal mit Internet:</b> Öffne die App über das neue Symbol, gib das Passwort ein und melde dich unter «Stäfa» an. Warte, bis auf der Startseite «Bereit für die Halle» steht. Ab dann geht sie auch ohne Netz.</p>';
+}
+function stZahl() { return state.demo ? 0 : state.ex.queue.length + state.ws.queue.length; }
+function renderStart() {
+  const d = data(), z = state.zs, mode = zsMode(), box = $('#viewStart'), heute = isoTag(refNow()), da = (mode === 'demo' || mode === 'verbunden') && z.loaded && state.ex.loaded, n = stZahl(), netz = navigator.onLine !== false && !z.vorrat && !z.ohneNetz;
+  if (!rows(d).length) { box.innerHTML = '<div class="card"><h2>Handball Scouting</h2><p>Hier sind noch keine Daten. Öffne sie einmal mit dem Passwort, solange du Internet hast.</p><button class="btn" data-st="spieler">Passwort eingeben</button></div>'; return; }
+  if (mode === 'demo' && !z.loaded && !z.loading) zsLoad(true);
+  let tr = '', trKnopf = 'Anwesenheit öffnen';
+  if (da) {
+    const x = anCtx(d), T = trTeams(d), am = (ds) => T.flatMap((t) => anTrainings(x, t.id, ds).map((s) => ({ t, s, b: x.B.get(anKey(s)) }))).filter((o) => !(o.b && o.b.daten.aus)).sort((a, b) => a.s.von.localeCompare(b.s.von));
+    let L = am(heute), wann = 'Heute'; for (let i = 1; !L.length && i < 7; i++) { L = am(prPlus(i)); wann = i === 1 ? 'Morgen' : anTag(prPlus(i), true); }
+    tr = L.length ? '<p class="stw">' + esc(wann) + '</p>' + L.map(({ t, s, b }) => { const P = anListe(x, s); return '<button class="stz" data-stan="' + esc(anKey(s)) + '"><b>' + esc(t.label) + '</b><span>' + esc(s.von + (s.bis ? ' bis ' + s.bis : '')) + '</span><em>' + (b ? '✓ ' : '') + P.filter((p) => !p.ab).length + ' von ' + P.length + '</em></button>'; }).join('') : '<p class="small muted">In den nächsten Tagen ist kein Training eingetragen.</p>';
+  } else if (mode === 'verbunden') tr = '<p class="small muted">' + (z.error ? esc(z.error) : 'Wird geladen …') + '</p>';
+  else { tr = '<p class="small muted">Dafür musst du angemeldet sein.</p>'; trKnopf = 'Anmelden'; }
+  const own = staefaPlayers(d).teams.ids, seen = new Set(), G = [...Object.values(d.fixtures || {}).map((g) => ['f:', g]), ...Object.values(d.games).map((g) => ['g:', g])].filter(([, g]) => g.date && isoTag(g.date) === heute && (own.has(String(g.homeTeamId)) || own.has(String(g.awayTeamId))) && !seen.has(String(g.gameId)) && seen.add(String(g.gameId))).sort((a, b) => String(a[1].date).localeCompare(String(b[1].date)));
+  const nx = G.length ? null : (gbUpcoming(d).sort((a, b) => String(a.f.date).localeCompare(String(b.f.date)))[0] || {}).f, sp = (art) => (G.length ? '<p class="stw">Heute</p>' + G.map(([k, g]) => '<button class="stz" data-' + art + '="' + k + g.gameId + '"><b>' + esc(g.homeName + ' – ' + g.awayName) + '</b><span>' + esc(fmtWhen(g.date).split(', ').pop()) + '</span></button>').join('') : '');
+  const bereit = !istApp() && !('serviceWorker' in navigator) ? '' : mode !== 'verbunden' ? (mode === 'demo' ? '' : 'Für die Anwesenheit ohne Netz: einmal unter «Stäfa» anmelden.') : state.app.vorrat ? '<b>✓ Bereit für die Halle.</b> Auf diesem Gerät gespeichert: ' + esc(new Date(state.app.vorrat).toLocaleString('de-CH', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })) + '.' : 'Die Daten für die Halle werden noch gespeichert. Lass die App kurz mit Internet offen.';
+  const K = (ico, t, x, inhalt, st, knopf) => '<div class="card stk"><div class="sth"><span class="sti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ico + '"/></svg></span><div><h3>' + t + '</h3><p class="small muted">' + x + '</p></div></div>' + inhalt + '<button class="btn" data-st="' + st + '">' + knopf + '</button></div>';
+  box.innerHTML = '<div class="stkopf"><h2>' + esc(new Date(refNow()).toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' })) + '</h2><span class="bl ' + (netz ? 'bl0' : 'bl1') + '">' + (netz ? 'Mit Netz' : 'Ohne Netz') + '</span></div>' +
+    (n ? '<div class="notice"><b>' + (n === 1 ? '1 Eintrag wartet' : n + ' Einträge warten') + ' auf diesem Gerät.</b> ' + (mode === 'verbunden' ? 'Sie werden von selbst übertragen, sobald du Netz hast.' : 'Melde dich an, dann werden sie übertragen.') + '</div>' : '') + '<div class="stg">' +
+    K('M8 4H5v17h14V4h-3M9 2h6v4H9zM8.500 13l2.500 2.500 4.500-5', 'Anwesenheit', 'Wer ist im Training?', tr, 'anwesend', trKnopf) +
+    K('M12 3l2.700 6 6.300.600-4.800 4.300 1.400 6.400L12 17l-5.600 3.300 1.400-6.400L3 9.600 9.300 9z', 'Spieler bewerten', nx ? 'Nächstes eigenes Spiel: ' + esc(fmtWhen(nx.date) + ', ' + nx.homeName + ' – ' + nx.awayName) : 'Noten von 1 bis 4, direkt in der Halle', sp('stha'), 'halle', G.length ? 'Anderes Spiel wählen' : 'Spiel wählen') +
+    K('M3 20V5h18v15M3 10h18M9 5v15M15 5v15', 'Würfe erfassen', 'Wer wirft von wo wohin?', sp('stwu'), 'wurf', G.length ? 'Anderes Spiel wählen' : 'Spiel wählen') + '</div>' +
+    '<div class="stmehr"><button class="btn secondary" data-st="spieler">Spieler suchen</button><button class="btn secondary" data-st="merk">Merkliste</button><button class="btn secondary" data-st="gegner">Gegnerbericht</button><button class="btn secondary" data-st="daten">Daten</button></div>' +
+    (istApp() ? '' : '<details class="card appbox"' + (lsGet('scouting.appzu', false) ? '' : ' open') + '><summary><b>Als App aufs Handy</b></summary>' + (state.app.frage ? '<p>Dann hast du ein eigenes Symbol, und alles öffnet im Vollbild.</p><button class="btn" data-st="install">Jetzt installieren</button>' : '') + appAnleitung() + '</details>') + (bereit ? '<p class="small muted">' + bereit + '</p>' : '');
+}
+$('#viewStart').addEventListener('toggle', (e) => { if (e.target.classList.contains('appbox')) lsSet('scouting.appzu', !e.target.open); }, true);
+const stHin = (sel) => setTimeout(() => { const e = $(sel), b = $('.topbar'); if (e) window.scrollTo(0, Math.max(0, e.getBoundingClientRect().top + window.scrollY - (b && getComputedStyle(b).position === 'sticky' ? b.offsetHeight : 0) - 10)); }, 60);
+function stAnwesend(key) {
+  if (key) { const [team, ds] = key.split('|'); state.an.team = team; state.an.key = key; state.an.wo = Math.floor((anDsT(ds) - trMontag() + 432e5) / (7 * 864e5)); lsSet('scouting.anteam', team); }
+  state.zsub = 'anwesend'; lsSet('scouting.zsub', 'anwesend'); setView('staefa'); if ($('#zsMain').hidden) window.scrollTo(0, 0); else stHin(key ? '#zsAnw .card:nth-of-type(2)' : '#zsSub');
+}
+$('#viewStart').addEventListener('click', async (e) => {
+  const c = (q) => e.target.closest(q); let b;
+  if ((b = c('[data-stan]'))) return stAnwesend(b.dataset.stan);
+  if ((b = c('[data-stha]'))) { state.ha.game = b.dataset.stha.slice(2); state.ha.sub = 'bewerten'; setView('halle'); return window.scrollTo(0, 0); }
+  if ((b = c('[data-stwu]'))) { const ws = state.ws; if (ws.game !== b.dataset.stwu) { ws.game = b.dataset.stwu; ws.atk = 'home'; ws.tws = { home: '', away: '' }; ws.cur = wsBlank(); } ws.pick = false; ws.sub = 'erfassen'; ws.scrollCap = true; return setView('wurf'); }
+  if (!(b = c('[data-st]'))) return; const s = b.dataset.st;
+  if (s === 'install') { const f = state.app.frage; state.app.frage = null; if (f) { f.prompt(); try { await f.userChoice; } catch (x) { /* egal */ } } return renderStart(); }
+  if (s === 'anwesend') return stAnwesend(''); if (s === 'halle') { state.ha.sub = 'bewerten'; if (!state.ha.form) state.ha.game = ''; } if (s === 'wurf') { state.ws.sub = 'erfassen'; state.ws.pick = true; }
+  setView(s === 'gegner' ? 'teams' : s); if (s === 'gegner') stHin('#gbBox'); else window.scrollTo(0, 0);
+});
+$('#tabStart').onclick = () => { setView('start'); window.scrollTo(0, 0); };
+$('#appBox').innerHTML = '<h2>App fürs Handy</h2><p>Du kannst die Website wie eine App auf dein Handy legen. Öffne dort diese Adresse: <b>' + esc(location.host + location.pathname) + '</b></p>' + appAnleitung();
+
 /* ---------- Start ---------- */
 (async () => {
   initMap();
@@ -6615,11 +6755,13 @@ $('#akteDrawer').addEventListener('click', async (e) => {
     state.storeOk = true;
     if (saved && saved.stats) { state.real = { groups: saved.groups || {}, games: saved.games || {}, stats: saved.stats || {}, players: saved.players || {}, clubs: saved.clubs || {}, teams: saved.teams || {}, fixtures: saved.fixtures || {} }; }
   } catch (e) { state.storeOk = false; }
-  const hv = hashRead(); if (hv && hv.v !== 'spieler' && (rows(data()).length || hv.v === 'daten' || hv.v === 'staefa')) { if (hv.team === 'liga') state.teamMode = 'liga'; else if (hv.team) { state.team = hv.team; state.teamMode = 'one'; } setView(hv.v); } // ohne Daten bleibt die Startseite mit dem Passwortfeld
+  let hv = hashRead(); if (hv && hv.v === 'staefa' && /^(anwesend|training|kader|uebersicht)$/.test(hv.team || '')) state.zsub = hv.team; if (!hv && istHandy() && rows(data()).length) hv = { v: 'start' }; // Handy: mit der Startseite beginnen
+  if (hv && hv.v !== 'spieler' && (hv.v === 'start' || rows(data()).length || hv.v === 'daten' || hv.v === 'staefa')) { if (hv.team === 'liga') state.teamMode = 'liga'; else if (hv.team) { state.team = hv.team; state.teamMode = 'one'; } setView(hv.v); } // ohne Daten bleibt die Startseite mit dem Passwortfeld
   renderAll();
   window.__scout = state; // für Tests
   loadShared();
-  loadAppConfig().then(() => { if (state.view === 'wurf') wsLoad(); if (state.view === 'staefa') renderStaefa(); else if (zsMode() === 'verbunden') zsLoad(true); }); // angemeldet: Zentralspeicher und gemeinsame Merkliste gleich laden
+  idbGet('vorrat').then((v) => { state.app.vorrat = v && v.stand ? v.stand : 0; }).catch(() => {});
+  loadAppConfig().then(() => { exFlush(true); wsFlush(); if (state.view === 'start') renderStart(); if (state.view === 'wurf') wsLoad(); if (state.view === 'staefa') renderStaefa(); else if (zsMode() === 'verbunden') zsLoad(true); }); // angemeldet: Zentralspeicher und gemeinsame Merkliste gleich laden
 })();
 })();
 </script>
