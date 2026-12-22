@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Handball Scouting</title>
 <script>try { var th = JSON.parse(localStorage.getItem('scouting.theme')); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) {}</script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -570,6 +571,38 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
   #viewSpieler .modebar { margin-bottom: 12px; } #modeHint { display: none; } .modeseg button { padding: 8px 14px; }
 }
 @media (max-width: 860px) { .poschips { scrollbar-width: none; } }
+/* Gegnerbericht, Tourenplaner, Suche per Satz, Belastung */
+.gblist { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; } #gbBox, #tpBox, #blBox { margin-bottom: 16px; }
+.gbitem { display: grid; gap: 3px; text-align: left; border: 0; border-radius: 12px; background: var(--surface-2); padding: 12px 14px; cursor: pointer; } .gbitem b { font-size: 17px; } .gbitem:hover { background: var(--sel); }
+.tplist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; margin-top: 14px; }
+.tptour { background: var(--surface-2); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; } .tptour .row { margin-top: auto; } .tptour .btn { background: var(--surface); padding: 8px 12px; font-size: 14px; }
+.tphead b { font-size: 17px; } .tphead > .small { display: block; margin-top: 2px; }
+.tpstops { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 3px solid var(--signal); display: grid; gap: 10px; }
+.ask { background: var(--surface); border-radius: 16px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); display: grid; gap: 8px; min-width: 0; } .askrow { display: flex; gap: 8px; } .askrow input { flex: 1 1 auto; min-width: 0; }
+.askex { display: flex; gap: 6px; flex-wrap: wrap; } .askex button { border: 0; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); padding: 5px 11px; font-size: 13px; cursor: pointer; text-align: left; } .askex button:hover { color: var(--ink); background: var(--sel); }
+#askOut { font-size: 14.5px; margin: 0; } .asknot { color: var(--bad); font-weight: 600; }
+#blBox th { white-space: normal; padding: 10px 12px; font-size: 13px; vertical-align: bottom; } @media (max-width: 860px) { #blBox thead { display: none; } #blBox table, #blBox tbody, #blBox tr { display: block; } #blBox tr { padding: 10px 12px; border-bottom: 1px solid var(--line); } #blBox td { display: inline-block; margin-right: 12px; padding: 0; border: 0; background: none; position: static; font-size: 13.5px; } #blBox td.name, #blBox td.left { display: block; margin-bottom: 4px; } #blBox td[data-l]::before { content: attr(data-l) ': '; color: var(--ink-2); } } #tpBox { margin-top: 16px; }
+
+.bl { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: var(--surface-2); } .bl1 { background: var(--signal); color: #161616; } .bl2 { background: var(--bad); color: #fff; }
+@media (max-width: 860px) { .askex button:nth-child(n+3) { display: none; } }
+.weg { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 460px; margin: 12px 0; } .weg button { padding: 10px 8px; }
+/* Training, Kaderplaner, Entwicklungsplan, Hallen-Scouting */
+#zsSub { grid-template-columns: repeat(3, 1fr); max-width: 620px; margin: 0 0 14px; } #zsSub button { padding: 10px 8px; } #zsTrain .card, #zsKader .card { margin-bottom: 14px; }
+.trteams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; } .trteam { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; } .trteam h4, .kapos h4 { margin: 0 0 6px; font-size: 16px; } .trteam ul, .trlist { list-style: none; margin: 0; padding: 0; } .trteam li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; } .trteam li .linkbtn { margin-left: auto; } .trteam summary, .pladd summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.trteam form { display: grid; gap: 10px; padding-top: 6px; } .trteam .day span { min-width: 38px; padding: 8px 6px; } .trzeit { display: flex; gap: 12px; } .trzeit label { display: grid; gap: 3px; font-size: 13px; }
+.trweek { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } .trweek > div { background: var(--surface-2); border-radius: 10px; padding: 8px; display: grid; gap: 5px; align-content: start; font-size: 13px; } .trweek span { background: var(--surface); border-radius: 7px; padding: 4px 6px; overflow-wrap: anywhere; } .trweek span.neu { background: var(--sel); } .trweek i { color: var(--ink-2); font-style: normal; }
+.trlist li { padding: 8px 0; border-top: 1px solid var(--line); } .trlist { margin-top: 10px; }
+.kagrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; margin-bottom: 14px; } .kapos { background: var(--surface); border-radius: 14px; padding: 12px 14px; } .kapos h4 { display: flex; justify-content: space-between; gap: 8px; } .kap { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 5px 0; } .kap select { width: 142px; flex: none; min-height: 38px; font-size: 14px; } .kapool { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 24px; } .kazu { border: 0; background: var(--sel); border-radius: 9px; padding: 7px 10px; margin: 0 6px 6px 0; cursor: pointer; }
+.plz { display: flex; gap: 12px; justify-content: space-between; background: var(--surface-2); border-radius: 12px; padding: 11px 13px; margin-bottom: 8px; break-inside: avoid; } .plz.ok { opacity: .75; } .plz .bl { background: var(--surface); } .plb { display: grid; gap: 6px; align-content: start; justify-items: end; flex: none; } .plb select { width: 116px; min-height: 38px; font-size: 14px; }
+.pladd form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px 0 4px; } .pladd label { display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; min-width: 0; } .pladd label > * { width: 100%; font-weight: 400; } .pladd .w { grid-column: 1 / -1; } .pladd .btn { justify-self: start; }
+.plt { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 3px solid var(--line); display: grid; gap: 12px; } .plt li { position: relative; display: grid; break-inside: avoid; } .plt li::before { content: ''; position: absolute; left: -26px; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--ink-2); border: 2px solid var(--surface); } .plt li.ok::before { background: var(--good); }
+.habars { display: grid; gap: 7px; max-width: 460px; } .habars > div { display: grid; grid-template-columns: 92px 1fr 32px; gap: 10px; align-items: center; font-size: 14px; } .habars i { height: 9px; border-radius: 9px; background: var(--surface-2); overflow: hidden; } .habars em { display: block; height: 100%; background: var(--heat); } .hal .habars i { background: var(--surface-2); }
+.haform { display: grid; gap: 14px; max-width: 640px; } .haavg { text-align: center; line-height: 1.1; } .haavg b { font-size: 30px; display: block; } .haavg span { font-size: 12px; color: var(--ink-2); }
+.hak { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; } .hak span { display: block; } .hab { display: grid; grid-template-columns: repeat(4, 58px); gap: 6px; } .hab button { min-height: 52px; border: 0; border-radius: 12px; background: var(--surface-2); font-size: 20px; font-weight: 700; cursor: pointer; color: var(--ink); touch-action: manipulation; } .hab button[aria-pressed="true"] { background: var(--signal); color: #161616; }
+.hateams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; } .hapl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 7px; } .hapl button { display: flex; align-items: center; gap: 10px; min-height: 52px; border: 0; border-radius: 12px; background: var(--surface-2); padding: 6px 10px; text-align: left; cursor: pointer; color: var(--ink); min-width: 0; } .hapl i { font-style: normal; font-weight: 700; width: 26px; text-align: center; flex: none; } .hapl span { min-width: 0; overflow-wrap: anywhere; } .hapl small, .hal summary small { display: block; color: var(--ink-2); } .hapl em { margin-left: auto; font-style: normal; font-weight: 700; } .hapl .done { background: var(--sel); }
+.hafrei { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; margin-top: 12px; } .hafrei input { min-width: 0; width: 100%; }
+.hal { margin-bottom: 8px; padding: 0 16px; } .hal[open] { padding-bottom: 14px; } .hal summary { display: grid; grid-template-columns: 1fr auto 40px; gap: 12px; align-items: center; padding: 12px 0; cursor: pointer; list-style: none; } .hal summary > b { font-size: 20px; text-align: right; }
+@media (max-width: 860px) { .hateams { grid-template-columns: 1fr; } .hak { grid-template-columns: 1fr; gap: 6px; } .hab { grid-template-columns: repeat(4, 1fr); } .trweek { grid-template-columns: 1fr; } .trweek > div { grid-template-columns: 34px 1fr; align-items: center; } .trweek > div > :not(b) { grid-column: 2; } .tab { font-size: 9.8px; } }
 @media print { .topbar { position: static; } body { padding: 0; } }
 </style>
 </head>
@@ -587,6 +620,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
     <button class="tab" role="tab" id="tabSpieler" aria-selected="true" aria-controls="viewSpieler" title="Spieler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-5 4-6 8-6s8 1 8 6"/></svg><span class="tl">Spieler</span><span class="ts">Spieler</span></button>
     <button class="tab" role="tab" id="tabTeams" aria-selected="false" aria-controls="viewTeams" title="Teams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-4 3-5 7-5s7 1 7 5M16 5a3 3 0 0 1 0 6M18 15c3 .5 4 2 4 5"/></svg><span class="tl">Teams</span><span class="ts">Teams</span></button>
     <button class="tab" role="tab" id="tabWurf" aria-selected="false" aria-controls="viewWurf" title="Wurfbilder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V5h18v15M3 10h18M9 5v15M15 5v15"/></svg><span class="tl">Wurfbilder</span><span class="ts">Würfe</span></button>
+    <button class="tab" role="tab" id="tabHalle" aria-selected="false" aria-controls="viewHalle" title="Hallen-Scouting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v17h14V4h-4M9 2h6v4H9zM8.500 13l2.500 2.500 4.500-5"/></svg><span class="tl">Hallen-Scouting</span><span class="ts">Halle</span></button>
     <button class="tab" role="tab" id="tabReport" aria-selected="false" aria-controls="viewReport" title="Wochenreport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg><span class="tl">Wochenreport</span><span class="ts">Report</span></button>
     <button class="tab" role="tab" id="tabMerk" aria-selected="false" aria-controls="viewMerk" title="Merkliste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 6 6.3.6-4.8 4.3 1.4 6.4L12 17l-5.6 3.3 1.4-6.4L3 9.6 9.3 9z"/></svg><span class="tl">Merkliste</span><span class="ts">Merkliste</span> <span class="badge" id="merkCount"></span></button>
     <button class="tab" role="tab" id="tabDaten" aria-selected="false" aria-controls="viewDaten" title="Daten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0"/></svg><span class="tl">Daten</span><span class="ts">Daten</span></button>
@@ -627,6 +661,8 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
   </div>
 
   <div class="layout" id="players">
+    <form class="ask" id="askForm"><label for="askIn" class="vh">Beschreibe, wen du suchst</label><div class="askrow"><input type="search" id="askIn" placeholder="Beschreibe, wen du suchst, z. B. Linkshänder ab Jahrgang 2009" autocomplete="off"><button class="btn" type="submit">Suchen</button></div>
+      <div class="askex" id="askEx"><button type="button">Linkshänder ab Jahrgang 2009, maximal 40 km entfernt</button><button type="button">Die besten Talente der U17</button><button type="button">Kreisläufer mit guter Quote</button><button type="button">Torhüter aus dem Kanton Zürich</button></div><p id="askOut" aria-live="polite" hidden></p></form>
     <button class="btn secondary filtertoggle" id="filterToggle" aria-expanded="false" aria-controls="filterPanel">Filter</button>
     <aside class="filters" id="filterPanel" aria-label="Filter">
       <div class="field wide">
@@ -761,6 +797,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
     <div class="field"><label for="teamSel2">Vergleichen mit</label><select id="teamSel2"></select></div>
     <div class="btnrow" id="teamCmpBtns" hidden><button class="btn secondary" id="teamSwap">Teams tauschen</button><button class="btn secondary" id="teamCmpOff">Vergleich beenden</button></div>
   </div>
+  <div class="card" id="gbBox" hidden></div>
   <div id="teamBody"></div>
 </section>
 
@@ -790,6 +827,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
   </div>
 </section>
 
+<section id="viewHalle" role="tabpanel" aria-labelledby="tabHalle" hidden><div id="haBody"></div></section>
 <section id="viewStaefa" role="tabpanel" aria-labelledby="tabStaefa" hidden>
   <div class="toolbar">
     <div><h2 style="margin:0">Spielerübersicht Stäfa</h2>
@@ -827,6 +865,11 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
         </details>
       </div>
       <div class="tiles" id="zsTiles"></div>
+      <div class="seg" id="zsSub" role="group" aria-label="Bereich"><button data-zsub="uebersicht">Übersicht</button><button data-zsub="training">Training und Belastung</button><button data-zsub="kader">Kaderplaner</button></div>
+      <div id="zsExNote" data-exnote></div>
+      <div id="zsTrain" hidden><div id="trBody"></div><div class="card" id="blBox"><h3 id="blSum">Belastung im Blick</h3><div id="blBody"></div></div></div>
+      <div id="zsKader" hidden></div>
+      <div id="zsUeb">
       <div class="card talfilters">
         <div class="field"><label for="zsQ">Name</label><input type="search" id="zsQ" placeholder="Name suchen" autocomplete="off"></div>
         <div class="field"><label for="zsLiga">Liga</label><select id="zsLiga"></select></div>
@@ -838,6 +881,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
       <p class="small muted" id="zsTeamInfo" style="margin:10px 0 0"></p>
       <p class="small muted" id="zsCount" style="margin:4px 0 10px" aria-live="polite"></p>
       <div class="tablewrap"><table id="zsTbl"></table></div>
+      </div>
       <details class="hint" id="zsSicherung">
         <summary>Sicherung wiederherstellen</summary>
         <p class="small muted">Jede Woche legt ein automatischer Job eine verschlüsselte Sicherung im Projekt ab (Ordner «sicherung»). Mit dieser Funktion spielst du eine solche Datei zurück in den Zentralspeicher, zum Beispiel nach einem Versehen. Das Passwort ist dasselbe wie beim Wochenjob.</p>
@@ -863,6 +907,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
     <p class="muted">Klicke in der Spielertabelle auf den Stern ☆ neben einem Namen oder im Spielerprofil auf «Auf die Merkliste». Deine Notizen aus dem Profil erscheinen hier auch.</p>
     <button class="btn" id="merkToPlayers">Zu den Spielern</button>
   </div>
+  <div class="card" id="tpBox" hidden></div>
   <div id="merkBody"></div>
 </section>
 
@@ -1491,6 +1536,7 @@ function makeDemo() {
       const a = T[(w + k * 2) % T.length], b = T[(w + k * 2 + 1 + w) % T.length]; if (a === b) continue;
       const date = new Date(last + (5 + w * 7) * 864e5 + (k * 2 - 2) * 3600e3 + (c.id === 9001 ? 0 : 864e5)).toISOString(), id = ++fid;
       d.fixtures[id] = { gameId: id, groupId: c.id, date, homeTeamId: a.id, homeName: a.name, awayTeamId: b.id, awayName: b.name };
+      const cl = d.clubs[d.teams[a.id].clubId]; if (k < 2) d.fixtures[id].hall = { name: cl.city + ' Demohalle', address: 'Hallenweg ' + (k + 1), zip: '8000', city: cl.city, lat: cl.lat + 0.01, lon: cl.lon + 0.01 };
     }
   }
   return d;
@@ -1568,7 +1614,7 @@ function computeList() {
   const d = data(), f = state.f, cols = colsFor(f.role);
   const q = norm(f.q);
   // Alles ausser dem Gebiet wird zwischengespeichert, damit der Radius-Regler flüssig bleibt.
-  const key = [state.demo ? 'd' : 'r', d._ver || 0, f.role, f.season, gsel(f).join(','), f.team, f.q, f.minGames, f.minShots, f.yearFrom, f.yearTo, f.pos, f.up].join('|');
+  const key = [state.demo ? 'd' : 'r', d._ver || 0, f.role, f.season, gsel(f).join(','), f.team, f.q, f.minGames, f.minShots, f.yearFrom, f.yearTo, f.pos, f.up, f.hand || '', JSON.stringify(f.min || 0)].join('|');
   let list;
   if (state.baseCache && state.baseCache.key === key) list = state.baseCache.list;
   else {
@@ -1576,6 +1622,7 @@ function computeList() {
     if (f.yearFrom) list = list.filter((p) => p.year >= f.yearFrom);
     if (f.yearTo) list = list.filter((p) => p.year && p.year <= f.yearTo);
     if (f.up) list = list.filter((p) => p.up);
+    if (f.hand || f.min) list = list.filter((p) => askOk(d, p));
     if (f.pos) list = list.filter((p) => posMatch(p.position, f.pos));
     const toks = q.split(/\s+/).filter(Boolean);
     if (toks.length) list = list.filter((p) => { const hay = norm(p.name) + ' ' + norm(fullName(p.name)); return toks.every((x) => hay.includes(x)); });
@@ -1682,6 +1729,8 @@ function activeFilterList() {
   if (f.team) out.push({ k: 'team', t: index(d).teams[f.team] || 'Team' });
   if (f.yearFrom || f.yearTo) out.push({ k: 'year', t: 'Jahrgang ' + (f.yearFrom && f.yearTo ? (f.yearFrom === f.yearTo ? f.yearFrom : f.yearFrom + '–' + f.yearTo) : f.yearFrom ? 'ab ' + f.yearFrom : 'bis ' + f.yearTo) });
   if (f.pos) out.push({ k: 'pos', t: f.pos === '__none' ? 'Position unbekannt' : f.pos.startsWith('grp:') ? f.pos.slice(4) + ' (alle)' : f.pos });
+  if (f.hand) out.push({ k: 'hand', t: f.hand === 'link' ? 'Linkshänder' : 'Rechtshänder' });
+  if (f.min) out.push({ k: 'min', t: [f.min.pct && 'ab ' + f.min.pct + ' % Quote', f.min.gpg && 'ab ' + nf(f.min.gpg, 1) + ' Toren/Spiel', f.min.goals && 'ab ' + f.min.goals + ' Toren', f.min.tf != null && 'höchstens ' + f.min.tf + ' Fehler/Spiel'].filter(Boolean).join(', ') });
   if (f.center) out.push({ k: 'center', more: 1, t: f.radius + ' km um ' + f.center.label });
   if (f.cantons.size) { const sel = [...f.cantons].sort(), reg = Object.keys(GROSSREGIONEN).find((n) => GROSSREGIONEN[n].length === sel.length && GROSSREGIONEN[n].every((c) => f.cantons.has(c))); out.push({ k: 'cantons', more: 1, t: reg && sel.length > 1 ? 'Region ' + reg : (sel.length > 1 ? 'Kantone ' : 'Kanton ') + sel.join(', ') }); }
   const mv = minVals();
@@ -1708,6 +1757,7 @@ function clearFilter(k) {
   if (all || k === 'q') { f.q = ''; $('#fName').value = ''; }
   if (all || k === 'season') f.season = '';
   if (all || k === 'up') f.up = false;
+  if (all || k === 'hand') f.hand = ''; if (all || k === 'min') f.min = null; $('#askOut').hidden = true; if (all) $('#askIn').value = '';
   if (all) f.group = []; else if (k.startsWith('g|')) f.group = gsel(f).filter((s) => s !== k.slice(2));
   if (all || k === 'team') f.team = '';
   if (all || k === 'year') { f.yearFrom = 0; f.yearTo = 0; $('#fYearFrom').value = ''; $('#fYearTo').value = ''; }
@@ -1953,7 +2003,7 @@ function gameSummary(g, A, B) {
 }
 function renderGame() {
   const d = data(), gid = state.open.game, g = d.games[gid];
-  const back = state.open.id == null ? '' : '<button class="btn secondary" id="dBack">← ' + esc(state.open.name || 'Zurück') + '</button>';
+  const back = state.open.id == null && !state.open.gegner ? '' : '<button class="btn secondary" id="dBack">← ' + esc(state.open.name || 'Zurück') + '</button>';
   if (!g) { $('#drawer').innerHTML = '<p>Spiel nicht gefunden.</p>' + back; return; }
   const lg = leagueOf(d.groups[g.groupId]), rs = rows(d).filter((r) => r.gameId === gid), dt = new Date(g.date);
   const when = isNaN(dt) ? '' : dt.toLocaleString('de-CH', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1992,7 +2042,8 @@ function openDetail(id, role) {
   showDrawer(); if (isDocked()) lsSet('scouting.profilzu', false); else $('#dClose').focus();
 }
 function closeDetail() {
-  const modal = !!state.open && !isDocked();
+  const modal = !!state.open && !isDocked(), zurueck = state.open && state.open.back;
+  if (zurueck && state.view === 'spieler' && WIDE.matches) return openDetail(zurueck.id, zurueck.role); // Plan zu: das Profil steht wieder rechts
   state.open = null; $('#drawer').hidden = true; $('#backdrop').hidden = true;
   if (state.view === 'merk') renderMerk(); // Notizen aus dem Profil sofort zeigen
   if (state.view === 'spieler' && state.mapFocus) renderMap(); // Verein des Spielers auf der Karte zeigen
@@ -2005,9 +2056,9 @@ const WIDE = matchMedia('(min-width: 1240px)');
 const isDocked = () => document.body.classList.contains('docked');
 function showDrawer() { $('#drawer').hidden = false; $('#backdrop').hidden = false; dockSync(); }
 function dockSync() {
-  const o = state.open, on = !!o && WIDE.matches && state.view === 'spieler' && !o.cmp && !o.prep && !$('#drawer').hidden;
+  const o = state.open, on = !!o && WIDE.matches && state.view === 'spieler' && !o.cmp && !o.prep && !o.gegner && o.plan == null && !$('#drawer').hidden;
   document.body.classList.toggle('docked', on);
-  if (on) $('#backdrop').hidden = true; else if (o && !$('#drawer').hidden) $('#backdrop').hidden = false;
+  if (on) $('#backdrop').hidden = !state.zs.open; else if (o && !$('#drawer').hidden) $('#backdrop').hidden = false;
   $('#drawer').setAttribute('role', on ? 'region' : 'dialog'); $('#drawer').setAttribute('aria-modal', String(!on));
   document.querySelectorAll('#tbl tr[data-id], #talTbl tr[data-id]').forEach((tr) => tr.classList.toggle('on', on && Number(tr.dataset.id) === o.id));
 }
@@ -2041,7 +2092,7 @@ function nextGames(d, teamIds, days) {
 const hasFixtures = (d) => Object.keys(d.fixtures || {}).length > 0;
 function fixtureRow(d, f, extra) {
   const lg = leagueOf(d.groups[f.groupId] || { name: '' });
-  return '<tr><td class="left" style="white-space:nowrap">' + esc(fmtWhen(f.date)) + '</td><td class="left">' + esc(lg.main || '') + '</td><td class="left">' + esc(f.homeName) + ' – ' + esc(f.awayName) + (extra || '') + '</td>' +
+  return '<tr><td class="left" style="white-space:nowrap">' + esc(fmtWhen(f.date)) + '</td><td class="left">' + esc(lg.main || '') + '</td><td class="left">' + esc(f.homeName) + ' – ' + esc(f.awayName) + (f.hall ? '<br><span class="small muted">' + esc(hallTxt({ ...f.hall, exakt: true })) + '</span>' : '') + (extra || '') + '</td>' +
     '<td><a class="ext" href="' + fixtureUrl(f.gameId) + '" target="_blank" rel="noopener noreferrer" title="Halle und Details auf handball.ch" aria-label="Spiel auf handball.ch öffnen">↗</a></td></tr>';
 }
 
@@ -2081,6 +2132,8 @@ function renderDrawer() { if (!state.open) return; drawerBody(); dockSync(); }
 function drawerBody() {
   if (state.open.cmp) return renderPlayerCompare();
   if (state.open.prep) return wsPrepDrawer();
+  if (state.open.plan != null) return plDrawer();
+  if (state.open.gegner && state.open.game == null) return gbDrawer();
   if (state.open.game != null) return renderGame();
   const d = data(), { id, role } = state.open, idx = index(d);
   const allMine = rows(d).filter((r) => r.playerId === id && r.role === role).map((r) => ({ r, g: d.games[r.gameId] })).filter((x) => x.g)
@@ -2099,7 +2152,7 @@ function drawerBody() {
   const info = [pi.year ? 'Jahrgang ' + pi.year : '', pi.position || '', pi.hand ? 'Spielhand ' + pi.hand : '', cl ? 'Verein in ' + (cl.zip ? cl.zip + ' ' : '') + cl.city + ' ' + cl.canton : '', cl && state.f.center ? nf(haversine(state.f.center.lat, state.f.center.lon, cl.lat, cl.lon), 0) + ' km vom Mittelpunkt' : ''].filter(Boolean).join(', ');
   const on = state.merk.has(mk(id, role)), inCmp = state.cmp.some((x) => x.id === id && x.role === role), up = upSummary(d, id);
   const nx = hasFixtures(d) ? nextGames(d, playerTeams(d, id), 0).slice(0, 4) : [];
-  const nextBlock = nx.length ? '<h3 style="margin-top:18px">Nächste Spiele</h3><div style="overflow-x:auto"><table class="dtable"><tbody>' + nx.map((f) => fixtureRow(d, f)).join('') + '</tbody></table></div><p class="small muted" style="margin:4px 0 0">Halle und Adresse findest du über den Pfeil auf handball.ch. Der Spielplan wird jeden Montag aktualisiert.</p>' : '';
+  const nextBlock = nx.length ? '<h3 style="margin-top:18px">Nächste Spiele</h3><div style="overflow-x:auto"><table class="dtable"><tbody>' + nx.map((f) => fixtureRow(d, f)).join('') + '</tbody></table></div><p class="small muted" style="margin:4px 0 0">Der Pfeil führt zum Spiel auf handball.ch. Der Spielplan wird jeden Montag aktualisiert.</p>' : '';
   const kpi = (v, l) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>';
   const kpis = role === 'F'
     ? kpi(p.games ? nf(p.goals / p.games, 1) : '–', 'Tore pro Spiel') + kpi(pctTxt(rate(p.qg, p.qs)), 'Wurfquote') + kpi(p.shots7 ? p.goals7 + '/' + p.shots7 : '–', '7-Meter') + kpi(p.games ? nf(p.tf / p.games, 1) : '–', 'Techn. Fehler pro Spiel')
@@ -2124,7 +2177,7 @@ function drawerBody() {
     '<div class="dhead"><div><h2 class="dname" id="dTitle"><b>' + esc(s.sur) + '</b> <span>' + esc(s.first) + '</span></h2>' +
     '<p class="muted" style="margin-top:6px"><button class="linkbtn" data-team="' + last.r.teamId + '" title="Team im Gegner-Scouting ansehen">' + esc(team) + '</button>' + (role === 'G' ? ', Torhüter' : '') + (info ? '<br>' + esc(info) : '') + '<br><span class="small">' + esc(groups) + '</span></p></div>' +
     '<button class="btn secondary" id="dClose" aria-label="Schliessen">Schliessen</button></div>' +
-    '<div class="row noprint"><button class="btn' + (on ? ' secondary' : '') + '" id="dStar" aria-pressed="' + on + '">' + (state.sm.active ? (on ? '★ Auf «' : '☆ Auf «') + esc(smListName(smList(state.sm.cur))) + '»' : on ? '★ Auf der Merkliste' : '☆ Auf die Merkliste') + '</button>' +
+    wegBar(id, 'statistik') + '<div class="row noprint"><button class="btn' + (on ? ' secondary' : '') + '" id="dStar" aria-pressed="' + on + '">' + (state.sm.active ? (on ? '★ Auf «' : '☆ Auf «') + esc(smListName(smList(state.sm.cur))) + '»' : on ? '★ Auf der Merkliste' : '☆ Auf die Merkliste') + '</button>' +
     '<button class="btn secondary" id="dCmp" aria-pressed="' + inCmp + '">' + (inCmp ? '✓ Im Vergleich' : '⇄ Zum Vergleich') + '</button>' +
     (state.sm.active ? '<button class="btn secondary" id="dSend" aria-expanded="' + !!(state.open && state.open.send) + '">✉ An Person schicken</button>' : '') +
     '<button class="btn secondary" id="dPrint" title="Druckansicht öffnen. Im Druckfenster «Als PDF speichern» wählen.">⎙ Als PDF / Drucken</button></div>' +
@@ -2133,6 +2186,7 @@ function drawerBody() {
     '<div class="kpis">' + kpis + '</div>' +
     '<p class="small muted">' + esc(profSummary(p, role, sumLabel)) + '</p>' +
     ligaInsight(d, id, role) +
+    haProfil(id) +
     perfProfile(d, id, role) +
     clubMapHTML(d, allMine, last.r.teamId) +
     nextBlock +
@@ -2278,7 +2332,7 @@ async function loadFiles(files) {
 }
 
 /* ---------- Steuerung ---------- */
-const VIEWS = ['spieler', 'teams', 'wurf', 'report', 'merk', 'daten', 'staefa'];
+const VIEWS = ['spieler', 'teams', 'wurf', 'report', 'merk', 'daten', 'staefa', 'halle'];
 function hashSave() { const h = '#' + state.view + (state.view === 'teams' && state.teamMode === 'liga' ? '/liga' : state.view === 'teams' && state.team ? '/' + encodeURIComponent(state.team) : ''); if (location.hash !== h) try { history.replaceState(null, '', h); } catch (e) { /* egal */ } }
 function hashRead() { const m = /^#([a-z]+)(?:\/(.+))?$/.exec(location.hash || ''); return m && VIEWS.includes(m[1]) ? { v: m[1], team: m[2] ? decodeURIComponent(m[2]) : null } : null; }
 function setView(v) {
@@ -2288,14 +2342,14 @@ function setView(v) {
   state.view = v;
   $('#pageTitle').hidden = v !== 'spieler';
   hashSave();
-  $('#viewSpieler').hidden = v !== 'spieler'; $('#viewStaefa').hidden = v !== 'staefa'; $('#viewReport').hidden = v !== 'report'; $('#viewTeams').hidden = v !== 'teams'; $('#viewMerk').hidden = v !== 'merk'; $('#viewDaten').hidden = v !== 'daten'; $('#viewWurf').hidden = v !== 'wurf';
-  for (const [k, id] of [['spieler', 'tabSpieler'], ['staefa', 'tabStaefa'], ['report', 'tabReport'], ['teams', 'tabTeams'], ['merk', 'tabMerk'], ['daten', 'tabDaten'], ['wurf', 'tabWurf']]) $('#' + id).setAttribute('aria-selected', v === k);
+  $('#viewSpieler').hidden = v !== 'spieler'; $('#viewStaefa').hidden = v !== 'staefa'; $('#viewReport').hidden = v !== 'report'; $('#viewTeams').hidden = v !== 'teams'; $('#viewMerk').hidden = v !== 'merk'; $('#viewDaten').hidden = v !== 'daten'; $('#viewWurf').hidden = v !== 'wurf'; $('#viewHalle').hidden = v !== 'halle';
+  for (const [k, id] of [['spieler', 'tabSpieler'], ['staefa', 'tabStaefa'], ['report', 'tabReport'], ['teams', 'tabTeams'], ['merk', 'tabMerk'], ['daten', 'tabDaten'], ['wurf', 'tabWurf'], ['halle', 'tabHalle']]) $('#' + id).setAttribute('aria-selected', v === k);
   const at = $('.tab[aria-selected="true"]'), tb = $('.tabs'); // Handy: gewählten Reiter in die wischbare Leiste holen
   if (at && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = at.offsetLeft - tb.offsetLeft - (tb.clientWidth - at.offsetWidth) / 2;
-  if (v === 'daten') renderData(); else if (v === 'merk') { renderMerk(); if (zsMode() === 'demo' || zsMode() === 'verbunden') smLoad(); } else if (v === 'report') renderReport(); else if (v === 'staefa') { renderStaefa(); zsStartPoll(); } else if (v === 'wurf') { renderWurf(); wsLoad(); } else if (v === 'teams') renderTeam(); else renderPlayers();
+  if (v === 'daten') renderData(); else if (v === 'merk') { renderMerk(); if (zsMode() === 'demo' || zsMode() === 'verbunden') smLoad(); } else if (v === 'report') renderReport(); else if (v === 'staefa') { renderStaefa(); zsStartPoll(); } else if (v === 'wurf') { renderWurf(); wsLoad(); } else if (v === 'halle') renderHalle(); else if (v === 'teams') renderTeam(); else renderPlayers();
 }
-function renderAll() { migrateMerk(); renderStatus(); $('#merkCount').textContent = state.merk.size || ''; if (state.view === 'daten') renderData(); else if (state.view === 'merk') renderMerk(); else if (state.view === 'report') renderReport(); else if (state.view === 'staefa') renderStaefa(); else if (state.view === 'teams') renderTeam(); else if (state.view === 'wurf') renderWurf(); else renderPlayers(); renderDrawer(); renderCmpBar(); renderNewBox(); tourMaybe(); }
-function startDemo() { closeDetail(); zsReset(); state.demo = makeDemo(); state.f = { ...state.f, group: [], team: '', q: '', yearFrom: 0, yearTo: 0, pos: '', center: null, cantons: new Set() }; $('#fName').value = ''; $('#fYearFrom').value = ''; $('#fYearTo').value = ''; setView('spieler'); renderAll(); smLoad(); }
+function renderAll() { migrateMerk(); renderStatus(); $('#merkCount').textContent = state.merk.size || ''; if (state.view === 'daten') renderData(); else if (state.view === 'merk') renderMerk(); else if (state.view === 'report') renderReport(); else if (state.view === 'staefa') renderStaefa(); else if (state.view === 'teams') renderTeam(); else if (state.view === 'wurf') renderWurf(); else if (state.view === 'halle') renderHalle(); else renderPlayers(); renderDrawer(); renderCmpBar(); renderNewBox(); tourMaybe(); }
+function startDemo() { closeDetail(); zsReset(); state.demo = makeDemo(); state.f = { ...state.f, hand: '', min: null, up: false, group: [], team: '', q: '', yearFrom: 0, yearTo: 0, pos: '', center: null, cantons: new Set() }; $('#fName').value = ''; $('#fYearFrom').value = ''; $('#fYearTo').value = ''; setView('spieler'); renderAll(); smLoad(); exLoad(); }
 function setRole(r) {
   state.f.role = r; state.sort = defaultSort(r); state.sortDefault = true; state.limit = 100; state.t.sort = [{ key: 'score', dir: -1 }]; state.t.limit = 100;
   $('#roleF').setAttribute('aria-pressed', r === 'F'); $('#roleG').setAttribute('aria-pressed', r === 'G'); renderTable();
@@ -2568,6 +2622,7 @@ function talentList() {
   let list = T[role].filter((a) => a.games >= t.minGames && (role === 'F' ? a.shots >= t.minShots : a.sg >= t.minGK));
   if (gsel(f).length) list = list.filter((a) => [...a.groups].some((gid) => gsel(f).some((s) => groupMatch(d, gid, s))));
   if (f.team) list = list.filter((a) => a.teams.has(String(f.team)));
+  if (f.hand || f.min) list = list.filter((a) => askOk(d, a));
   if (f.pos) list = list.filter((a) => posMatch(a.position || '', f.pos));
   const toks = norm(f.q).split(/\s+/).filter(Boolean);
   if (toks.length) list = list.filter((a) => { const hay = norm(a.name) + ' ' + norm(fullName(a.name)); return toks.every((x) => hay.includes(x)); });
@@ -2782,7 +2837,7 @@ function renderTeam() {
   fillTeamSelect();
   const d = data(), body = $('#teamBody'), idx = index(d);
   if (!rows(d).length && !Object.keys(d.games).length) { body.innerHTML = '<div class="card empty"><h2>Noch keine Daten</h2><p class="muted">Lade zuerst Daten im Reiter «Daten» oder schau dir die Demo an.</p></div>'; return; }
-  setTeamMode(state.teamMode);
+  setTeamMode(state.teamMode); renderGbBox();
   if (state.teamMode === 'liga') return renderLiga(d, body);
   const cmpOn = state.team && state.team2 && state.team !== state.team2 && idx.teams[state.team] && idx.teams[state.team2];
   $('#teamCmpBtns').hidden = !cmpOn; $('#teamSel2').disabled = !state.team;
@@ -2794,7 +2849,7 @@ function renderTeam() {
   const ligaTxt = [...new Set(ligen.map((l) => (l.main + (l.sub ? ' ' + l.sub : '')).trim()))].join(', ');
   const kpi = (v, l) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>';
   const form = td.res.slice(-5).map((r) => { const c = r.gf > r.ga ? 's' : r.gf < r.ga ? 'n' : 'u'; return '<span class="' + c + '" title="' + esc(r.opp + ' ' + r.gf + ':' + r.ga) + '">' + c.toUpperCase() + '</span>'; }).join('');
-  let h = '<div class="card"><div class="dhead"><div><h2 class="dname" style="font-size:36px">' + esc(name) + '</h2><p class="muted" style="margin-top:6px">' + esc(ligaTxt) + (club ? '<br>' + esc((club.zip ? club.zip + ' ' : '') + club.city + ' ' + club.canton) : '') + '</p><button class="btn secondary" data-cmpfocus style="margin-top:10px">Mit einem anderen Team vergleichen</button></div>' +
+  let h = '<div class="card"><div class="dhead"><div><h2 class="dname" style="font-size:36px">' + esc(name) + '</h2><p class="muted" style="margin-top:6px">' + esc(ligaTxt) + (club ? '<br>' + esc((club.zip ? club.zip + ' ' : '') + club.city + ' ' + club.canton) : '') + '</p><button class="btn" data-gb="' + esc('|' + id + '|') + '" style="margin-top:10px">Gegnerbericht</button> <button class="btn secondary" data-cmpfocus style="margin-top:10px">Mit einem anderen Team vergleichen</button></div>' +
     '<div class="form" title="Letzte fünf Spiele, ältestes zuerst" aria-label="Form"><span class="small muted" style="display:block;margin-bottom:4px">Form</span>' + (form || '–') + '</div></div>' +
     '<div class="kpis five">' + kpi(String(td.n), 'Spiele') + kpi(td.w + '-' + td.u + '-' + td.l, 'Bilanz S-U-N') + kpi(td.n ? nf(td.gf / td.n, 1) : '–', 'Tore pro Spiel') + kpi(td.n ? nf(td.ga / td.n, 1) : '–', 'Gegentore pro Spiel') + kpi(td.n ? signed(td.gf - td.ga) : '–', 'Tordifferenz') + '</div></div>';
   const wsN = state.ws.loaded ? state.ws.shots.filter((s) => String(s.angriff_team_id) === String(id)).length : null;
@@ -3209,7 +3264,7 @@ const SB = {
     return j;
   },
   setSession(j) {
-    const s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || state.zs.email || '' };
+    const s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || state.zs.email || (state.zs.session && state.zs.session.email) || '' };
     state.zs.session = s; lsSet('scouting.sb', s); return s;
   },
   async login(email, pw) { const j = await SB.auth('password', { email: email.trim(), password: pw }); state.zs.email = email.trim().toLowerCase(); lsSet('scouting.sbmail', state.zs.email); SB.setSession(j); },
@@ -3221,9 +3276,9 @@ const SB = {
   async req(path, opts = {}, retry = true) {
     if (!state.zs.session) throw Object.assign(new Error('Nicht angemeldet'), { status: 401 });
     const abgelaufen = () => { zsLogout(true); return Object.assign(new Error('Die Anmeldung ist abgelaufen. Bitte melde dich neu an.'), { status: 401 }); };
-    if (state.zs.session.expires_at - Date.now() / 1000 < 60) { try { await SB.refresh(); } catch (e) { throw abgelaufen(); } }
+    if (state.zs.session.expires_at - Date.now() / 1000 < 60) { try { await SB.refresh(); } catch (e) { if (!e.status) throw e; throw abgelaufen(); } }
     const res = await fetch(state.zs.cfg.url + '/rest/v1/' + path, { method: opts.method || 'GET', headers: { apikey: state.zs.cfg.key, Authorization: 'Bearer ' + state.zs.session.access_token, 'Content-Type': 'application/json', ...(opts.headers || {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined });
-    if (res.status === 401 && retry) { try { await SB.refresh(); } catch (e) { throw abgelaufen(); } return SB.req(path, opts, false); }
+    if (res.status === 401 && retry) { try { await SB.refresh(); } catch (e) { if (!e.status) throw e; throw abgelaufen(); } return SB.req(path, opts, false); }
     return res;
   },
   // ohne Anmeldung: nur die Würfe der Videoanalyse lesen (öffentlicher Schlüssel, Freigabe «anon» in Supabase)
@@ -4326,7 +4381,7 @@ async function loadAppConfig() {
   } catch (e) { z.cfg = null; }
 }
 function zsLogout(abgelaufen) {
-  smOff(); // Merkliste wieder aus diesem Browser
+  exReset(); smOff(); // Merkliste wieder aus diesem Browser
   state.zs.session = null; lsSet('scouting.sb', null); state.ws.loaded = false; if (state.view === 'wurf') wsLoad(); state.zs.me = null; state.zs.akten = {}; state.zs.tests = []; state.zs.loaded = false; state.zs.open = null; zsStopPoll();
   $('#akteDrawer').hidden = true; if (!abgelaufen || state.view === 'staefa') { renderStaefa(); if (abgelaufen) { $('#zsLoginMsg').className = 'msg err'; $('#zsLoginMsg').textContent = 'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.'; } }
 }
@@ -4335,7 +4390,7 @@ async function zsLoad(silent) {
   if (z.loading) return; z.loading = true; if (!silent) { z.error = ''; renderStaefa(); }
   try {
     const store = zsStore(); z.me = await store.me();
-    const r = await store.loadAll(); z.akten = r.akten; z.tests = r.tests; z.loaded = true; z.lastSync = new Date(); z.error = ''; smLoad(); // gemeinsame Merkliste mitladen
+    const r = await store.loadAll(); z.akten = r.akten; z.tests = r.tests; z.loaded = true; z.lastSync = new Date(); z.error = ''; smLoad(); exLoad(); if (z.nach) { const n = z.nach; z.nach = null; setTimeout(() => wegGo(n.ziel, n.pid), 0); } // gemeinsame Merkliste mitladen
     if (z.open && !z.open.dirty) {
       const a = z.akten[z.open.pid] || null, bv = z.open.base ? z.open.base.version : 0, nv = a ? a.version : 0;
       if (nv !== bv) { z.open.base = a; z.open.form = akteForm(a); z.open.info = 'Aktualisiert: ' + (a && a.geaendert_von ? a.geaendert_von : 'jemand') + ' hat diese Akte inzwischen geändert.'; renderAkteFields(); }
@@ -4449,7 +4504,7 @@ function renderStaefa() {
   if (!z.loaded) { $('#zsBody').hidden = true; if (!z.loading && !z.error) zsLoad(); return; }
   $('#zsBody').hidden = false;
   const { players, teams } = staefaPlayers(d), list = zsRows(d), ligas = [...new Set(players.flatMap((p) => [...p.ligas]))].sort(ligaSort);
-  $('#zsTiles').innerHTML = zsTiles(d, list);
+  $('#zsTiles').innerHTML = zsTiles(d, list); renderZsSub();
   $('#zsLiga').innerHTML = '<option value="">Alle Ligen</option>' + ligas.map((l) => '<option value="' + esc(l) + '">' + esc(l) + '</option>').join(''); $('#zsLiga').value = ligas.includes(z.f.liga) ? z.f.liga : (z.f.liga = '');
   $('#zsTeamInfo').textContent = teams.names.length ? 'Berücksichtigte Teams: ' + [...new Set(teams.names)].sort((a, b) => a.localeCompare(b, 'de')).join(', ') + '.' : '';
   const th = (k, label, left) => '<th' + (left ? ' class="left"' : '') + (z.sort.key === k ? ' aria-sort="' + (z.sort.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '><button class="thbtn" data-zsort="' + k + '"' + (left ? ' style="text-align:left"' : '') + '>' + esc(label) + (z.sort.key === k ? (z.sort.dir > 0 ? ' ▲' : ' ▼') : '') + '</button></th>';
@@ -4515,14 +4570,14 @@ function openAkte(pid, neu) {
 function closeAkte() {
   const z = state.zs; if (!z.open) return;
   if (z.open.dirty && !window.confirm('Es gibt ungespeicherte Änderungen. Trotzdem schliessen?')) return;
-  const back = z.open.lastFocus; z.open = null; $('#akteDrawer').hidden = true; if (!state.open) $('#backdrop').hidden = true; if (back && document.contains(back)) back.focus();
+  const back = z.open.lastFocus; z.open = null; $('#akteDrawer').hidden = true; if (!state.open || isDocked()) $('#backdrop').hidden = true; if (back && document.contains(back)) back.focus();
 }
 function metaLine(a, f) { const m = a && a.felder_meta && a.felder_meta[f]; return m ? 'zuletzt geändert von ' + esc(m.wer) + ' am ' + esc(fmtDT(m.wann)) : ''; }
 function renderAkte() {
   const z = state.zs, o = z.open, p = o.p, s = splitName(o.name), lg = [...p.ligas].sort(ligaSort).join(', ');
   $('#akteDrawer').innerHTML =
     '<div class="dhead"><div><h2 class="dname" id="akTitle"><b>' + esc(s.sur) + '</b> <span>' + esc(s.first) + '</span></h2><p class="muted" style="margin-top:6px">' + esc([p.year ? 'Jahrgang ' + p.year : '', lg].filter(Boolean).join(', ')) + '</p></div><button class="btn secondary" id="akClose">Schliessen</button></div>' +
-    '<div class="row" style="margin:10px 0 4px"><button class="btn secondary" id="akStats">Statistik ansehen</button><span class="small muted" id="akVersion"></span></div><div id="akInfo" class="notice" hidden></div><div id="akConf" class="notice warn" hidden></div>' +
+    wegBar(o.pid, 'akte') + '<p style="margin:10px 0 4px"><span class="small muted" id="akVersion"></span></p><div id="akInfo" class="notice" hidden></div><div id="akConf" class="notice warn" hidden></div>' +
     '<div id="akFields"></div>' +
     '<div class="row" style="margin:12px 0 4px"><button class="btn" id="akSave" disabled>Speichern</button><button class="btn secondary" id="akReset" disabled>Verwerfen</button><span class="msg" id="akMsg" aria-live="polite"></span></div>' +
     '<h3 style="margin-top:22px">Techniktests</h3><div id="akTests"></div>' +
@@ -4698,7 +4753,7 @@ async function zsRestoreGo() {
   try { const r = await zsStore().restore(j); state.zs.restoreData = null; await zsLoad(true); info.className = 'msg ok'; info.textContent = 'Fertig: ' + r.akten + ' Akten und ' + r.tests + ' Techniktests eingespielt. Die Einspielung steht im Änderungsverlauf unter deinem Namen.'; }
   catch (e) { info.className = 'msg err'; info.textContent = 'Das Einspielen hat nicht geklappt: ' + (e.message || 'Fehler'); $('#zsRestoreGo').disabled = false; }
 }
-function zsReset() { const z = state.zs; z.me = null; z.akten = {}; z.tests = []; z.loaded = false; z.loading = false; z.error = ''; z.open = null; z.mem = null; $('#akteDrawer').hidden = true; }
+function zsReset() { exReset(); state.ha.form = null; state.ha.game = ''; const z = state.zs; z.me = null; z.akten = {}; z.tests = []; z.loaded = false; z.loading = false; z.error = ''; z.open = null; z.mem = null; $('#akteDrawer').hidden = true; }
 
 const mk = (id, role) => id + ':' + role;
 // Alte Einträge (nur die Spieler-Nummer) bekommen die Rolle, in der der Spieler wirklich gespielt hat.
@@ -4772,7 +4827,7 @@ function renderMerk() {
   for (const e of state.merk) { const m = /^(\d+):([FG])$/.exec(String(e)); if (m) ids[m[2]].push(Number(m[1])); else legacy++; }
   const total = state.merk.size;
   $('#merkCount').textContent = total || '';
-  renderSmNote();
+  renderSmNote(); renderTp();
   $('#merkEmpty').hidden = total > 0; $('#merkTools').hidden = !total; $('#merkClear').hidden = state.sm.active; // gemeinsame Liste nicht mit einem Klick für alle leeren
   if (!total) { $('#merkBody').innerHTML = ''; return; }
   const F = allPlayers('F'), G = allPlayers('G'), stOk = (id, role) => !state.sm.active || !state.smFilter || ((smCurRows()[mk(id, role)] || {}).status || 'beobachten') === state.smFilter;
@@ -4932,7 +4987,7 @@ let noteTimer;
 
 $('#tabSpieler').onclick = () => setView('spieler');
 $('#tabDaten').onclick = () => setView('daten');
-$('#tabWurf').onclick = () => setView('wurf');
+$('#tabWurf').onclick = () => setView('wurf'); $('#tabHalle').onclick = () => setView('halle');
 $('#tabMerk').onclick = () => setView('merk');
 $('#pwOk').onclick = async () => { const pw = $('#pwInput').value; if (!pw) return showPw('Bitte ein Passwort eingeben.'); $('#pwOk').disabled = true; const ok = await openShared(pw); $('#pwOk').disabled = false; if (!ok) showPw('Das Passwort stimmt nicht.'); };
 $('#pwInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#pwOk').click(); });
@@ -5020,7 +5075,6 @@ const akteEl = $('#akteDrawer');
 akteEl.addEventListener('click', (e) => {
   const o = state.zs.open; if (!o) return; const id = e.target.id, b = e.target.closest('button');
   if (id === 'akClose') return closeAkte();
-  if (id === 'akStats') { const pid = o.pid, p = o.p, role = (p.G && p.G.games > (p.F ? p.F.games : 0)) ? 'G' : 'F'; closeAkte(); if (!state.zs.open) openDetail(pid, role); return; }
   if (id === 'akSave') return saveAkte();
   if (id === 'akReset') { o.form = akteForm(o.base); o.conflicts = {}; renderAkteFields(); return; }
   if (id === 'ttAdd') return addTest();
@@ -5339,10 +5393,11 @@ $('#drawer').addEventListener('click', (e) => {
   if (e.target.closest('#dPrint')) {
     // Der Seitentitel wird zum vorgeschlagenen Dateinamen der PDF
     state.titleBefore = document.title;
-    document.title = state.open.prep ? 'Torhüter-Vorbereitung ' + state.open.name : state.open.cmp ? 'Spielervergleich ' + new Date().toLocaleDateString('de-CH') : 'Scouting-Bericht ' + (state.open.name || '');
+    document.title = state.open.plan != null ? 'Entwicklungsplan ' + fullName(state.open.name || '') : state.open.gegner ? 'Gegnerbericht ' + state.open.name : state.open.prep ? 'Torhüter-Vorbereitung ' + state.open.name : state.open.cmp ? 'Spielervergleich ' + new Date().toLocaleDateString('de-CH') : 'Scouting-Bericht ' + (state.open.name || '');
     document.body.classList.add('pprint'); window.print(); return;
   }
   const cdel = e.target.closest('[data-cmpdel]'); if (cdel) { state.cmp = state.cmp.filter((x) => String(x.id) !== cdel.dataset.cmpdel); saveCmp(); return renderDrawer(); }
+  if (e.target.closest('#dBack') && state.open.gegner) { state.open.game = null; renderDrawer(); $('#drawer').scrollTop = 0; return; }
   if (e.target.closest('#dBack')) return showPlayer(state.open.id, state.open.role);
   const tm = e.target.closest('[data-team]'); if (tm) { const tid = tm.dataset.team; closeDetail(); return selectTeam(tid); }
   const pl = e.target.closest('[data-player]'); if (pl) return showPlayer(Number(pl.dataset.player), pl.dataset.role);
@@ -5385,6 +5440,619 @@ $('#wipe').onclick = async (e) => {
   clearTimeout(wipeArm); wipeArm = 0; e.target.textContent = 'Alle Daten löschen';
   state.real = emptyData(); state.demo = null; await persist(); closeDetail(); flash($('#loadMsg'), 'Alle Daten gelöscht.', 'ok'); renderAll();
 };
+
+/* ---------- Gegnerbericht: alles zum nächsten Gegner auf einem Blatt (Seitenfenster, PDF) ---------- */
+const catOfTeam = (d, id) => { const g = [...(index(d).teamGroups[id] || [])].filter((x) => !isCup(d.groups[x]) && inSeason(d, { groupId: x, date: '' }, ''))[0]; return g == null ? null : catOf(d.groups[g]); };
+function gbUpcoming(d) {
+  const own = staefaPlayers(d).teams.ids, seen = new Set(), out = [];
+  for (const f of nextGames(d, own, 45)) {
+    const h = String(f.homeTeamId), a = String(f.awayTeamId), me = own.has(h) ? h : a, opp = me === h ? a : h;
+    if (seen.has(me)) continue; seen.add(me); out.push({ f, own: me, opp });
+  }
+  return out;
+}
+function renderGbBox() {
+  const d = data(), box = $('#gbBox'), L = state.teamMode === 'liga' || state.team ? [] : gbUpcoming(d);
+  box.hidden = !L.length; if (!L.length) return;
+  box.innerHTML = '<h3>Nächste Gegner von Handball Stäfa</h3><p class="small muted" style="margin:0 0 8px">Für jedes Team das nächste Spiel. Der Bericht entsteht automatisch aus den aktuellen Daten.</p><div class="gblist">' + L.map(({ f, own, opp }) => {
+    const home = own === String(f.homeTeamId);
+    return '<button class="gbitem" data-gb="' + esc(own + '|' + opp + '|' + f.gameId) + '"><span class="small muted">' + esc(fmtWhen(f.date)) + ' · ' + esc(ligaKey(d.groups[f.groupId] || { name: '' })) + '</span><b>' + esc(home ? f.awayName : f.homeName) + '</b><span class="small">' + (home ? 'Heimspiel' : 'Auswärts') + ' · Gegnerbericht öffnen</span></button>';
+  }).join('') + '</div>';
+}
+function gbOpen(own, opp, fid) {
+  const d = data(); opp = String(opp);
+  if (!own) { // Aufruf von der Teamseite: angesetztes Spiel gegen uns, sonst unser Team derselben Liga
+    const ids = staefaPlayers(d).teams.ids, f = nextGames(d, new Set([opp]), 0).find((x) => ids.has(String(x.homeTeamId)) || ids.has(String(x.awayTeamId)));
+    if (f) { fid = f.gameId; own = String(f.homeTeamId) === opp ? String(f.awayTeamId) : String(f.homeTeamId); }
+    else { const lg = teamData(d, opp).liga; own = [...ids].find((i) => i !== opp && index(d).teams[i] && teamData(d, i).n && teamData(d, i).liga === lg) || ''; }
+  }
+  if (own === opp) own = '';
+  state.lastFocus = document.activeElement;
+  state.open = { gegner: opp, own: String(own || ''), fid: fid || null, name: index(d).teams[opp] || 'Gegner' };
+  renderDrawer(); showDrawer(); $('#drawer').scrollTop = 0; $('#dClose').focus();
+  if (!state.ws.loaded) { const o = state.open; wsLoad().then(() => { if (state.open === o && document.activeElement !== $('#gbNote')) renderDrawer(); }); }
+}
+// Punkte für den Matchplan: nur, was die Zahlen deutlich zeigen
+function gbPlan(d, td, M, O, form) {
+  const out = [], pc = (v) => Math.round(v * 100) + ' %', le = ligaEff(d, td.liga), top = td.F.slice().sort((a, b) => b.goals - a.goals), pn = (p) => fullName(p.name);
+  if (M.top3 != null && M.top3 >= 0.5) out.push('<b>Deckung auf drei Spieler ausrichten:</b> ' + top.slice(0, 3).map(pn).join(', ') + ' erzielen ' + pc(M.top3) + ' der Tore.');
+  else if (M.top3 != null && M.top3 <= 0.4) out.push('<b>Keine Sonderdeckung nötig:</b> Die Tore sind breit verteilt, die drei besten Werfer kommen zusammen auf ' + pc(M.top3) + '.');
+  if (form.length) out.push('<b>Aufpassen auf Spieler in Form:</b> ' + form.map((a) => pn(a) + ' (' + signed(a.form, 1) + ' Tore pro Spiel in den letzten 3 Spielen)').join(', ') + '.');
+  if (le != null && M.effOpp != null && M.effOpp - le >= 0.03) out.push('<b>Die Abwehr ist anfällig:</b> Gegner machen aus ' + pc(M.effOpp) + ' ihrer Angriffe ein Tor (Liga Ø ' + pc(le) + '). Geduldig abschliessen lohnt sich.');
+  if (le != null && M.effOpp != null && le - M.effOpp >= 0.03) out.push('<b>Starke Abwehr:</b> Gegner treffen nur in ' + pc(M.effOpp) + ' der Angriffe (Liga Ø ' + pc(le) + '). Schnelle Tore vor dem Aufbau der Deckung suchen.');
+  if (O && M.tf != null && O.tf != null && M.tf - O.tf >= 1) out.push('<b>Bälle gewinnen und kontern:</b> ' + nf(M.tf, 1) + ' technische Fehler pro Spiel, bei uns sind es ' + nf(O.tf, 1) + '.');
+  if (M.min2 != null && M.min2 >= 3) out.push('<b>Überzahl vorbereiten:</b> ' + nf(M.min2, 1) + ' Zeitstrafen pro Spiel.');
+  const sev = top.filter((p) => p.shots7 >= 3).sort((a, b) => b.shots7 - a.shots7)[0];
+  if (sev) out.push('<b>7-Meter:</b> ' + pn(sev) + ' wirft am häufigsten und trifft ' + sev.goals7 + ' von ' + sev.shots7 + '.');
+  const L = buildTalent(d).leagues.G[td.liga];
+  if (M.gkPct != null && L && !L.thin && Math.abs(M.gkPct - L.muS) >= 0.04) out.push('<b>' + (M.gkPct > L.muS ? 'Starker' : 'Schwächerer') + ' Torhüter:</b> ' + M.gkName + ' hält ' + pc(M.gkPct) + ' (Liga Ø ' + pc(L.muS) + ').');
+  return out.map((x) => x);
+}
+function gbDrawer() {
+  const d = data(), o = state.open, id = o.gegner, idx = index(d), td = teamData(d, id), M = teamMetrics(d, td), f = (d.fixtures || {})[o.fid] || null;
+  const own = o.own && idx.teams[o.own] ? teamData(d, o.own) : null, O = own && own.n ? teamMetrics(d, own) : null, name = idx.teams[id] || (f ? (String(f.homeTeamId) === id ? f.homeName : f.awayName) : 'Gegner');
+  const T = buildTalent(d), mine = T.F.filter((a) => a.liga === td.liga && a.teams.has(id)), formBy = new Map(mine.map((a) => [a.id, a]));
+  const inForm = mine.filter((a) => a.form != null && a.form >= 1.5).sort((a, b) => b.form - a.form).slice(0, 3);
+  const st = td.mainGroup != null ? teamStanding(d, td.mainGroup) : [], rang = st.findIndex((r) => r.id === id) + 1;
+  const kpi = (v, l) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>', h3 = (t) => '<h3 style="margin-top:20px">' + t + '</h3>';
+  const hl = f ? hallOf(d, f) : null, place = hl ? hallTxt(hl) : '';
+  let h = '<div class="dhead"><div><p class="small muted" style="margin:0 0 2px">Gegnerbericht</p><h2 class="dname" id="dTitle">' + esc(name) + '</h2><p class="muted" style="margin-top:6px">' + (f ? esc(fmtWhen(f.date)) + ', ' + esc(f.homeName) + ' – ' + esc(f.awayName) + (place ? '<br><span class="small">' + (hl.exakt ? 'Halle: ' : 'Heimclub in ') + esc(place) + '</span>' : '') : esc(td.liga)) + '</p></div>' +
+    '<div class="row noprint" style="flex-wrap:nowrap"><button class="btn secondary" id="dPrint" title="Im Druckfenster «Als PDF speichern» wählen.">⎙ PDF</button><button class="btn secondary" id="dClose">Schliessen</button></div></div>';
+  if (!td.n) { $('#drawer').innerHTML = h + '<p style="margin-top:16px">Für dieses Team gibt es in dieser Saison noch keine Spiele in den Daten.</p>'; return; }
+  h += '<div class="kpis">' + kpi(rang ? rang + ' von ' + st.length : '–', 'Rang (berechnet)') + kpi(td.w + '-' + td.u + '-' + td.l, 'Bilanz S-U-N') + kpi(nf(td.gf / td.n, 1), 'Tore pro Spiel') + kpi(nf(td.ga / td.n, 1), 'Gegentore pro Spiel') + '</div>';
+  const plan = gbPlan(d, td, M, O, inForm);
+  h += h3('Matchplan: darauf kommt es an') + (plan.length ? '<ul class="insights">' + plan.map((x) => '<li>' + x.replace(/<(?!\/?b>)/g, '&lt;') + '</li>').join('') + '</ul>' : '<p class="small muted">Noch zu wenige Spiele mit Statistik für klare Hinweise.</p>');
+  const keys = ['ppg', 'gf', 'ga', 'eff', 'effOpp', 'shotPct', 'sevenPct', 'gkPct', 'min2', 'tf', 'top3'], cr = CMP_ROWS.filter((c) => keys.includes(c.k) && (M[c.k] != null || (O && O[c.k] != null)));
+  const cell = (c, a, b) => { if (a == null) return '<td class="muted">–</td>'; const w = b != null && c.better && Math.abs(a - b) >= (c.min || 0) && (c.better === 'high' ? a > b : a < b); return '<td>' + (w ? '<b>' : '') + esc(c.f(a)) + (w ? ' ✓</b>' : '') + '</td>'; };
+  h += h3(O ? 'Direkter Vergleich' : 'Teamwerte') + '<table class="dtable"><thead><tr><th class="left">Wert</th><th>' + esc(name) + '</th>' + (O ? '<th>' + esc(idx.teams[o.own]) + '</th>' : '') + '</tr></thead><tbody>' + cr.map((c) => '<tr><td class="left"' + (c.tip ? ' title="' + esc(c.tip) + '"' : '') + '>' + esc(c.l) + '</td>' + cell(c, M[c.k], O && O[c.k]) + (O ? cell(c, O[c.k], M[c.k]) : '') + '</tr>').join('') + '</tbody></table>' + (O && O.liga !== M.liga ? '<p class="small muted">Die Teams spielen in verschiedenen Ligen, der Vergleich ist nur grob.</p>' : '');
+  const duel = own ? td.res.filter((r) => String(r.oppId) === o.own) : [];
+  h += h3('Letzte Spiele') + '<div class="form" style="margin-bottom:6px">' + formHtml(td) + '</div><table class="dtable"><tbody>' + td.res.slice(-5).reverse().map((r) => '<tr class="gamerow" data-game="' + r.g.gameId + '" tabindex="0"><td class="left">' + esc(fmtDate(r.g.date)) + '</td><td class="left">' + (r.home ? '' : '@ ') + esc(r.opp) + '</td><td>' + r.gf + ':' + r.ga + '</td></tr>').join('') + '</tbody></table>' +
+    (own ? '<p class="small" style="margin-top:8px"><b>Gegen uns in dieser Saison:</b> ' + (duel.length ? duel.map((r) => esc(fmtDate(r.g.date)) + ' ' + (r.home ? 'bei ihnen' : 'bei uns') + ' ' + r.ga + ':' + r.gf + ' aus unserer Sicht').join(', ') : 'noch kein Spiel') + '.</p>' : '');
+  const S = state.ws.loaded ? state.ws.shots.filter((s) => String(s.angriff_team_id) === id && wsQuelleOk(s)) : [];
+  const btn = (p) => { const s = splitName(p.name); return '<button class="namebtn" data-player="' + p.id + '" data-role="' + p.role + '"><b>' + esc(s.sur) + '</b> ' + esc(s.first) + '</button>'; };
+  const F = td.F.slice().sort((a, b) => b.goals - a.goals).slice(0, 8);
+  h += h3('Gefährlichste Werfer') + '<div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="left">Spieler</th><th>Tore/Sp</th><th>Quote</th><th>7m</th><th title="Letzte 3 Spiele gegenüber davor">Form</th></tr></thead><tbody>' + F.map((p) => { const a = formBy.get(p.id); return '<tr><td class="left">' + btn(p) + '<br><span class="small muted">' + esc([p.position, p.year || '', p.hand && /^link/i.test(p.hand) ? 'Linkshänder' : ''].filter(Boolean).join(', ')) + '</span></td><td>' + (p.games ? nf(p.goals / p.games, 1) : '–') + '</td><td>' + pctTxt(rate(p.qg, p.qs)) + partMark(p.qn, p.games) + '</td><td>' + (p.shots7 ? p.goals7 + '/' + p.shots7 : '–') + '</td><td>' + (a && a.form != null ? esc(formTxt(a)) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  const G = td.G.slice().sort((a, b) => b.sg - a.sg).slice(0, 3);
+  if (G.length) h += h3('Torhüter') + '<table class="dtable"><tbody>' + G.map((p) => '<tr><td class="left">' + btn(p) + '</td><td>' + pctTxt(rate(p.sv, p.sg)) + partMark(p.sn, p.games) + '</td><td>' + p.sv + ' von ' + p.sg + ' gehalten</td></tr>').join('') + '</tbody></table>';
+  h += h3('Wurfbilder');
+  if (S.length >= 5) {
+    h += '<p class="small muted" style="margin:0 0 8px">' + S.length + ' Würfe, Sicht des Werfers.</p><div class="wsana"><div>' + goalSVG(S.filter((s) => !wsWing(s)), {}) + '</div><div>' + courtSVG(S, {}) + '</div></div>' + WS_LEGEND;
+    const ten = F.map((p) => ({ p, t: wsTendencies(S.filter((s) => String(s.player_id) === String(p.id)), false, false) })).filter((x) => x.t.length).slice(0, 4);
+    if (ten.length) h += '<ul class="insights">' + ten.map((x) => '<li><b>' + esc(fullName(x.p.name)) + ':</b> ' + x.t.slice(0, 2).join(' ') + '</li>').join('') + '</ul>';
+    h += '<p class="noprint"><button class="btn secondary" data-gbprep="' + esc(id) + '">Torhüter-Vorbereitung öffnen</button></p>';
+  } else h += '<p class="small muted">' + (state.ws.loaded ? 'Für dieses Team sind noch keine oder zu wenige Würfe erfasst.' : 'Wird geladen …') + '</p>';
+  const note = (lsGet('scouting.gegnernotiz', {}) || {})[id] || '';
+  h += '<div class="field" style="margin-top:18px"><label for="gbNote">Eigene Notizen zum Matchplan (nur in diesem Browser, kommt mit ins PDF)</label><textarea id="gbNote">' + esc(note) + '</textarea></div><div class="printnote">' + (note.trim() ? '<h3>Notizen</h3><p>' + esc(note) + '</p>' : '') + '<p class="small muted">Erstellt am ' + esc(new Date().toLocaleDateString('de-CH')) + ' mit Handball Scouting. Daten: handball.ch</p></div>';
+  $('#drawer').innerHTML = h;
+}
+$('#viewTeams').addEventListener('click', (e) => { const b = e.target.closest('[data-gb]'); if (b) { const [own, opp, fid] = b.dataset.gb.split('|'); gbOpen(own, opp, fid); } });
+$('#drawer').addEventListener('click', (e) => { const b = e.target.closest('[data-gbprep]'); if (b) { closeDetail(); wsGotoTeam(b.dataset.gbprep, 'vorbereitung'); } });
+$('#drawer').addEventListener('input', (e) => { if (e.target.id !== 'gbNote' || !state.open || !state.open.gegner) return; const m = lsGet('scouting.gegnernotiz', {}) || {}, v = e.target.value; if (v.trim()) m[state.open.gegner] = v; else delete m[state.open.gegner]; lsSet('scouting.gegnernotiz', m); $('#drawer .printnote').innerHTML = (v.trim() ? '<h3>Notizen</h3><p>' + esc(v) + '</p>' : '') + '<p class="small muted">Erstellt am ' + esc(new Date().toLocaleDateString('de-CH')) + ' mit Handball Scouting. Daten: handball.ch</p>'; });
+
+/* ---------- Tourenplaner: an welchem Tag sieht man mit wenig Fahrt am meisten interessante Spieler? ---------- */
+state.tp = { start: '', km: 60, src: 'beide', we: false, ...lsGet('scouting.tour2', {}) };
+const TP_SPIEL = 90, TP_PUFFER = 15; // Minuten: so lange bleibt man, so früh ist man da
+const tpMin = (km) => (km < 1 ? 5 : 8 + (km * 1.35) / 60 * 60); // Luftlinie → Strasse geschätzt, im Schnitt 60 km/h
+function tpTargets(d) {
+  const T = new Map(), add = (tid, p, w) => { if (!T.has(tid)) T.set(tid, new Map()); const m = T.get(tid), k = mk(p.id, p.role); if (!m.has(k) || m.get(k).w < w) m.set(k, { id: p.id, role: p.role, name: p.name, w }); };
+  const own = staefaPlayers(d).teams.ids;
+  if (state.tp.src !== 'talente') for (const e of state.merk) { const m = /^(\d+):([FG])$/.exec(String(e)); const p = m && allPlayers(m[2]).get(Number(m[1])); if (p) for (const t of playerTeams(d, p.id)) add(t, p, 3); }
+  if (state.tp.src !== 'merk') { const B = buildTalent(d); for (const role of ['F', 'G']) for (const a of B[role]) if (a.rank && a.rank <= topN(a.of) && ![...a.teams].some((t) => own.has(t))) for (const t of a.teams) add(t, a, 1); }
+  return T;
+}
+function tpTours(d) {
+  const T = tpTargets(d), c0 = d.clubs[state.tp.start]; if (!c0 || !T.size) return [];
+  const days = new Map();
+  for (const f of nextGames(d, new Set(T.keys()), 28)) {
+    const c = hallOf(d, f); if (!c) continue;
+    const km0 = haversine(c0.lat, c0.lon, c.lat, c.lon), dt = new Date(f.date), wd = dt.getDay(); if (km0 > state.tp.km || (state.tp.we && wd && wd !== 6)) continue;
+    const ps = new Map([...(T.get(String(f.homeTeamId)) || []), ...(T.get(String(f.awayTeamId)) || [])]), key = dt.toLocaleDateString('sv-SE');
+    if (!days.has(key)) days.set(key, []); days.get(key).push({ f, c, km0, t: dt.getTime() / 6e4, ps, w: [...ps.values()].reduce((s, p) => s + p.w, 0) });
+  }
+  const tours = [];
+  for (const [day, all] of days) {
+    const L = all.sort((a, b) => b.w - a.w).slice(0, 30).sort((a, b) => a.t - b.t); let best = null;
+    const go = (chain, seen, km) => {
+      const last = chain[chain.length - 1], val = [...seen.values()].reduce((s, p) => s + p.w, 0), tot = km + (last ? last.km0 : 0), score = val - tot * 0.012;
+      if (last && (!best || score > best.score)) best = { day, chain: chain.slice(), seen: new Map(seen), km: tot, score };
+      if (chain.length === 3) return;
+      for (const g of L) {
+        if (last && g.t <= last.t) continue;
+        const leg = last ? haversine(last.c.lat, last.c.lon, g.c.lat, g.c.lon) : g.km0;
+        if (last && last.t + TP_SPIEL + tpMin(leg) + TP_PUFFER > g.t && !(leg < 1 && last.t + TP_SPIEL <= g.t)) continue;
+        go([...chain, g], new Map([...seen, ...g.ps]), km + leg);
+      }
+    };
+    go([], new Map(), 0); if (best) tours.push(best);
+  }
+  const top = tours.slice().sort((a, b) => b.score - a.score).slice(0, 5); if (top[0]) top[0].best = true;
+  return top.sort((a, b) => a.day.localeCompare(b.day));
+}
+const tpCity = (c) => (c.exakt && c.address ? c.address + ', ' : '') + [(c.zip || ''), c.city || c.name].filter(Boolean).join(' ');
+function renderTp() {
+  const d = data(), box = $('#tpBox'), tp = state.tp; box.hidden = !hasFixtures(d) || !hasGeo(d); if (box.hidden) return;
+  const used = new Set(Object.values(d.teams).map((t) => String(t.clubId))), clubs = Object.values(d.clubs).filter((c) => used.has(String(c.clubId)) && c.lat != null).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  if (!d.clubs[tp.start]) tp.start = String((staefaPlayers(d).teams.club || clubs[0] || {}).clubId || '');
+  const opt = (L, cur) => L.map(([v, l]) => '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
+  const tours = (state.tpTours = tpTours(d)), hm = (min) => new Date(min * 6e4).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+  box.innerHTML = '<h3>Tourenplaner</h3><p class="small muted" style="margin:0 0 10px">Die besten Tage der nächsten 4 Wochen: möglichst viele interessante Spieler mit wenig Fahrt, bis zu 3 Spiele pro Tag.</p><div class="talfilters">' +
+    '<div class="field"><label for="tpStart">Start bei</label><select id="tpStart">' + opt(clubs.map((c) => [c.clubId, c.name + ' (' + c.city + ')']), tp.start) + '</select></div>' +
+    '<div class="field"><label for="tpSrc">Wen willst du sehen?</label><select id="tpSrc">' + opt([['beide', 'Merkliste und Top-Talente'], ['merk', 'Nur Merkliste'], ['talente', 'Nur Top-Talente der Ligen']], tp.src) + '</select></div>' +
+    '<div class="field"><label for="tpKm">Höchstens entfernt</label><select id="tpKm">' + opt([20, 40, 60, 100, 150, 300].map((k) => [k, k + ' km']), tp.km) + '</select></div>' +
+    '<label class="check" style="align-self:end;min-height:42px"><input type="checkbox" id="tpWe"' + (tp.we ? ' checked' : '') + '> Nur Samstag und Sonntag</label></div>' +
+    (tours.length ? '<div class="tplist">' + tours.map((t, i) => {
+      const n = t.seen.size, ms = [...t.seen.values()].filter((p) => p.w === 3).length;
+      return '<div class="tptour"><div class="tphead"><b>' + esc(new Date(t.chain[0].f.date).toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' })) + '</b>' + (t.best ? ' <span class="upbadge">Beste Tour</span>' : '') + '<span class="small muted">' + n + ' Spieler' + (ms ? ', davon ' + ms + ' von der Merkliste' : '') + ' · ' + t.chain.length + (t.chain.length === 1 ? ' Spiel' : ' Spiele') + ' · etwa ' + Math.round(t.km * 1.35) + ' km Fahrt</span></div><ol class="tpstops">' +
+        '<li><span class="small muted">Abfahrt etwa ' + hm(t.chain[0].t - TP_PUFFER - tpMin(t.chain[0].km0)) + '</span></li>' + t.chain.map((g) => '<li><b>' + hm(g.t) + '</b> ' + esc(g.f.homeName) + ' – ' + esc(g.f.awayName) + ' <a class="ext" href="' + fixtureUrl(g.f.gameId) + '" target="_blank" rel="noopener noreferrer" aria-label="Halle auf handball.ch ansehen">↗</a><span class="small muted" style="display:block">' + esc(ligaKey(d.groups[g.f.groupId] || { name: '' })) + '<br>' + esc(hallTxt(g.c)) + (g.c.exakt ? '' : ' (Vereinsort, Halle noch nicht bekannt)') + '</span><div class="who">' + [...g.ps.values()].sort((a, b) => b.w - a.w).slice(0, 8).map((p) => { const s = splitName(p.name); return '<button class="namebtn small" data-player="' + p.id + '" data-role="' + p.role + '">' + (p.w === 3 ? '★ ' : '') + '<b>' + esc(s.sur) + '</b> ' + esc(s.first) + '</button>'; }).join('') + (g.ps.size > 8 ? '<span class="small muted">+ ' + (g.ps.size - 8) + ' weitere</span>' : '') + '</div></li>').join('') +
+        '</ol><div class="row"><button class="btn secondary" data-tpics="' + i + '">In den Kalender</button><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="' + esc(tpRoute(d, t)) + '">Route in Google Maps</a></div></div>';
+    }).join('') + '</div>' : '<p style="margin:14px 0 0">' + (tpTargets(d).size ? 'In diesem Umkreis ist in den nächsten 4 Wochen nichts Passendes angesetzt. Erhöhe die Entfernung.' : 'Deine Merkliste ist leer. Setze Spieler auf die Merkliste oder wähle «Top-Talente».') + '</p>') +
+    '<p class="small muted" style="margin:12px 0 0">★ steht auf deiner Merkliste. Top-Talente sind die besten 10 % ihrer Liga, ohne eigene Spieler. Fahrzeiten sind geschätzt. Google Maps zeigt dir die genaue Zeit. Prüfe Halle und Anspielzeit vor der Abfahrt über den Pfeil. Ob ein Spieler aufläuft, weiss man vorher nicht.</p>';
+}
+function tpRoute(d, t) { const u = new URLSearchParams({ api: '1', travelmode: 'driving' }), s = tpCity(d.clubs[state.tp.start]) + ', Schweiz', stops = t.chain.map((g) => tpCity(g.c) + ', Schweiz'); u.set('origin', s); u.set('destination', s); u.set('waypoints', [...new Set(stops)].join('|')); return 'https://www.google.com/maps/dir/?' + u; }
+function tpIcs(t) {
+  const z = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, ''), q = (s) => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Handball Scouting//DE', ...t.chain.flatMap((g) => { const s = new Date(g.f.date).getTime(); return ['BEGIN:VEVENT', 'UID:' + g.f.gameId + '@handball-scouting', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(s), 'DTEND:' + z(s + TP_SPIEL * 6e4), 'SUMMARY:' + q('Scouting: ' + g.f.homeName + ' – ' + g.f.awayName), 'LOCATION:' + q(hallTxt(g.c)), 'DESCRIPTION:' + q('Beobachten: ' + [...g.ps.values()].map((p) => fullName(p.name)).join(', ') + '\nHalle: ' + fixtureUrl(g.f.gameId)), 'END:VEVENT']; }), 'END:VCALENDAR'].join('\r\n');
+}
+$('#tpBox').addEventListener('change', (e) => { const t = e.target, tp = state.tp; if (t.id === 'tpStart') tp.start = t.value; else if (t.id === 'tpSrc') tp.src = t.value; else if (t.id === 'tpKm') tp.km = Number(t.value); else if (t.id === 'tpWe') tp.we = t.checked; else return; lsSet('scouting.tour2', tp); const id = t.id; renderTp(); $('#' + id).focus(); });
+$('#tpBox').addEventListener('click', (e) => {
+  const pl = e.target.closest('[data-player]'); if (pl) return openDetail(Number(pl.dataset.player), pl.dataset.role);
+  const b = e.target.closest('[data-tpics]'); if (!b) return; const t = state.tpTours[Number(b.dataset.tpics)];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([tpIcs(t)], { type: 'text/calendar' })); a.download = 'scouting-tour-' + t.day + '.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+
+/* ---------- Suche per Satz: übersetzt einen Satz in die vorhandenen Filter (läuft ganz im Browser) ---------- */
+const askOk = (d, p) => { const f = state.f; if (f.hand && !new RegExp('^' + f.hand, 'i').test((d.players[p.id] || {}).hand || '')) return false; const m = f.min; if (!m) return true;
+  const F = p.role === 'F', q = F ? rate(p.qg, p.qs) : rate(p.sv, p.sg); return !((m.pct && !(q >= m.pct)) || (m.gpg && !(p.games && p.goals / p.games >= m.gpg)) || (m.goals && !(p.goals >= m.goals)) || (m.tf != null && !(p.games && p.tf / p.games <= m.tf))); };
+const KANTON = { zurich: 'ZH', bern: 'BE', luzern: 'LU', uri: 'UR', schwyz: 'SZ', obwalden: 'OW', nidwalden: 'NW', glarus: 'GL', zug: 'ZG', freiburg: 'FR', fribourg: 'FR', solothurn: 'SO', 'basel-stadt': 'BS', 'basel-landschaft': 'BL', baselland: 'BL', basel: 'BS', schaffhausen: 'SH', appenzell: 'AR', 'st. gallen': 'SG', 'st.gallen': 'SG', 'sankt gallen': 'SG', graubunden: 'GR', aargau: 'AG', thurgau: 'TG', tessin: 'TI', waadt: 'VD', wallis: 'VS', neuenburg: 'NE', genf: 'GE', jura: 'JU' };
+const ASK_POS = [[/links ?aussen|aussen links|flugel links|linker (flugel|aussen)|linksflugel/, /(flugel|aussen).*link|links ?aussen/], [/rechts ?aussen|aussen rechts|flugel rechts|rechter (flugel|aussen)|rechtsflugel/, /(flugel|aussen).*recht|rechts ?aussen/], [/ruckraum ?links|halb ?links|linker ruckraum/, /ruckraum.*link/], [/ruckraum ?rechts|halb ?rechts|rechter ruckraum/, /ruckraum.*recht/], [/ruckraum ?mitte|spielmacher|regisseur|mittelmann/, /ruckraum.*mitte/], [/kreis ?laufer|kreis|pivot/, /^kreis/], [/ruckraum(spieler|schutze)?n?/, 'grp:Rückraum'], [/flugel(spieler)?|aussen(spieler)?/, 'grp:Flügel']];
+function askParse(text) {
+  const d = data(), Y = new Date(refNow()).getFullYear(), hints = [], r = { role: 'F', group: [], yearFrom: 0, yearTo: 0, min: {} };
+  let t = ' ' + norm(text).replace(/[«»"!?]/g, ' ').replace(/\s+/g, ' ') + ' ', sort = null;
+  const take = (re, fn) => { t = t.replace(re, (...m) => (fn(...m) === false ? m[0] : ' ')); };
+  const clubs = Object.values(d.clubs).filter((c) => c.lat != null), findPlace = (s) => { let b = null; for (const c of clubs) for (const n of [norm(c.city), norm(c.name)]) if (n && (' ' + s).startsWith(' ' + n) && !/[a-z]/.test(s[n.length] || '') && (!b || n.length > b.n.length)) b = { c, n, city: n === norm(c.city) }; return b; };
+  const home = () => { const c = staefaPlayers(d).teams.club; return c && c.lat != null ? c : null; };
+  const center = (km, rest) => { const b = rest ? findPlace(rest) : null, c = b ? b.c : home(); if (!b && rest && !/^(uns|mir|hier|zuhause|zu hause)\b/.test(rest)) { hints.push('Diesen Ort kenne ich nicht, darum ist keine Entfernung eingestellt. Möglich sind Orte mit einem Handballverein in den Daten.'); return false; } if (!c) return false; r.center = { lat: c.lat, lon: c.lon, label: b && b.city ? c.city : c.name, clubId: c.clubId }; r.radius = clamp(km, 10, 250); if (b) t = t.replace(b.n, ' '); return true; };
+  { const m = /(?:im )?(?:umkreis(?: von)? |hochstens |maximal |max\.? |bis (?:zu )?|unter |weniger als )?(\d{1,3}) ?(?:km|kilometer[n]?)\b(?: (?:entfernt|entfernung|umkreis|radius|weg))*/.exec(t); if (m) { t = t.replace(m[0], ' § ').replace(/\s+/g, ' '); const a = /§ (?:rund um|um|von|ab|bei|zu)(?: der stadt)? (.+)/.exec(t); center(Number(m[1]), a && a[1]); t = t.replace(/§( (?:rund um|um|von|ab|bei|zu)(?= |$))?/, ' '); } else { const n = /in der nahe(?: von)?|nahe(?: bei)?|in der umgebung(?: von)?/.exec(t); if (n) { center(30, t.slice(n.index + n[0].length).trim()); t = t.replace(n[0], ' '); } } }
+  take(/(?:uber|mindestens|ab|mehr als|min\.?) (\d{1,2}) ?(?:%|prozent)(?: (?:wurf|paraden|fang)?quote)?/, (m, n) => { r.min.pct = Number(n); });
+  take(/(?:uber|mindestens|ab|mehr als|min\.?) (\d{1,2}(?:[.,]\d)?) tore?n? (?:pro|je|im) spiel/, (m, n) => { r.min.gpg = parseFloat(n.replace(',', '.')); });
+  take(/(?:uber|mindestens|ab|mehr als|min\.?) (\d{1,3}) tore?n?\b/, (m, n) => { r.min.goals = Number(n); });
+  take(/(?:uber|mindestens|ab|mehr als|min\.?) (\d{1,2}) spiele?n?\b/, (m, n) => { r.minGames = Number(n); });
+  take(/(?:zwischen )?(?:jahrgange?n? )?(20\d\d|19\d\d) ?(?:-|–|bis|und) ?(20\d\d|19\d\d)/, (m, a, b) => { r.yearFrom = Math.min(a, b); r.yearTo = Math.max(a, b); });
+  take(/(?:jahrgang )?(20\d\d|19\d\d)(?:er)? (?:oder|und) (junger|alter)/, (m, y, w) => { if (w === 'junger') r.yearFrom = +y; else r.yearTo = +y; });
+  take(/(junger|alter) als (?:jahrgang )?(20\d\d|19\d\d)/, (m, w, y) => { if (w === 'junger') r.yearFrom = +y + 1; else r.yearTo = +y - 1; });
+  take(/(ab|bis|vor|nach) (?:jahrgang )?(20\d\d|19\d\d)/, (m, w, y) => { if (w === 'ab') r.yearFrom = +y; else if (w === 'nach') r.yearFrom = +y + 1; else if (w === 'bis') r.yearTo = +y; else r.yearTo = +y - 1; });
+  take(/(?:jahrgange?n? )?\b(20\d\d|19\d\d)(?:er)?\b/, (m, y) => { r.yearFrom = r.yearTo = +y; });
+  take(/(?:junger als|unter) (\d\d)(?: jahren?)?(?! ?(?:%|prozent|tore|spiele))/, (m, n) => { if (n < 11 || n > 45) return false; r.yearFrom = Y - n + 1; hints.push('Beim Alter zählt nur der Jahrgang, nicht der genaue Geburtstag.'); });
+  take(/(\d\d) ?-?(?: jahre alt|jahrige?r?n?| jahrige?r?n?)/, (m, n) => { r.yearFrom = Y - n - 1; r.yearTo = Y - n; hints.push('Beim Alter zählt nur der Jahrgang, nicht der genaue Geburtstag.'); });
+  take(/torhuter(?:in)?n?|torwarte?|goalies?|keeper|torleute/, () => { r.role = 'G'; });
+  take(/links ?hander|links ?hand(?:ig)?|linker hand/, () => { r.hand = 'link'; }); take(/rechts ?hander|rechts ?hand(?:ig)?|rechter hand/, () => { r.hand = 'recht'; });
+  take(/spiel(?:t|en) hoch|hoch ?spiel(?:t|en|er)?n?|hoherer altersklasse/, () => { r.up = true; });
+  // Liga: ganzer Name («U17 Elite») oder nur die Altersklasse («U17»)
+  const cur = curSeason(d), lk = [...new Set(Object.values(d.groups).filter((g) => !cur || index(d).groupSeason[g.groupId] === cur).map(ligaKey))].map((k) => ({ k, n: norm(k).replace(/^(demo|junioren|juniorinnen|manner|frauen) /, '').replace(/^(junioren|juniorinnen|manner|frauen) /, '').trim() })).filter((x) => x.n).sort((a, b) => b.n.length - a.n.length);
+  for (const x of lk) if (t.includes(' ' + x.n + ' ') || t.includes(' ' + x.n + ',')) { for (const y of lk) if (y.n === x.n) r.group.push('liga:' + y.k); t = t.replace(x.n, ' '); }
+  take(/\bu ?-?(\d\d)\b/, (m, u) => { const L = lk.filter((x) => new RegExp('\\bu ?' + u + '\\b').test(x.n)); if (!L.length) { hints.push('Eine Liga U' + u + ' ist nicht geladen.'); return; } if (!r.group.length) r.group = L.map((x) => 'liga:' + x.k); });
+  // Position
+  const pos = [...new Set(Object.values(d.players).map((p) => p.position).filter(Boolean))];
+  if (r.role === 'F') for (const [re, want] of ASK_POS) { if (r.pos || !re.test(t)) continue; const v = typeof want === 'string' ? (pos.filter((p) => p.startsWith(want.slice(4))).length > 1 ? want : '') : pos.find((p) => want.test(norm(p))); t = t.replace(re, ' '); if (v) { r.pos = v; hints.push('Die Position fehlt auf handball.ch bei vielen Junioren. Solche Spieler erscheinen hier nicht.'); } else hints.push('Diese Position kommt in den Daten nicht vor.'); }
+  // Gebiet
+  for (const [n, L] of Object.entries(GROSSREGIONEN)) if (t.includes(' ' + norm(n) + ' ')) { r.cantons = new Set(L); t = t.replace(norm(n), ' '); }
+  take(/kanton ([a-z]{2})\b(?![a-z])/, (m, k) => { if (!Object.values(KANTON).includes(k.toUpperCase())) return false; r.cantons = new Set([k.toUpperCase()]); });
+  if (!r.center) for (const n of Object.keys(KANTON)) if (new RegExp('(?:kanton|aus|aus dem|im|in) (?:dem |der )?(?:kanton )?' + n.replace(/\./g, '\\.') + '(?= |,)').test(t)) { r.cantons = new Set([KANTON[n]]); t = t.replace(n, ' '); break; }
+  // Verein: nur, wenn eindeutig
+  { const N = Object.entries(index(d).teams).map(([id, n]) => ({ id, n: norm(n) })).filter((x) => x.n.length > 3 && t.includes(' ' + x.n + ' ')).sort((a, b) => b.n.length - a.n.length); if (N.length) { const same = N.filter((x) => x.n === N[0].n && (!r.group.length || [...(index(d).teamGroups[x.id] || [])].some((g) => r.group.some((s) => groupMatch(d, g, s))))); t = t.replace(N[0].n, ' '); if (same.length === 1) r.team = same[0].id; else hints.push('Mehrere Teams heissen so. Nenne auch die Liga oder wähle das Team im Filter.'); } }
+  // Sortierung und Güte
+  take(/(?:wenige?n?|kaum) (?:technische?n? )?fehlern?/, () => { r.min.tf = 1; hints.push('«Wenig Fehler» heisst hier: höchstens 1 technischer Fehler pro Spiel.'); });
+  take(/(?:guter?|starker?|hoher?|bester?|super) (?:wurf|paraden|fang)?quote/, () => { sort = r.role === 'F' ? 'pct' : 'spct'; r.minShots = 20; hints.push('Sortiert nach Quote, mit mindestens 20 ' + (r.role === 'F' ? 'Würfen' : 'Gegenwürfen') + ', damit einzelne Würfe nicht täuschen.'); });
+  take(/tore?n? pro spiel/, () => { sort ||= 'gpg'; }); take(/torgefahrliche?r?n?|viele?n? tore?n?|(?:die )?(?:besten? )?(?:torschutzen?|werfer)/, () => { sort ||= r.role === 'F' ? 'gpg' : 'saves'; });
+  take(/in (?:guter |starker )?form|formstarke?r?n?/, () => { sort ||= 'form'; }); take(/talent(?:en?|iert\w*)?|besten?r?|starke?r?n?|gute?r?n?/g, () => { sort ||= 'talent'; });
+  const STOP = /^(?:ich|suche?n?|such|mir|zeige?|finde|wer|welche?r?s?|gibt|es|ein|eine[nmrs]?|der|die|das|den|dem|des|und|oder|mit|in|im|aus|von|vom|bei|um|fur|unsere?r?n?|uns|hat|haben|ist|sind|spieler[ns]?|feldspieler[ns]?|junge?r?n?|junioren?|jahrgange?n?|liga|ligen|kanton|verein|team|maximal|hochstens|mindestens|bitte|alle|auch|nur|sehr|als|jahren?|alt|am|zu|einen|a|entfernt|pro|spiel|auf|position|dort|spielt|spielen|die|quote|guter?|the|noch|mal|wir|brauchen|will|mochte|hatte|gerne?|gern|nach|jemand(?:en)?)$/;
+  const rest = t.replace(/[.,;:()]/g, ' ').split(/\s+/).filter((w) => w && !STOP.test(w));
+  if (rest.some((w) => /^(nicht|ohne|keine?n?|ausser)$/.test(w))) hints.unshift('Achtung: Verneinungen wie «nicht» oder «ohne» kann die Suche noch nicht.');
+  return { r, sort, hints: [...new Set(hints)], rest };
+}
+function askRun(text) {
+  const d = data(), out = $('#askOut'); text = text.trim(); if (!text) { out.hidden = true; return clearFilter('all'); }
+  const { r, sort, hints, rest } = askParse(text), f = state.f, any = r.group.length || r.yearFrom || r.yearTo || r.pos || r.hand || r.up || r.center || r.cantons || r.team || sort || r.role === 'G' || r.minGames || Object.keys(r.min).length;
+  if (!any) { out.hidden = false; out.innerHTML = hints.length ? esc(hints.join(' ')) + ' Die Liste ist unverändert.' : 'Das habe ich nicht verstanden, die Liste ist unverändert. Nenne zum Beispiel Jahrgang, Position, Spielhand, Liga, Kanton oder Entfernung. Einen Namen suchst du im Feld «Name».'; return; }
+  Object.assign(f, { role: r.role, season: '', q: '', group: r.group, team: r.team || '', yearFrom: r.yearFrom, yearTo: r.yearTo, pos: r.pos || '', up: !!r.up, hand: r.hand || '', min: Object.keys(r.min).length ? r.min : null, center: r.center || null, radius: r.radius || f.radius, cantons: r.cantons || new Set(), minGames: r.minGames || 1, minShots: r.minShots || 0 });
+  const tal = sort === 'talent' || sort === 'form'; state.mode = tal ? 'talent' : 'zahlen'; lsSet('scouting.modus', state.mode);
+  Object.assign(state.t, { minGames: r.minGames || (tal ? 3 : 1), minShots: r.role === 'F' ? r.minShots || 0 : state.t.minShots, minGK: r.role === 'G' ? r.minShots || 0 : state.t.minGK, sort: [{ key: sort === 'form' ? 'form' : 'score', dir: -1 }], limit: 100 });
+  state.sort = !tal && sort ? [{ key: sort === 'gpg' && r.role === 'G' ? 'spct' : sort, dir: -1 }] : defaultSort(r.role); state.sortDefault = !sort || tal; state.limit = 100; state.pick = false;
+  $('#fName').value = ''; $('#fYearFrom').value = r.yearFrom || ''; $('#fYearTo').value = r.yearTo || ''; $('#fGames').value = r.minGames || 1; $('#fShots').value = r.minShots || 0;
+  $('#roleF').setAttribute('aria-pressed', r.role === 'F'); $('#roleG').setAttribute('aria-pressed', r.role === 'G');
+  if (state.open && isDocked()) state.open.auto = true;
+  renderPlayers();
+  const n = tal ? (state.talList || []).length : state.list.length, L = tal ? 'Talent-Bewertung' : '', ex = [];
+  if (r.hand) { const base = aggregate(d, { ...f, group: f.group, team: f.team }), k = base.filter((p) => p.hand).length; if (k < base.length) ex.push('Die Spielhand ist nur bei ' + k + ' von ' + base.length + ' Spielern eingetragen, die übrigen fehlen hier.'); }
+  out.hidden = false; out.innerHTML = '<b>' + n + (n === 1 ? ' Spieler' : ' Spieler') + '</b> gefunden' + (L ? ', sortiert nach ' + (sort === 'form' ? 'Form' : L) : '') + '. ' + (rest.length ? '<span class="asknot">Nicht verstanden: ' + rest.map((w) => '«' + esc(w) + '»').join(', ') + '.</span> ' : '') + esc([...ex, ...hints].join(' '));
+}
+$('#askForm').addEventListener('submit', (e) => { e.preventDefault(); askRun($('#askIn').value); });
+$('#askEx').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('#askIn').value = b.textContent; askRun(b.textContent); } });
+
+/* ---------- Belastung: wie viele Spiele hatten die eigenen Spieler kurz hintereinander? ---------- */
+const nx7 = (d, team) => (team ? nextGames(d, new Set([team]), 8) : []);
+function blData(d) {
+  const c = trCtx(d), mo = trMontag(), { players } = staefaPlayers(d), ids = new Set(players.map((p) => p.id)), now = refNow(), G = new Map(), lim = lsGet('scouting.belastung', 3), idx = index(d);
+  for (const r of rows(d)) { if (r.skipF || !ids.has(r.playerId)) continue; const g = d.games[r.gameId]; if (!g || !inSeason(d, g, '')) continue; if (!G.has(r.playerId)) G.set(r.playerId, new Map()); G.get(r.playerId).set(g.gameId, { t: new Date(g.date).getTime(), team: String(r.teamId), liga: ligaKey(d.groups[g.groupId] || { name: '' }) }); }
+  return players.map((p) => {
+    const all = [...(G.get(p.id) || new Map()).values()].sort((a, b) => a.t - b.t), L = all.filter((x) => x.t > now - 28 * 864e5 && x.t <= now), teams = new Set(all.map((x) => x.team));
+    let max7 = 0, eng = 0; L.forEach((x, i) => { max7 = Math.max(max7, L.filter((y) => y.t >= x.t && y.t < x.t + 7 * 864e5).length); if (i && x.t - L[i - 1].t < 24 * 36e5) eng++; });
+    const nx = nextGames(d, teams, 14), nah = nx.filter((f, i) => i && new Date(f.date) - new Date(nx[i - 1].date) < 24 * 36e5).length;
+    const a = state.zs.akten[p.id], W = trWeek(c, p.id, mo), S = W.flatMap((x) => x.L), plan = S.length > 0, tr = plan ? W.filter((x) => x.L.length).length : a ? tageSet(a.trainingstage).size : 0, h = S.reduce((s, x) => s + trMinuten(x), 0) / 60;
+    // Freie Tage in den nächsten 7 Tagen: weder Training noch Spiel des Stammteams
+    const base = trBase(c, p.id), sp7 = new Set(nx7(d, base).map((f) => isoTag(f.date))), frei = plan ? [1, 2, 3, 4, 5, 6, 7].filter((i) => { const t = now + i * 864e5; return !trDay(c, p.id, t).length && !sp7.has(isoTag(t)); }).length : null;
+    const why = []; if (max7 >= lim) why.push(max7 + ' Spiele innert 7 Tagen'); if (eng) why.push(eng + '× zwei Spiele innert 24 Stunden'); if (tr >= 6) why.push('Training an ' + tr + ' Tagen pro Woche'); if (frei === 0) why.push('kein freier Tag in den nächsten 7 Tagen'); if (nah && teams.size > 1) why.push('in den nächsten 2 Wochen ' + nah + '× zwei Ansetzungen innert 24 Stunden');
+    return { ...p, n28: L.length, max7, eng, teams: [...new Set(all.map((x) => x.liga))], nTeams: teams.size, tr, trn: plan ? S.length : null, h, frei, why, lv: max7 > lim || (max7 >= lim && (eng || tr >= 5 || frei === 0)) ? 2 : why.length ? 1 : 0 };
+  }).sort((a, b) => b.lv - a.lv || b.max7 - a.max7 || b.n28 - a.n28 || fullName(a.name).localeCompare(fullName(b.name), 'de'));
+}
+function renderBl() {
+  const d = data(), L = blData(d), hot = L.filter((p) => p.lv), lim = lsGet('scouting.belastung', 3), show = state.blAll ? L : hot;
+  $('#blSum').innerHTML = 'Belastung im Blick <span class="badge">' + (hot.length || '') + '</span>';
+  $('#blBody').innerHTML = '<div class="row" style="margin:10px 0"><label class="small" style="display:flex;gap:8px;align-items:center">Hinweis ab <select id="blLim" style="width:auto">' + [2, 3, 4].map((n) => '<option' + (n === lim ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> Spielen innert 7 Tagen</label><button class="btn secondary" id="blAll">' + (state.blAll ? 'Nur Hinweise zeigen' : 'Alle ' + L.length + ' Spieler zeigen') + '</button></div>' +
+    (show.length ? '<div class="tablewrap" style="max-height:420px"><table><thead><tr>' + ['Spieler', 'Hinweis', 'Spiele, letzte 28 Tage', 'Höchstens in 7 Tagen', 'Teams', 'Trainings pro Woche', 'Freie Tage, nächste 7'].map((t, i) => '<th class="' + (i < 2 ? 'left' : '') + (i ? '' : ' name') + '">' + t + '</th>').join('') + '</tr></thead><tbody>' + show.map((p) => { const s = splitName(p.name); return '<tr data-blp="' + p.id + '" data-role="' + (p.G.games > p.F.games ? 'G' : 'F') + '"><td class="name"><button class="namebtn"><b>' + esc(s.sur) + '</b> ' + esc(s.first) + '</button><span class="team" style="margin-left:0">' + esc((p.year ? p.year + ', ' : '') + p.teams.join(', ')) + '</span></td><td class="left" style="white-space:normal;min-width:200px"><span class="bl bl' + p.lv + '">' + ['unauffällig', 'beobachten', 'hoch'][p.lv] + '</span> <span class="small">' + esc(p.why.join(', ')) + '</span></td><td data-l="28 Tage">' + p.n28 + '</td><td data-l="in 7 Tagen">' + p.max7 + '</td><td data-l="Teams">' + p.nTeams + '</td><td data-l="Trainings">' + (p.trn == null ? p.tr || '–' : p.trn + ' (' + nf(p.h, 1) + ' h)') + '</td><td data-l="freie Tage">' + (p.frei == null ? '–' : p.frei) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p>Zurzeit fällt niemand auf.</p>') +
+    '<p class="small muted" style="margin:10px 0 0">Gezählt werden Spiele, in denen der Spieler im Spielbericht steht. Wie lange er gespielt hat, liefert handball.ch nicht. Freie Tage sind Tage ohne Training und ohne Spiel des Stammteams. Ferien und Ausfälle kennt das Tool nicht. Die Grenzen sind Faustregeln als Anstoss für ein Gespräch, keine medizinische Beurteilung.</p>';
+}
+$('#blBox').addEventListener('click', (e) => { if (e.target.id === 'blAll') { state.blAll = !state.blAll; return renderBl(); } const tr = e.target.closest('[data-blp]'); if (tr) openDetail(Number(tr.dataset.blp), tr.dataset.role); });
+$('#blBox').addEventListener('change', (e) => { if (e.target.id === 'blLim') { lsSet('scouting.belastung', Number(e.target.value)); renderBl(); } });
+
+/* ---------- Hallen: Name, Adresse und Standort kommen mit dem Spielplan von handball.ch ---------- */
+const hallOf = (d, f) => { const h = f.hall; if (h && h.lat) return { ...h, exakt: true }; const c = d.clubs[(d.teams[String(f.homeTeamId)] || {}).clubId]; return c && c.lat != null ? c : null; };
+const hallTxt = (h) => (h.exakt ? [h.name, h.address, [h.zip, h.city].filter(Boolean).join(' ')] : [[h.zip, h.city || h.name].filter(Boolean).join(' ')]).filter(Boolean).join(', ');
+
+/* ---------- Ausbau-Speicher: eine Tabelle «eintraege» für Training, Hallenbewertung, Kader, Ziele und Gespräche ----------
+   Jeder Eintrag geht zuerst in eine Warteschlange auf dem Gerät und von dort in den Zentralspeicher. So geht ohne Netz nichts verloren. */
+state.ex = { rows: new Map(), loaded: false, note: '', queue: lsGet('scouting.exq', []) || [], busy: false, again: false };
+const exId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => ((Math.random() * 16) | 0).toString(16)));
+Object.assign(SB, {
+  exAll: async () => SB.getAll('eintraege?select=*&order=id'),
+  exPut: async (row) => (await sbJson(await SB.req('eintraege?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: row })))[0],
+  exDel: async (id) => sbJson(await SB.req('eintraege?id=eq.' + eq(id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } })),
+});
+Object.assign(MEM, {
+  exStore() {
+    const m = MEM.init(); if (m.ex) return m.ex; m.ex = new Map(); const d = data(), T = trTeams(d), P = staefaPlayers(d).players, main = trMain(d), jetzt = new Date(refNow()).toISOString();
+    const add = (art, pid, daten, von) => { const id = exId(); m.ex.set(id, { id, art, player_id: pid, daten, erstellt_von: von || 'Trainer A', erstellt_email: von ? 'demo@example.ch' : 'trainer.a@example.ch', erstellt_am: jetzt, geaendert_von: von || 'Trainer A', geaendert_am: jetzt }); };
+    T.forEach((t, i) => [['Mo', 'Mi', 'Fr'], ['Di', 'Mi', 'Do', 'Fr']][i % 2].forEach((tag) => add('training', null, { team: t.id, tag, von: i % 2 ? '19:30' : '18:00', bis: i % 2 ? '21:15' : '19:30', ort: 'Demo-Halle Frohberg' })));
+    const jung = P.filter((p) => T[0] && main.get(p.id) === T[0].id); if (T[1]) { if (jung[0]) add('tspieler', jung[0].id, { modus: 'statt', tag: 'Mi', team: T[1].id }); if (jung[1]) { add('tspieler', jung[1].id, { modus: 'zusatz', tag: 'Di', team: T[1].id }); add('tspieler', jung[1].id, { modus: 'zusatz', tag: 'Do', team: T[1].id }); } }
+    const g = Object.values(d.games).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 2); let k = 0;
+    for (const x of g) for (const p of wsRoster(d, x.homeTeamId, 'F').slice(0, 3)) { k++; add('beobachtung', p.id, { name: p.name, rolle: 'F', year: (d.players[p.id] || {}).year || 0, team: x.homeName, spiel: x.homeName + ' – ' + x.awayName, game_id: x.gameId, datum: String(x.date).slice(0, 10), tech: 2 + (k % 3), takt: 1 + (k % 4), gr: 2 + (k % 2), br: 3, alter: 2 + (k % 3), notiz: k % 2 ? 'Gutes Auge für den Kreis, arbeitet in der Abwehr mit.' : '' }, k % 2 ? '' : 'Demo-Nutzer'); }
+    if (P[0]) { add('ziel', P[0].id, { bereich: 'Technik', ziel: 'Sprungwurf aus dem Rückraum verbessern', weg: 'Zweimal pro Woche 20 Würfe nach dem Training', messung: 'Wurfquote über 50 %', bis: '2027-02-28', stand: 'dran' }); add('ziel', P[0].id, { bereich: 'Athletik', ziel: 'Rumpfkraft aufbauen', weg: 'Kraftplan, dreimal pro Woche', messung: 'Test im Frühling', bis: '2027-04-30', stand: 'offen' }); add('gespraech', P[0].id, { datum: '2026-10-20', dabei: 'Spieler, Eltern, Trainer', gut: 'Einsatz und Lernwille', arbeit: 'Ruhe im Abschluss', braucht: 'Rückmeldung nach jedem Spiel', naechstes: '2027-01-20' }); }
+    return m.ex;
+  },
+  async exAll() { return [...MEM.exStore().values()].map((r) => JSON.parse(JSON.stringify(r))); },
+  async exPut(row) { const X = MEM.exStore(), o = X.get(row.id), t = new Date().toISOString(), r = { ...(o || { erstellt_von: 'Demo-Nutzer', erstellt_email: 'demo@example.ch', erstellt_am: t }), ...JSON.parse(JSON.stringify(row)), geaendert_von: 'Demo-Nutzer', geaendert_am: t }; X.set(r.id, r); return { ...r }; },
+  async exDel(id) { MEM.exStore().delete(id); },
+});
+const exMail = () => (state.demo ? 'demo@example.ch' : ((state.zs.session && state.zs.session.email) || '').toLowerCase());
+const exSaveQ = () => lsSet('scouting.exq', state.ex.queue);
+function exReset() { state.ex.rows = new Map(); state.ex.loaded = false; state.ex.note = ''; }
+function exFehler(e) { const m = e.message || ''; return e.status === 404 || /eintraege|relation|schema cache|does not exist|not find/i.test(m) ? 'fehlt' : !e.status ? 'offline' : 'fehler:' + m; }
+function exRows(art) {
+  const m = new Map(state.ex.rows);
+  if (!state.demo) for (const q of state.ex.queue) { if (q.op === 'put') m.set(q.row.id, { erstellt_von: q.von, erstellt_email: q.mail, erstellt_am: q.wann, ...(m.get(q.row.id) || {}), ...q.row, offen: true }); else m.delete(q.id); }
+  return [...m.values()].filter((r) => r.art === art && r.daten);
+}
+async function exLoad() {
+  const x = state.ex, mode = zsMode(); if (mode !== 'demo' && mode !== 'verbunden') return;
+  if (mode === 'verbunden') await exFlush(true);
+  try { const L = await zsStore().exAll(); if (zsMode() !== mode) return; x.rows = new Map(L.map((r) => [r.id, r])); x.loaded = true; if (!x.queue.length || x.note === 'offline' || x.note === 'fehlt') x.note = ''; }
+  catch (e) { if (e.status === 401) return; x.note = exFehler(e); x.loaded = true; }
+  exShow();
+}
+function exQueue(q) { const x = state.ex, id = q.row ? q.row.id : q.id; x.queue = x.queue.filter((y) => (y.row ? y.row.id : y.id) !== id); x.queue.push({ ...q, mail: exMail(), von: (state.zs.me && state.zs.me.name) || '', wann: new Date().toISOString() }); exSaveQ(); exFlush(); }
+async function exPut(art, pid, daten, id) {
+  const row = { id: id || exId(), art, player_id: pid == null ? null : pid, daten };
+  if (state.demo) state.ex.rows.set(row.id, await MEM.exPut(row)); else exQueue({ op: 'put', row });
+  exShow(true); return row.id;
+}
+async function exDel(id) { if (state.demo) { await MEM.exDel(id); state.ex.rows.delete(id); } else exQueue({ op: 'del', id }); exShow(true); }
+async function exFlush(quiet) {
+  const x = state.ex; if (x.busy) { x.again = true; return; }
+  if (state.demo || zsMode() !== 'verbunden' || !x.queue.length) return;
+  x.busy = true; const me = exMail();
+  try {
+    do {
+      x.again = false;
+      for (const q of x.queue.slice()) {
+        if (q.mail && q.mail !== me) continue; // gehört einer anderen Person, die sich auf diesem Gerät angemeldet hatte
+        try { if (q.op === 'put') { const r = await SB.exPut(q.row); x.rows.set(r.id, r); } else { await SB.exDel(q.id); x.rows.delete(q.id); } x.queue = x.queue.filter((y) => y !== q); exSaveQ(); x.note = ''; }
+        catch (e) { x.note = e.status === 401 ? '' : exFehler(e); if (!e.status || e.status === 401 || x.note === 'fehlt') { x.again = false; break; } }
+      }
+    } while (x.again);
+  } finally { x.busy = false; }
+  if (!quiet) exShow();
+}
+// Neu zeichnen, aber nie jemandem das Eingabefeld unter den Fingern wegnehmen
+function exShow(force) {
+  const a = document.activeElement, tippt = !force && a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  document.querySelectorAll('[data-exnote]').forEach((e) => { e.innerHTML = exNote(); }); if (tippt) return;
+  if (state.view === 'halle') renderHalle(); else if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub();
+  if (state.open && !$('#drawer').hidden && (state.open.plan != null || (state.open.id != null && a !== $('#dNote')))) renderDrawer();
+}
+function exNote() {
+  const x = state.ex, n = state.demo ? 0 : x.queue.length, mode = zsMode(), w = n === 1 ? '1 Eintrag wartet' : n + ' Einträge warten';
+  if (mode === 'demo') return '';
+  if (x.note === 'fehlt') return '<div class="notice warn"><b>Der Speicher muss einmal erweitert werden.</b> Die Anleitung steht in der Datei ANLEITUNG-AUSBAU.md.' + (n ? ' ' + w + ' solange auf diesem Gerät.' : '') + '</div>';
+  if (mode !== 'verbunden') return '<div class="notice">' + (n ? w + ' auf diesem Gerät. Melde dich im Reiter «Stäfa» an, dann werden sie übertragen.' : 'Du bist nicht angemeldet. Bewertungen bleiben auf diesem Gerät, bis du dich im Reiter «Stäfa» anmeldest.') + '</div>';
+  if (x.note === 'offline' || (n && navigator.onLine === false)) return '<div class="notice">Kein Netz.' + (n ? ' ' + w + ' auf diesem Gerät und ' + (n === 1 ? 'wird' : 'werden') + ' später automatisch übertragen.' : '') + '</div>';
+  if (x.note) return '<div class="notice err">Nicht gespeichert: ' + esc(x.note.slice(7)) + (n ? ' ' + w + ' auf diesem Gerät.' : '') + '</div>';
+  return n ? '<div class="notice">Wird übertragen …</div>' : '';
+}
+window.addEventListener('online', () => exFlush());
+setInterval(() => { if (state.ex.queue.length && !document.hidden) exFlush(); }, 45000);
+// Löschen braucht zwei Klicks (kein Dialogfenster)
+function exArm(btn) { if (btn.dataset.arm) return true; const t = btn.textContent; btn.dataset.arm = '1'; btn.textContent = 'Wirklich löschen?'; setTimeout(() => { if (document.contains(btn)) { delete btn.dataset.arm; btn.textContent = t; } }, 4000); return false; }
+const opts = (L, cur) => L.map(([v, l]) => '<option value="' + esc(v) + '"' + (String(v) === String(cur == null ? '' : cur) ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
+const nameHtml = (n) => { const s = splitName(n); return '<b>' + esc(s.sur) + '</b> ' + esc(s.first); };
+
+/* ---------- Training: Zeiten der Teams, Anpassungen einzelner Spieler ---------- */
+function trTeams(d) {
+  if (d._trt && d._trt.v === (d._ver || 0)) return d._trt.L;
+  const idx = index(d), L = [...staefaPlayers(d).teams.ids].map((id) => { const gs = [...(idx.teamGroups[id] || [])].filter((g) => d.groups[g] && !isCup(d.groups[g]) && inSeason(d, { groupId: g, date: '' }, '')); return gs.length ? { id, liga: ligaKey(d.groups[gs[0]]), cat: catOf(d.groups[gs[0]]), name: idx.teams[id] } : null; }).filter(Boolean).sort((a, b) => ligaSort(a.liga, b.liga));
+  for (const t of L) t.label = L.filter((x) => x.liga === t.liga).length > 1 ? t.liga + ' (' + t.name + ')' : t.liga;
+  d._trt = { v: d._ver || 0, L }; return L;
+}
+// Stammteam = Stäfa-Team mit den meisten Einsätzen in dieser Saison (ohne Cup)
+function trMain(d) {
+  if (d._trm && d._trm.v === (d._ver || 0)) return d._trm.m;
+  const ids = new Set(trTeams(d).map((t) => t.id)), n = new Map(), m = new Map();
+  for (const r of rows(d)) { const t = String(r.teamId), g = d.games[r.gameId]; if (!ids.has(t) || !g || isCup(d.groups[g.groupId]) || !inSeason(d, g, '')) continue; const k = r.playerId + '|' + t; n.set(k, (n.get(k) || 0) + 1); }
+  const best = new Map(); for (const [k, c] of n) { const [p, t] = k.split('|'); if (!(best.get(p) >= c)) { best.set(p, c); m.set(Number(p), t); } }
+  d._trm = { v: d._ver || 0, m }; return m;
+}
+const trCtx = (d) => ({ d, T: exRows('training'), A: exRows('tspieler'), main: trMain(d) });
+const isoTag = (t) => new Date(t).toLocaleDateString('sv-SE'), wTag = (t) => TAGE[(new Date(t).getDay() + 6) % 7];
+const trBase = (c, pid) => { const s = c.A.find((a) => a.player_id === pid && a.daten.modus === 'stamm'); return s ? String(s.daten.team) : c.main.get(pid) || ''; };
+function trDay(c, pid, t) {
+  const tag = wTag(t), ds = isoTag(t), base = trBase(c, pid), of = (team) => c.T.filter((x) => String(x.daten.team) === String(team) && x.daten.tag === tag).map((x) => x.daten);
+  let L = of(base).map((x) => ({ ...x }));
+  const adj = c.A.filter((a) => a.player_id === pid && a.daten.modus !== 'stamm' && (a.daten.datum ? a.daten.datum === ds : a.daten.tag === tag)).sort((a, b) => (a.daten.datum ? 1 : 0) - (b.daten.datum ? 1 : 0));
+  for (const { daten: a } of adj) { const s = (a.von && a.bis ? [{ team: a.team, tag, von: a.von, bis: a.bis }] : of(a.team)).map((x) => ({ ...x, neu: true })); if (a.modus === 'frei') L = []; else if (a.modus === 'statt') L = s; else L = L.concat(s); }
+  return L.sort((x, y) => String(x.von).localeCompare(String(y.von)));
+}
+const trMinuten = (s) => { const p = (x) => { const m = /^(\d+):(\d+)/.exec(x || ''); return m ? +m[1] * 60 + +m[2] : 0; }; return Math.max(0, p(s.bis) - p(s.von)); };
+const trMontag = () => { const t = new Date(refNow()); t.setHours(12, 0, 0, 0); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return t.getTime(); };
+const trWeek = (c, pid, mo) => TAGE.map((tag, i) => { const t = mo + i * 864e5; return { tag, t, L: trDay(c, pid, t) }; });
+state.tr = { pid: null, modus: 'statt', tag: 'Mo', gilt: 'immer' };
+function trPeople(d) { const P = staefaPlayers(d).players.map((p) => ({ id: p.id, name: p.name })), seen = new Set(P.map((p) => String(p.id))); for (const a of Object.values(state.zs.akten)) if (!seen.has(String(a.player_id)) && zsZusatz(d, a)) P.push({ id: a.player_id, name: a.name || 'Spieler ' + a.player_id }); return P.sort((a, b) => fullName(a.name).localeCompare(fullName(b.name), 'de')); }
+function renderTrain() {
+  const d = data(), c = trCtx(d), T = trTeams(d), lab = new Map(T.map((t) => [t.id, t.label])), tr = state.tr, P = trPeople(d);
+  let h = '<div class="card"><h3>Trainingszeiten der Teams</h3><p class="small muted" style="margin:0 0 10px">Einmal eintragen, dann gelten sie für alle Spieler des Teams. Zum Ändern löschst du eine Zeit und trägst sie neu ein.</p><div class="trteams">' + T.map((t) => {
+    const L = c.T.filter((x) => String(x.daten.team) === t.id).sort((a, b) => TAGE.indexOf(a.daten.tag) - TAGE.indexOf(b.daten.tag) || String(a.daten.von).localeCompare(b.daten.von));
+    return '<div class="trteam"><h4>' + esc(t.label) + '</h4>' + (L.length ? '<ul>' + L.map((x) => '<li><b>' + esc(x.daten.tag) + '</b> ' + esc(x.daten.von) + '–' + esc(x.daten.bis) + (x.daten.ort ? ' <span class="small muted">' + esc(x.daten.ort) + '</span>' : '') + '<button class="linkbtn small" data-exdel="' + x.id + '">Löschen</button></li>').join('') + '</ul>' : '<p class="small muted">Noch keine Zeiten.</p>') +
+      '<details' + (L.length ? '' : ' open') + '><summary>Zeit hinzufügen</summary><form data-tradd="' + esc(t.id) + '"><div class="days" role="group" aria-label="Trainingstage">' + TAGE.map((g) => '<label class="day"><input type="checkbox" name="tag" value="' + g + '"><span>' + g + '</span></label>').join('') + '</div><div class="trzeit"><label>Von <input type="time" name="von" value="18:00" required></label><label>Bis <input type="time" name="bis" value="19:30" required></label></div><input type="text" name="ort" placeholder="Halle (freiwillig)" aria-label="Halle" autocomplete="off"><button class="btn" type="submit">Eintragen</button><span class="msg" aria-live="polite"></span></form></details></div>';
+  }).join('') + '</div>' + (T.length ? '' : '<p>In den Daten ist kein Team von Handball Stäfa.</p>') + '</div>';
+  const pid = tr.pid, p = P.find((x) => x.id === pid);
+  h += '<div class="card" id="trEin"><h3>Einzelnen Spieler anpassen</h3><p class="small muted" style="margin:0 0 10px">Zum Beispiel, wenn jemand am Mittwoch mit der U17 statt mit der U15 trainiert.</p><div class="field" style="max-width:360px"><label for="trP">Spieler</label><select id="trP">' + opts([['', 'Spieler wählen …'], ...P.map((x) => [x.id, fullName(x.name)])], pid) + '</select></div>';
+  if (p) {
+    const W = trWeek(c, pid, trMontag()), all = W.flatMap((x) => x.L), A = c.A.filter((a) => a.player_id === pid && a.daten.modus !== 'stamm'), base = trBase(c, pid), MT = { statt: 'statt dem eigenen Team mit', zusatz: 'zusätzlich mit', frei: 'kein Training' };
+    h += wegBar(pid, '') + '<p style="margin:12px 0 6px"><b>Diese Woche:</b> ' + all.length + (all.length === 1 ? ' Training' : ' Trainings') + ', ' + nf(all.reduce((s, x) => s + trMinuten(x), 0) / 60, 1) + ' Stunden</p><div class="trweek">' + W.map((x) => '<div><b>' + x.tag + '</b>' + (x.L.length ? x.L.map((s) => '<span class="' + (s.neu ? 'neu' : '') + '">' + esc(s.von) + '–' + esc(s.bis) + '<br>' + esc(lab.get(String(s.team)) || 'eigenes Training') + '</span>').join('') : '<i>frei</i>') + '</div>').join('') + '</div>' +
+      '<div class="field" style="max-width:360px;margin-top:12px"><label for="trStamm">Trainiert normalerweise mit</label><select id="trStamm">' + opts([['', 'keinem Team'], ...T.map((t) => [t.id, t.label])], base) + '</select></div>' +
+      '<form id="trAdj" class="talfilters" style="margin-top:12px"><div class="field"><label for="trGilt">Gilt</label><select id="trGilt">' + opts([['immer', 'jede Woche'], ['datum', 'nur an einem Datum']], tr.gilt) + '</select></div>' + (tr.gilt === 'datum' ? '<div class="field"><label for="trDatum">Datum</label><input type="date" id="trDatum" value="' + esc(tr.datum || isoTag(refNow())) + '"></div>' : '<div class="field"><label for="trTag">Tag</label><select id="trTag">' + opts(TAGE.map((x) => [x, x]), tr.tag) + '</select></div>') +
+      '<div class="field"><label for="trModus">Was ändert sich?</label><select id="trModus">' + opts([['statt', 'Trainiert stattdessen mit …'], ['zusatz', 'Trainiert zusätzlich mit …'], ['frei', 'Hat frei']], tr.modus) + '</select></div>' + (tr.modus === 'frei' ? '' : '<div class="field"><label for="trTeam">Team</label><select id="trTeam">' + opts([...T.map((t) => [t.id, t.label]), ['', 'eigenes Training']], tr.team == null ? (T.find((t) => t.id !== base) || {}).id : tr.team) + '</select></div><div class="field"><label for="trVon">Von (freiwillig)</label><input type="time" id="trVon"></div><div class="field"><label for="trBis">Bis (freiwillig)</label><input type="time" id="trBis"></div>') +
+      '<div style="align-self:end"><button class="btn" type="submit">Anpassung speichern</button></div></form><p class="msg" id="trMsg" aria-live="polite"></p>' + (tr.modus === 'frei' ? '' : '<p class="small muted" style="margin:0">Ohne eigene Zeiten gelten die Zeiten des gewählten Teams an diesem Tag.</p>') +
+      (A.length ? '<ul class="trlist">' + A.map((a) => '<li><b>' + esc(a.daten.datum ? fmtDate(a.daten.datum + 'T12:00:00') : 'Jeden ' + a.daten.tag) + '</b> ' + MT[a.daten.modus] + (a.daten.modus === 'frei' ? '' : ' ' + esc(lab.get(String(a.daten.team)) || 'eigenes Training')) + (a.daten.von ? ', ' + esc(a.daten.von) + '–' + esc(a.daten.bis) : '') + ' <button class="linkbtn small" data-exdel="' + a.id + '">Löschen</button></li>').join('') + '</ul>' : '');
+  }
+  $('#trBody').innerHTML = h + '</div>'; renderBl();
+}
+$('#zsTrain').addEventListener('click', (e) => {
+  const x = e.target.closest('[data-exdel]'); if (x && exArm(x)) return exDel(x.dataset.exdel);
+});
+$('#zsTrain').addEventListener('change', (e) => {
+  const t = e.target, tr = state.tr; if (t.id === 'trP') { tr.pid = t.value ? Number(t.value) : null; tr.team = null; } else if (t.id === 'trGilt') tr.gilt = t.value; else if (t.id === 'trModus') tr.modus = t.value; else if (t.id === 'trTag') { tr.tag = t.value; return; } else if (t.id === 'trTeam') { tr.team = t.value; return; } else if (t.id === 'trDatum') { tr.datum = t.value; return; }
+  else if (t.id === 'trStamm') { const alt = exRows('tspieler').find((a) => a.player_id === tr.pid && a.daten.modus === 'stamm'); return exPut('tspieler', tr.pid, { modus: 'stamm', team: t.value }, alt && alt.id); } else return;
+  renderTrain(); const n = $('#' + t.id); if (n) n.focus();
+});
+$('#zsTrain').addEventListener('submit', async (e) => {
+  e.preventDefault(); const f = e.target;
+  if (f.dataset.tradd) {
+    const tage = [...f.querySelectorAll('[name=tag]:checked')].map((x) => x.value), von = f.von.value, bis = f.bis.value, m = f.querySelector('.msg'); m.className = 'msg err';
+    if (!tage.length) { m.textContent = 'Wähle mindestens einen Tag.'; return; } if (!von || !bis || bis <= von) { m.textContent = '«Bis» muss nach «Von» liegen.'; return; }
+    const ort = f.ort.value.trim(), team = f.dataset.tradd; for (const tag of tage) await exPut('training', null, { team, tag, von, bis, ort }); return;
+  }
+  if (f.id === 'trAdj') {
+    const tr = state.tr, v = (id) => ($('#' + id) || {}).value || '', m = $('#trMsg'), a = { modus: tr.modus }; m.className = 'msg err';
+    if (tr.gilt === 'datum') { a.datum = v('trDatum'); if (!a.datum) { m.textContent = 'Wähle ein Datum.'; return; } a.tag = wTag(a.datum + 'T12:00:00'); } else a.tag = v('trTag');
+    if (tr.modus !== 'frei') {
+      a.team = v('trTeam'); a.von = v('trVon'); a.bis = v('trBis');
+      if ((a.von || a.bis) && !(a.von && a.bis > a.von)) { m.textContent = '«Bis» muss nach «Von» liegen.'; return; }
+      if (!a.von && !exRows('training').some((x) => String(x.daten.team) === a.team && x.daten.tag === a.tag)) { m.textContent = 'Dieses Team trainiert am ' + a.tag + ' nicht. Trage eigene Zeiten ein oder wähle einen anderen Tag.'; return; }
+    }
+    // Eine neue Anpassung für denselben Tag ersetzt die alte, ausser es sind zusätzliche Trainings
+    if (a.modus !== 'zusatz') for (const o of exRows('tspieler')) if (o.player_id === tr.pid && o.daten.modus !== 'stamm' && (a.datum ? o.daten.datum === a.datum : !o.daten.datum && o.daten.tag === a.tag)) await exDel(o.id);
+    await exPut('tspieler', tr.pid, a);
+  }
+});
+
+/* ---------- Unterseiten der Spielerübersicht: Übersicht, Training und Belastung, Kaderplaner ---------- */
+state.zsub = lsGet('scouting.zsub', 'uebersicht');
+function renderZsSub() {
+  const s = state.zsub; if (!state.ex.loaded && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
+  document.querySelectorAll('#zsSub [data-zsub]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zsub === s));
+  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
+  if (s === 'training') renderTrain(); else if (s === 'kader') renderKader();
+}
+$('#zsSub').addEventListener('click', (e) => { const b = e.target.closest('[data-zsub]'); if (b) { state.zsub = b.dataset.zsub; lsSet('scouting.zsub', state.zsub); renderZsSub(); } });
+
+/* ---------- Kaderplaner: wer spielt in den nächsten Saisons wo, wo fehlt jemand? ---------- */
+const KA_POS = [['Torhüter', 2], ['Flügel links', 2], ['Rückraum links', 2], ['Rückraum mitte', 2], ['Rückraum rechts', 2], ['Flügel rechts', 2], ['Kreis', 2]];
+state.ka = { off: 1, cat: 17, ...lsGet('scouting.kader', {}) };
+function kaPos(s) { s = norm(s || ''); const L = /link/.test(s), R = /recht/.test(s); return /torh|goal|keeper|torwart/.test(s) ? 'Torhüter' : /kreis|pivot/.test(s) ? 'Kreis' : /flugel|aussen/.test(s) ? (L ? 'Flügel links' : R ? 'Flügel rechts' : '') : /mitte|spielmacher/.test(s) ? 'Rückraum mitte' : /ruckraum|aufbau|halb/.test(s) ? (L ? 'Rückraum links' : R ? 'Rückraum rechts' : '') : ''; }
+function kaData(d) {
+  const ka = state.ka, y0 = parseInt(curSeason(d), 10) || new Date(refNow()).getFullYear(), y = y0 + ka.off, saison = y + '/' + String(y + 1).slice(-2), passt = (j) => !!j && natCat(j, saison) === ka.cat;
+  const placed = exRows('kader').filter((r) => r.daten.saison === saison && r.daten.team === ka.cat), drin = new Set(placed.map((r) => String(r.player_id)));
+  const ext = Object.values(state.zs.akten).filter((a) => zsZusatz(d, a)), own = [...staefaPlayers(d).players.map((p) => ({ id: p.id, name: p.name, year: p.year, tw: p.G.games > p.F.games, pos: kaPos((state.zs.akten[p.id] || {}).position || p.pos) })), ...ext.map((a) => ({ id: a.player_id, name: a.name || 'Spieler ' + a.player_id, year: (d.players[a.player_id] || {}).year || zsYearFromNote(a), pos: kaPos(a.position || (d.players[a.player_id] || {}).position) }))].filter((p, i, A) => A.findIndex((q) => q.id === p.id) === i);
+  for (const p of own) { if (!p.pos && p.tw) p.pos = 'Torhüter'; const u = upSummary(d, p.id); p.hoch = !passt(p.year) && !!u && natCat(p.year, saison) < ka.cat && u.cat >= ka.cat; }
+  const ids = new Set(own.map((p) => String(p.id))), pool = own.filter((p) => !drin.has(String(p.id)) && (passt(p.year) || p.hoch)).sort((a, b) => a.year - b.year || fullName(a.name).localeCompare(fullName(b.name), 'de'));
+  const merk = []; for (const e of state.merk) { const m = /^(\d+):([FG])$/.exec(String(e)), p = m && allPlayers(m[2]).get(Number(m[1])); if (p && !ids.has(m[1]) && !drin.has(m[1]) && passt(p.year)) merk.push({ id: p.id, name: p.name, year: p.year, role: m[2], pos: m[2] === 'G' ? 'Torhüter' : kaPos(merkPosOf(p.id, 'F') || p.position) }); }
+  return { saison, y0, placed, pool, merk, byId: new Map([...own, ...merk].map((p) => [String(p.id), p])) };
+}
+function renderKader() {
+  const d = data(), ka = state.ka, K = kaData(d), cats = [...new Set([...trTeams(d).map((t) => t.cat).filter((c) => c != null), 15, 17, 19, 99])].sort((a, b) => a - b), n = (pos) => K.placed.filter((r) => r.daten.pos === pos);
+  const sel = (id, cur, first) => '<select data-kapos="' + id + '" aria-label="Position">' + opts([['', first], ...KA_POS.map(([p]) => [p, p])], cur) + '</select>', luecken = KA_POS.filter(([p, soll]) => n(p).length < soll);
+  let h = '<div class="card"><h3>Kaderplaner</h3><div class="talfilters"><div class="field"><label for="kaS">Saison</label><select id="kaS">' + opts([0, 1, 2, 3].map((o) => [o, (K.y0 + o) + '/' + String(K.y0 + o + 1).slice(-2) + (o ? '' : ' (jetzt)')]), ka.off) + '</select></div><div class="field"><label for="kaC">Team</label><select id="kaC">' + opts(cats.map((c) => [c, catLabel(c)]), ka.cat) + '</select></div><div style="align-self:end"><button class="btn" data-kaauto' + (K.pool.some((p) => p.pos) ? '' : ' disabled') + '>Vorschlag einsetzen</button></div></div><p class="small muted" style="margin:8px 0 0">«Vorschlag einsetzen» setzt alle eigenen Spieler mit passendem Jahrgang auf ihre Position aus der Akte. Danach passt du von Hand an.</p>' +
+    '<p style="margin:10px 0 0">' + (K.placed.length ? luecken.length ? '<b>Hier fehlt jemand:</b> ' + luecken.map(([p, soll]) => esc(p) + ' (' + n(p).length + ' von ' + soll + ')').join(', ') + '.' : '<b>Jede Position ist mindestens doppelt besetzt.</b>' : 'Noch niemand eingeteilt.') + '</p></div><div class="kagrid">' +
+    KA_POS.map(([pos, soll]) => { const L = n(pos), M = K.merk.filter((p) => p.pos === pos); return '<div class="kapos' + (L.length ? '' : ' leer') + '"><h4>' + esc(pos) + ' <span class="bl bl' + (L.length >= soll ? 0 : L.length ? 1 : 2) + '">' + L.length + ' von ' + soll + '</span></h4>' + L.map((r) => { const p = K.byId.get(String(r.player_id)); return '<div class="kap"><span>' + (r.daten.ziel ? '★ ' : '') + wegName(r.player_id, r.daten.name) + ' <small class="muted">' + esc((p && p.year) || r.daten.year || '') + (r.daten.ziel ? ', Wunschspieler' : '') + '</small></span>' + sel('r:' + r.id, pos, 'Entfernen') + '</div>'; }).join('') +
+      (M.length ? '<p class="small muted" style="margin:8px 0 4px">Passt von der Merkliste:</p>' + M.map((p) => '<button class="kazu" data-kazu="' + p.id + '" data-pos="' + esc(pos) + '">+ ' + nameHtml(p.name) + ' <small>' + p.year + '</small></button>').join('') : '') + '</div>'; }).join('') + '</div>';
+  const rest = K.merk.filter((p) => !p.pos), zeile = (p, z) => '<div class="kap"><span>' + z + wegName(p.id, p.name) + ' <small class="muted">' + p.year + (p.hoch ? ', spielt schon hoch' : '') + (p.pos ? ', ' + esc(p.pos) : '') + '</small></span>' + sel('p:' + p.id, '', 'Position wählen …') + '</div>';
+  h += '<div class="card"><h3>Noch nicht eingeteilt <span class="badge">' + (K.pool.length + rest.length || '') + '</span></h3>' + (K.pool.length + rest.length ? '<div class="kapool">' + K.pool.map((p) => zeile(p, '')).join('') + rest.map((p) => zeile(p, '★ ')).join('') + '</div>' : '<p class="small muted">Alle Spieler mit passendem Jahrgang sind eingeteilt.</p>') + '<p class="small muted" style="margin:10px 0 0">Gezeigt werden Spieler, die in der Saison ' + K.saison + ' vom Jahrgang her in die ' + esc(ka.cat === 99 ? 'Aktiven' : catLabel(ka.cat)) + ' gehören, und Jüngere, die schon hochspielen. ★ steht auf deiner Merkliste.</p></div>';
+  $('#zsKader').innerHTML = h;
+}
+const kaPut = (K, p, pos, ziel) => exPut('kader', p.id, { saison: K.saison, team: state.ka.cat, pos, name: p.name, year: p.year || 0, ...(ziel ? { ziel: true } : {}) });
+$('#zsKader').addEventListener('change', (e) => {
+  const t = e.target, ka = state.ka; if (t.id === 'kaS' || t.id === 'kaC') { ka[t.id === 'kaS' ? 'off' : 'cat'] = Number(t.value); lsSet('scouting.kader', ka); renderKader(); $('#' + t.id).focus(); return; }
+  const k = t.dataset.kapos; if (!k) return; const id = k.slice(2);
+  if (k[0] === 'r') { const r = exRows('kader').find((x) => x.id === id); if (!r) return; if (!t.value) exDel(id); else exPut('kader', r.player_id, { ...r.daten, pos: t.value }, id); return; }
+  const K = kaData(data()), p = K.byId.get(id); if (p && t.value) kaPut(K, p, t.value, K.merk.includes(p));
+});
+$('#zsKader').addEventListener('click', async (e) => {
+  const z = e.target.closest('[data-kazu]'); if (z) { const K = kaData(data()), p = K.byId.get(z.dataset.kazu); if (p) kaPut(K, p, z.dataset.pos, true); return; }
+  const a = e.target.closest('[data-kaauto]'); if (a) { a.disabled = true; const K = kaData(data()); for (const p of K.pool) if (p.pos) await kaPut(K, p, p.pos); }
+});
+
+/* ---------- Entwicklungsplan: Ziele, Gespräche, Tests, Bewertungen und Spiele auf einer Zeitachse ---------- */
+const PL_BER = ['Technik', 'Taktik', 'Athletik', 'Persönlichkeit', 'Schule und Beruf'], PL_STAND = [['offen', 'offen'], ['dran', 'in Arbeit'], ['erreicht', 'erreicht']];
+// Umschalter bei jedem Spieler von Handball Stäfa: Statistik, Akte und Entwicklungsplan sind von überall einen Klick entfernt
+function wegOurs(d, pid) { return !!state.zs.akten[pid] || staefaPlayers(d).players.some((p) => p.id === pid); }
+function wegRole(d, pid) { const p = staefaPlayers(d).players.find((x) => x.id === pid); return p ? (p.G.games > p.F.games ? 'G' : 'F') : allPlayers('F').has(pid) ? 'F' : allPlayers('G').has(pid) ? 'G' : ''; }
+function wegBar(pid, hier) {
+  const d = data(); if (!wegOurs(d, pid)) return '';
+  return '<div class="seg weg noprint" role="group" aria-label="Ansicht des Spielers">' + [['statistik', 'Statistik'], ['akte', 'Akte'], ['plan', 'Entwicklungsplan']].filter(([k]) => k !== 'statistik' || hier === k || wegRole(d, pid)).map(([k, l]) => '<button type="button" data-weg="' + k + '" data-pid="' + pid + '" aria-pressed="' + (k === hier) + '">' + l + '</button>').join('') + '</div>';
+}
+const wegName = (pid, name) => (pid != null && wegRole(data(), Number(pid)) ? '<button class="namebtn" data-weg="statistik" data-pid="' + pid + '">' + nameHtml(name) + '</button>' : nameHtml(name));
+async function wegGo(ziel, pid, rolle) {
+  const z = state.zs, d = data(), mode = zsMode(); if (z.open) { closeAkte(); if (z.open) return; }
+  if (ziel === 'statistik') { if (state.open && state.open.plan != null) state.open.back = null; return openDetail(pid, rolle || wegRole(d, pid)); }
+  if (mode !== 'demo' && mode !== 'verbunden') { z.nach = { ziel, pid }; if (state.open) closeDetail(); setView('staefa'); window.scrollTo(0, 0); return; } // zuerst anmelden, danach geht es dort weiter
+  if (!z.loaded) await zsLoad(true); if (!z.loaded) { if (state.open) closeDetail(); setView('staefa'); return; }
+  const p = staefaPlayers(d).players.find((x) => x.id === pid), name = (p && p.name) || (zsAllPlayers(d).get(pid) || {}).name || '';
+  if (ziel === 'plan') return plOpen(pid, name);
+  if (state.open && !isDocked()) closeDetail(); openAkte(pid);
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-weg]'); if (!b || b.getAttribute('aria-pressed') === 'true') return; const o = state.open, pid = Number(b.dataset.pid); wegGo(b.dataset.weg, pid, o && o.id === pid ? o.role : ''); });
+function plOpen(pid, name) { const o = state.open; state.lastFocus = document.activeElement; state.open = { plan: pid, name, back: isDocked() && o && o.id != null ? { id: o.id, role: o.role } : null }; renderDrawer(); showDrawer(); $('#drawer').scrollTop = 0; $('#dClose').focus(); if (!state.ex.loaded) exLoad(); }
+const tagTxt = (s) => (s ? fmtDate(String(s).slice(0, 10) + 'T12:00:00') : '');
+function plDrawer() {
+  const d = data(), pid = state.open.plan, a = state.zs.akten[pid] || null, sp = staefaPlayers(d).players.find((p) => p.id === pid) || zsExtraPlayer(d, a || { player_id: pid, name: state.open.name || '' }, zsExtras(d, [pid]).get(String(pid)));
+  const mine = (art) => exRows(art).filter((r) => String(r.player_id) === String(pid)), Z = mine('ziel').sort((x, y) => (x.daten.stand === 'erreicht') - (y.daten.stand === 'erreicht') || String(x.daten.bis || '9').localeCompare(String(y.daten.bis || '9'))), G = mine('gespraech').sort((x, y) => String(y.daten.datum).localeCompare(String(x.daten.datum))), B = haOf(pid), T = state.zs.tests.filter((t) => String(t.player_id) === String(pid));
+  const s = splitName(sp.name || state.open.name || ''), heute = isoTag(refNow()), h3 = (t) => '<h3 style="margin-top:22px">' + t + '</h3>', info = [sp.year ? 'Jahrgang ' + sp.year : '', (a && a.position) || sp.pos, [...sp.ligas].sort(ligaSort).join(', ')].filter(Boolean).join(' · '), nx = G.map((g) => g.daten.naechstes).filter((x) => x && x >= heute).sort()[0];
+  let h = '<div class="dhead"><div><p class="small muted" style="margin:0 0 2px">Entwicklungsplan</p><h2 class="dname" id="dTitle"><b>' + esc(s.sur) + '</b> <span>' + esc(s.first) + '</span></h2><p class="muted" style="margin-top:6px">' + esc(info) + (a && a.schule_lehre ? '<br>' + esc(a.schule_lehre) : '') + '</p></div><div class="row noprint" style="flex-wrap:nowrap"><button class="btn secondary" id="dPrint">⎙ PDF</button><button class="btn secondary" id="dClose">Schliessen</button></div></div>' + wegBar(pid, 'plan') + '<div data-exnote>' + exNote() + '</div>' +
+    (nx ? '<p><b>Nächstes Gespräch:</b> ' + esc(tagTxt(nx)) + '</p>' : '') + (B.length ? h3('Bewertung in der Halle') + haBars(B) : '');
+  h += h3('Ziele') + (a && a.ziele ? '<p class="small"><b>Aus der Akte:</b> ' + esc(a.ziele) + '</p>' : '') + (Z.length ? Z.map((r) => { const z = r.daten, spaet = z.stand !== 'erreicht' && z.bis && z.bis < heute; return '<div class="plz' + (z.stand === 'erreicht' ? ' ok' : '') + '"><div><span class="bl">' + esc(z.bereich) + '</span> <b>' + esc(z.ziel) + '</b>' + (z.weg ? '<br><span class="small">So üben wir: ' + esc(z.weg) + '</span>' : '') + (z.messung ? '<br><span class="small">Erreicht, wenn: ' + esc(z.messung) + '</span>' : '') + '<br><span class="small muted">' + (z.bis ? 'bis ' + esc(tagTxt(z.bis)) + (spaet ? ' (überfällig)' : '') + ' · ' : '') + esc((PL_STAND.find((x) => x[0] === z.stand) || ['', 'offen'])[1]) + '</span></div><div class="noprint plb"><select data-plst="' + r.id + '" aria-label="Stand">' + opts(PL_STAND, z.stand) + '</select><button class="linkbtn small" data-exdel="' + r.id + '">Löschen</button></div></div>'; }).join('') : '<p class="small muted">Noch keine Ziele.</p>') +
+    '<details class="noprint pladd"><summary>Ziel hinzufügen</summary><form id="plZ"><label>Bereich<select name="bereich">' + PL_BER.map((x) => '<option>' + x + '</option>').join('') + '</select></label><label>Bis wann?<input type="date" name="bis"></label><label class="w">Ziel<input type="text" name="ziel" required autocomplete="off" placeholder="z. B. Sprungwurf aus dem Rückraum verbessern"></label><label class="w">So üben wir<input type="text" name="weg" autocomplete="off" placeholder="z. B. zweimal pro Woche 20 Würfe nach dem Training"></label><label class="w">Woran merken wir, dass es erreicht ist?<input type="text" name="messung" autocomplete="off" placeholder="z. B. Wurfquote über 50 %"></label><button class="btn">Ziel speichern</button></form></details>';
+  h += h3('Gespräche') + (G.length ? G.map((r) => { const g = r.daten, z = (l, t) => (t ? '<br><b>' + l + '</b> ' + esc(t) : ''); return '<div class="plz"><div><b>' + esc(tagTxt(g.datum)) + '</b>' + (g.dabei ? ' <span class="small muted">mit ' + esc(g.dabei) + '</span>' : '') + '<span class="small">' + z('Läuft gut:', g.gut) + z('Daran arbeiten wir:', g.arbeit) + z('Das braucht er von uns:', g.braucht) + z('Nächstes Gespräch:', tagTxt(g.naechstes)) + '</span><br><span class="small muted">erfasst von ' + esc(r.erstellt_von || '') + '</span></div><div class="noprint plb"><button class="linkbtn small" data-exdel="' + r.id + '">Löschen</button></div></div>'; }).join('') : '<p class="small muted">Noch keine Gespräche.</p>') +
+    '<details class="noprint pladd"><summary>Gespräch festhalten</summary><form id="plG"><label>Datum<input type="date" name="datum" required value="' + heute + '"></label><label>Nächstes Gespräch<input type="date" name="naechstes"></label><label class="w">Wer war dabei?<input type="text" name="dabei" autocomplete="off" placeholder="z. B. Spieler, Eltern, Trainer"></label><label class="w">Was läuft gut?<textarea name="gut" rows="2"></textarea></label><label class="w">Woran arbeiten wir?<textarea name="arbeit" rows="2"></textarea></label><label class="w">Was braucht er von uns?<textarea name="braucht" rows="2"></textarea></label><button class="btn">Gespräch speichern</button></form></details>';
+  // Zeitachse
+  const E = []; for (const r of Z) { E.push([r.erstellt_am, 'Ziel gesetzt', r.daten.ziel]); if (r.daten.stand === 'erreicht') E.push([r.daten.erreicht || r.geaendert_am, 'Ziel erreicht', r.daten.ziel, 1]); }
+  for (const r of G) E.push([r.daten.datum, 'Gespräch', r.daten.arbeit || r.daten.gut || '']); for (const t of T) E.push([t.datum, 'Techniktest', [t.test, t.ergebnis].filter(Boolean).join(': ')]); for (const r of B) E.push([r.daten.datum, 'Bewertung in der Halle', 'Ø ' + haAvgTxt(r.daten) + (r.daten.spiel ? ', ' + r.daten.spiel : '')]);
+  const M = new Map(); for (const r of rows(d)) { if (r.playerId !== pid || r.skipF) continue; const g = d.games[r.gameId]; if (!g || !inSeason(d, g, '')) continue; const k = isoTag(g.date).slice(0, 7), m = M.get(k) || { n: 0, tore: 0, sv: 0, sg: 0, last: '' }; m.n++; m.tore += r.goals || 0; m.sv += r.sv; m.sg += r.sg; const ds = isoTag(g.date); if (ds > m.last) m.last = ds; M.set(k, m); }
+  for (const m of M.values()) E.push([m.last, 'Spiele im Monat', m.n + (m.n === 1 ? ' Spiel' : ' Spiele') + (m.sg ? ', ' + Math.round((m.sv / m.sg) * 100) + ' % gehalten' : ', ' + m.tore + ' Tore (' + nf(m.tore / m.n, 1) + ' pro Spiel)')]);
+  E.sort((x, y) => String(y[0]).localeCompare(String(x[0])));
+  h += h3('Zeitachse') + (E.length ? '<ol class="plt">' + E.map(([t, k, x, ok]) => '<li' + (ok ? ' class="ok"' : '') + '><span class="small muted">' + esc(tagTxt(t)) + '</span><b>' + esc(k) + '</b><span>' + esc(x) + '</span></li>').join('') + '</ol>' : '<p class="small muted">Noch keine Einträge.</p>') + '<p class="small muted noprint">Techniktests trägst du in der Akte ein, Bewertungen im Reiter «Halle».</p><div class="printnote"><p class="small muted">Erstellt am ' + esc(new Date().toLocaleDateString('de-CH')) + '. Vertraulich.</p></div>';
+  // offene Formulare beim Neuzeichnen behalten
+  const alt = $('#drawer'), offen = alt.dataset.plan === String(pid) ? [...alt.querySelectorAll('details')].map((x) => x.open) : []; alt.innerHTML = h; alt.dataset.plan = pid; alt.querySelectorAll('details').forEach((x, i) => { x.open = !!offen[i]; });
+}
+$('#drawer').addEventListener('submit', async (e) => {
+  const f = e.target, pid = state.open && state.open.plan; if (pid == null) return; e.preventDefault(); const o = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v).trim()])); f.closest('details').open = false;
+  if (f.id === 'plZ' && o.ziel) await exPut('ziel', pid, { ...o, stand: 'offen' }); else if (f.id === 'plG') await exPut('gespraech', pid, o);
+});
+$('#drawer').addEventListener('change', (e) => { const id = e.target.dataset && e.target.dataset.plst; if (!id) return; const r = exRows('ziel').find((x) => x.id === id); if (r) exPut('ziel', r.player_id, { ...r.daten, stand: e.target.value, erreicht: e.target.value === 'erreicht' ? isoTag(refNow()) : '' }, id); });
+$('#drawer').addEventListener('click', (e) => {
+  const x = e.target.closest('[data-exdel]'); if (x) { if (exArm(x)) exDel(x.dataset.exdel); return; }
+  const n = e.target.closest('[data-hanew]'); if (n) { const { id, role } = state.open; closeDetail(); haNeu({ id, rolle: role }); setView('halle'); window.scrollTo(0, 0); }
+});
+
+/* ---------- Hallen-Scouting: Spieler während des Spiels auf dem Handy bewerten (1 bis 4, 4 ist die beste Note) ---------- */
+const HA_K = [['tech', 'Technik', 'Wurf, Pass, Ballführung'], ['takt', 'Taktik', 'Entscheidungen, Zusammenspiel, Abwehr'], ['gr', 'Körper: Grösse', ''], ['br', 'Körper: Breite', ''], ['alter', 'Alter', 'Spielt er hoch für sein Alter?']];
+const HA_W = { 1: 'schwach', 2: 'genügend', 3: 'gut', 4: 'sehr gut' };
+state.ha = { sub: 'bewerten', game: '', q: '', lq: '', form: lsGet('scouting.haform', null) };
+const haMean = (L) => { L = L.filter((x) => x > 0); return L.length ? L.reduce((s, x) => s + x, 0) / L.length : null; };
+const haWerte = (b) => ({ tech: b.tech || null, takt: b.takt || null, koerper: haMean([b.gr, b.br]), alter: b.alter || null }); // Grösse und Breite zählen zusammen als eine Note
+const haAvg = (b) => haMean(Object.values(haWerte(b)));
+const haAvgTxt = (b) => { const v = haAvg(b); return v == null ? '–' : nf(v, 1); };
+const haOf = (pid) => exRows('beobachtung').filter((r) => String(r.player_id) === String(pid)).sort((a, b) => String(b.daten.datum).localeCompare(String(a.daten.datum)));
+const haMein = (r) => (r.erstellt_email || '').toLowerCase() === exMail();
+function haBars(B) {
+  const W = B.map((r) => haWerte(r.daten)), Z = [['Technik', 'tech'], ['Taktik', 'takt'], ['Körperbau', 'koerper'], ['Alter', 'alter']].map(([l, k]) => [l, haMean(W.map((w) => w[k]))]), ges = haMean(B.map((r) => haAvg(r.daten)));
+  return '<div class="habars">' + Z.map(([l, v]) => '<div><span>' + l + '</span><i><em style="width:' + (v == null ? 0 : v * 25) + '%"></em></i><b>' + (v == null ? '–' : nf(v, 1)) + '</b></div>').join('') + '</div><p class="small muted" style="margin:6px 0 0">Gesamt ' + (ges == null ? '–' : nf(ges, 1)) + ' von 4, aus ' + B.length + (B.length === 1 ? ' Bewertung' : ' Bewertungen') + '.</p>';
+}
+function haProfil(id) {
+  const B = haOf(id); if (!B.length) return '<p class="noprint" style="margin:14px 0 0"><button class="btn secondary" data-hanew>In der Halle bewerten</button></p>';
+  return '<h3 style="margin-top:18px">Bewertung in der Halle</h3>' + haBars(B) + '<ul class="trlist">' + B.slice(0, 5).map((r) => '<li><b>' + esc(tagTxt(r.daten.datum)) + '</b> Ø ' + haAvgTxt(r.daten) + (r.daten.spiel ? ', ' + esc(r.daten.spiel) : '') + (r.daten.notiz ? '<br>«' + esc(r.daten.notiz) + '»' : '') + '<br><span class="small muted">' + esc(r.erstellt_von || 'noch nicht übertragen') + '</span></li>').join('') + '</ul><p class="noprint"><button class="btn secondary" data-hanew>Neu bewerten</button></p>';
+}
+// Vorschlag für die Note «Alter»: Jahrgang im Vergleich zur Altersklasse des Spiels
+function haAlter(d, pid, year, groupId) {
+  if (!year) return null; let gid = groupId;
+  if (gid == null || isCup(d.groups[gid])) { let last = ''; for (const r of rows(d)) if (r.playerId === pid) { const g = d.games[r.gameId]; if (g && !isCup(d.groups[g.groupId]) && String(g.date) > last) { last = String(g.date); gid = g.groupId; } } }
+  const grp = d.groups[gid], cat = catOf(grp); if (cat == null) return null; const season = seasonOf(grp) || curSeason(d), nat = natCat(year, season), end = parseInt(season, 10) + 1;
+  if (nat < cat) return { v: 4, t: 'Jahrgang ' + year + ' gehört in die ' + catLabel(nat) + ' und spielt ' + (cat === 99 ? 'bei den Aktiven' : catLabel(cat)) };
+  if (cat === 99) return null; if (nat > cat) return { v: 1, t: 'Älter als die Altersklasse ' + catLabel(cat) };
+  return year > end - cat ? { v: 3, t: 'Jüngerer Jahrgang der ' + catLabel(cat) } : { v: 2, t: 'Älterer Jahrgang der ' + catLabel(cat) };
+}
+const haGame = (d, id) => (d.fixtures || {})[id] || d.games[id] || null;
+function haGames(d) {
+  const q = norm(state.ha.q).split(/\s+/).filter(Boolean), now = refNow(), W = tpWatch(d), alle = [...Object.values(d.fixtures || {}), ...Object.values(d.games)], im = (tage) => alle.filter((g) => { const t = new Date(g.date).getTime(), hay = norm(g.homeName + ' ' + g.awayName + ' ' + ligaKey(d.groups[g.groupId] || { name: '' })); return q.length ? q.every((x) => hay.includes(x)) && Math.abs(t - now) < 120 * 864e5 : t > now - 7 * 864e5 && t < now + tage * 864e5; });
+  let L = im(10); if (!L.length && !q.length) L = im(60); // Pause: die nächsten Spiele überhaupt
+  const seen = new Set(), heute = isoTag(now); return L.filter((g) => !seen.has(g.gameId) && seen.add(g.gameId)).map((g) => ({ g, n: (W.get(String(g.homeTeamId)) || 0) + (W.get(String(g.awayTeamId)) || 0), h: isoTag(g.date) === heute ? 0 : 1, a: Math.abs(new Date(g.date) - now) })).sort((a, b) => a.h - b.h || (q.length ? 0 : (b.n > 0) - (a.n > 0)) || a.a - b.a).slice(0, 14);
+}
+// Wie viele Spieler der Merkliste spielen in welchem Team?
+function tpWatch(d) { const m = new Map(); for (const e of state.merk) { const x = /^(\d+):/.exec(String(e)); if (x) for (const t of playerTeams(d, Number(x[1]))) m.set(t, (m.get(t) || 0) + 1); } return m; }
+function haNeu(o) {
+  const d = data(), ha = state.ha, g = ha.game && ha.game !== 'ohne' && !o.solo ? haGame(d, ha.game) : null, p = o.id == null ? null : allPlayers(o.rolle || 'F').get(o.id) || zsAllPlayers(d).get(o.id), pl = d.players[o.id] || {};
+  const mit = g && (!o.team || o.team === g.homeName || o.team === g.awayName) && (o.team || (p && [g.homeName, g.awayName].includes(p.team))) ? g : null, alt = o.edit || (mit && o.id != null ? exRows('beobachtung').find((r) => r.player_id === o.id && r.daten.game_id === mit.gameId && haMein(r)) : null);
+  if (alt) { ha.form = { key: alt.id, pid: alt.player_id, b: { ...alt.daten } }; }
+  else { const year = pl.year || (p && p.year) || 0, v = haAlter(d, o.id, year, mit ? mit.groupId : null); ha.form = { key: '', pid: o.id == null ? null : o.id, b: { name: o.name || (p && p.name) || '', rolle: o.rolle || 'F', nr: o.nr || '', year, team: o.team || (p && p.team) || '', spiel: mit ? mit.homeName + ' – ' + mit.awayName : '', game_id: mit ? mit.gameId : null, datum: isoTag(mit ? mit.date : refNow()), alter: v ? v.v : null, notiz: '' }, tipp: v ? v.t : '' }; }
+  if (!alt && ha.form.b.datum > isoTag(refNow())) ha.form.b.datum = isoTag(refNow());
+  ha.sub = 'bewerten'; haDraft();
+}
+const haDraft = () => { if (!state.demo) lsSet('scouting.haform', state.ha.form); };
+function haForm() {
+  const f = state.ha.form, b = f.b, v = haAvg(b);
+  return '<div class="card haform"><div class="toolbar" style="margin:0"><div><h3 style="margin:0;font-size:22px">' + (b.name ? nameHtml(b.name) : 'Spieler') + (b.nr ? ' <small class="muted">Nr. ' + esc(b.nr) + '</small>' : '') + '</h3><p class="small muted" style="margin:2px 0 0">' + esc([b.year ? 'Jahrgang ' + b.year : '', b.team, b.spiel, tagTxt(b.datum)].filter(Boolean).join(' · ')) + '</p></div><div class="haavg"><b>' + (v == null ? '–' : nf(v, 1)) + '</b><span>von 4</span></div></div>' +
+    HA_K.map(([k, l, t]) => '<div class="hak"><div><b>' + l + '</b><span class="small muted">' + esc(k === 'alter' && f.tipp ? 'Vorschlag: ' + f.tipp : t) + '</span></div><div class="hab" role="group" aria-label="' + l + '">' + [1, 2, 3, 4].map((n) => '<button type="button" data-hav="' + k + '|' + n + '" aria-pressed="' + (b[k] === n) + '" title="' + HA_W[n] + '">' + n + '</button>').join('') + '</div></div>').join('') + '<p class="small muted" style="margin:0">1 schwach, 2 genügend, 3 gut, 4 sehr gut. Nochmals tippen löscht die Note.</p>' +
+    '<div class="field"><label for="haNotiz">Notiz (mit dem Mikrofon auf der Handy-Tastatur kannst du auch diktieren)</label><textarea id="haNotiz" rows="3">' + esc(b.notiz || '') + '</textarea></div><div class="row"><button class="btn" id="haSave">Speichern</button><button class="btn secondary" id="haCancel">Abbrechen</button><span class="msg err" id="haMsg" aria-live="polite"></span></div></div>';
+}
+function haPlayers(d, g) {
+  const done = new Map(exRows('beobachtung').filter((r) => r.daten.game_id === g.gameId && haMein(r)).map((r) => [r.player_id == null ? r.daten.name : r.player_id, r]));
+  return '<div class="hateams">' + [[g.homeTeamId, g.homeName], [g.awayTeamId, g.awayName]].map(([tid, name]) => {
+    const seen = new Set(), L = [...wsRoster(d, tid, 'G').map((p) => ({ ...p, r: 'G' })), ...wsRoster(d, tid, 'F').map((p) => ({ ...p, r: 'F' }))].filter((p) => !seen.has(p.id) && seen.add(p.id)), frei = [...done.values()].filter((r) => r.player_id == null && r.daten.team === name);
+    return '<div class="card"><h3>' + esc(name) + '</h3><div class="hapl">' + L.map((p) => { const x = done.get(p.id), y = (d.players[p.id] || {}).year; return '<button data-hap="' + p.id + '" data-r="' + p.r + '" data-nr="' + (p.nr || '') + '" data-t="' + esc(name) + '"' + (x ? ' class="done"' : '') + '><i>' + (p.nr || '–') + '</i><span>' + (state.merk.has(mk(p.id, p.r)) ? '★ ' : '') + nameHtml(p.name) + '<small>' + esc([p.r === 'G' ? 'Torhüter' : '', y || ''].filter(Boolean).join(', ')) + '</small></span>' + (x ? '<em>' + haAvgTxt(x.daten) + '</em>' : '') + '</button>'; }).join('') + frei.map((r) => '<button data-haed="' + r.id + '" class="done"><i>' + esc(r.daten.nr || '–') + '</i><span>' + nameHtml(r.daten.name) + '</span><em>' + haAvgTxt(r.daten) + '</em></button>').join('') + '</div>' + (L.length ? '' : '<p class="small muted">Von diesem Team gibt es noch keine Spieler in den Daten.</p>') +
+      '<form class="hafrei" data-t="' + esc(name) + '"><input type="number" name="nr" inputmode="numeric" placeholder="Nr." aria-label="Nummer"><input type="text" name="name" placeholder="Spieler nicht dabei? Name" aria-label="Name" autocomplete="off"><button class="btn secondary">Bewerten</button></form></div>';
+  }).join('') + '</div>';
+}
+function haSuche(d) { const q = norm(state.ha.pq || '').split(/\s+/).filter(Boolean); if (!q.length) return ''; const L = [...zsAllPlayers(d).values()].filter((p) => p.cur && q.every((x) => (norm(p.name) + ' ' + norm(fullName(p.name))).includes(x))).slice(0, 12); return L.length ? '<div class="hapl">' + L.map((p) => '<button data-hap="' + p.id + '" data-solo="1" data-r="' + (allPlayers('F').has(p.id) ? 'F' : 'G') + '"><i>+</i><span>' + nameHtml(p.name) + '<small>' + esc(p.team) + '</small></span></button>').join('') + '</div>' : '<p class="small muted">Niemand gefunden.</p>'; }
+const haGameList = (d) => { const L = haGames(d); return L.length ? L.map(({ g, n }) => { const h = hallOf(d, g); return '<button class="gbitem" data-hag="' + g.gameId + '"><span class="small muted">' + esc(fmtWhen(g.date)) + ' · ' + esc(ligaKey(d.groups[g.groupId] || { name: '' })) + '</span><b>' + esc(g.homeName) + ' – ' + esc(g.awayName) + '</b><span class="small">' + esc(h ? (h.exakt ? h.name : h.city) : '') + (n ? (h ? ' · ' : '') + '★ ' + n + ' von der Merkliste' : '') + '</span></button>'; }).join('') : '<p class="small muted">Kein Spiel gefunden. Suche nach einem Team oder bewerte ohne Spiel.</p>'; };
+function haListe(d) {
+  const by = new Map(), q = norm(state.ha.lq).split(/\s+/).filter(Boolean); for (const r of exRows('beobachtung')) { const k = r.player_id == null ? 'n:' + norm(r.daten.name + r.daten.team) : r.player_id; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+  const L = [...by.values()].map((B) => { B.sort((a, b) => String(b.daten.datum).localeCompare(String(a.daten.datum))); return { B, x: B[0].daten, pid: B[0].player_id, v: haMean(B.map((r) => haAvg(r.daten))) }; }).filter((o) => q.every((w) => norm(o.x.name + ' ' + fullName(o.x.name) + ' ' + o.x.team).includes(w))).sort((a, b) => (b.v || 0) - (a.v || 0));
+  return L.length ? L.map((o) => '<details class="card hal"><summary><span>' + nameHtml(o.x.name) + '<small class="muted">' + esc([o.x.year || '', o.x.team].filter(Boolean).join(', ')) + '</small></span><small class="muted">' + o.B.length + '×</small><b>' + (o.v == null ? '–' : nf(o.v, 1)) + '</b></summary>' + haBars(o.B) + '<ul class="trlist">' + o.B.map((r) => '<li><b>' + esc(tagTxt(r.daten.datum)) + '</b> Ø ' + haAvgTxt(r.daten) + (r.daten.spiel ? ', ' + esc(r.daten.spiel) : '') + (r.daten.notiz ? '<br>«' + esc(r.daten.notiz) + '»' : '') + '<br><span class="small muted">' + esc(r.erstellt_von || '') + (r.offen ? ' (noch nicht übertragen)' : '') + '</span>' + (haMein(r) ? ' <button class="linkbtn small" data-haed="' + r.id + '">Ändern</button> <button class="linkbtn small" data-exdel="' + r.id + '">Löschen</button>' : '') + '</li>').join('') + '</ul>' + (o.pid != null && zsAllPlayers(d).has(o.pid) ? '<button class="btn secondary" data-player="' + o.pid + '" data-role="' + (o.x.rolle || 'F') + '">Profil öffnen</button>' : '') + '</details>').join('') : '<p class="card">Noch keine Bewertungen.</p>';
+}
+function renderHalle() {
+  const d = data(), ha = state.ha, g = ha.game && ha.game !== 'ohne' ? haGame(d, ha.game) : null, n = new Set(exRows('beobachtung').map((r) => r.player_id == null ? r.daten.name : r.player_id)).size;
+  let h = '<div class="toolbar"><h2 style="margin:0">Hallen-Scouting</h2><div class="seg modeseg" role="group" aria-label="Ansicht"><button data-hasub="bewerten" aria-pressed="' + (ha.sub === 'bewerten') + '">Bewerten</button><button data-hasub="liste" aria-pressed="' + (ha.sub === 'liste') + '">Alle Bewertungen' + (n ? ' (' + n + ')' : '') + '</button></div></div><div data-exnote>' + exNote() + '</div>';
+  if (ha.sub === 'liste') h += '<div class="field" style="max-width:360px;margin-bottom:12px"><label for="haLq">Suchen</label><input type="search" id="haLq" value="' + esc(ha.lq) + '" placeholder="Name oder Team" autocomplete="off"></div><div id="haL">' + haListe(d) + '</div>';
+  else if (ha.form) h += haForm();
+  else if (g) { const hl = hallOf(d, g); h += '<div class="card"><p class="small muted" style="margin:0">' + esc(fmtWhen(g.date)) + (hl ? ' · ' + esc(hallTxt(hl)) : '') + '</p><h3 style="margin:2px 0 10px">' + esc(g.homeName) + ' – ' + esc(g.awayName) + '</h3><button class="btn secondary" data-hag="">Anderes Spiel wählen</button></div>' + haPlayers(d, g); }
+  else if (ha.game === 'ohne') h += '<div class="card"><h3>Spieler suchen</h3><div class="field" style="max-width:420px"><label for="haPq">Name</label><input type="search" id="haPq" value="' + esc(ha.pq || '') + '" autocomplete="off"></div><div id="haP">' + haSuche(d) + '</div><form class="hafrei" data-t=""><input type="number" name="nr" inputmode="numeric" placeholder="Nr." aria-label="Nummer"><input type="text" name="name" placeholder="Nicht gefunden? Name eintragen" aria-label="Name" autocomplete="off"><button class="btn secondary">Bewerten</button></form><p style="margin:12px 0 0"><button class="btn secondary" data-hag="">Zurück zur Spielauswahl</button></p></div>';
+  else h += '<div class="card"><h3>Welches Spiel schaust du?</h3><div class="row" style="align-items:end;margin-bottom:12px"><div class="field" style="flex:1 1 220px"><label for="haQ">Team oder Liga suchen</label><input type="search" id="haQ" value="' + esc(ha.q) + '" autocomplete="off"></div><button class="btn secondary" data-hag="ohne">Ohne Spiel bewerten</button></div><div class="gblist" id="haG">' + haGameList(d) + '</div></div>';
+  $('#haBody').innerHTML = h; if (!state.ex.loaded && (zsMode() === 'demo' || zsMode() === 'verbunden') && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
+}
+$('#haBody').addEventListener('input', (e) => { const t = e.target, ha = state.ha, d = data(); if (t.id === 'haQ') { ha.q = t.value; $('#haG').innerHTML = haGameList(d); } else if (t.id === 'haPq') { ha.pq = t.value; $('#haP').innerHTML = haSuche(d); } else if (t.id === 'haLq') { ha.lq = t.value; $('#haL').innerHTML = haListe(d); } else if (t.id === 'haNotiz' && ha.form) { ha.form.b.notiz = t.value; haDraft(); } });
+$('#haBody').addEventListener('submit', (e) => { const f = e.target; if (!f.classList.contains('hafrei')) return; e.preventDefault(); const name = f.name.value === undefined ? f.elements.name.value.trim() : f.name.value.trim(), nr = f.elements.nr.value.trim(); if (!name && !nr) return f.elements.name.focus(); haNeu({ id: null, name: name || 'Nummer ' + nr, nr, team: f.dataset.t }); if (state.ha.game && state.ha.game !== 'ohne') { const g = haGame(data(), state.ha.game); if (g) Object.assign(state.ha.form.b, { spiel: g.homeName + ' – ' + g.awayName, game_id: g.gameId }); } haDraft(); renderHalle(); window.scrollTo(0, 0); });
+$('#haBody').addEventListener('click', async (e) => {
+  const c = (s) => e.target.closest(s), ha = state.ha; let b;
+  if ((b = c('[data-hasub]'))) { ha.sub = b.dataset.hasub; return renderHalle(); }
+  if ((b = c('[data-hag]'))) { ha.game = b.dataset.hag; renderHalle(); return window.scrollTo(0, 0); }
+  if ((b = c('[data-hap]'))) { haNeu({ id: Number(b.dataset.hap), rolle: b.dataset.r, nr: b.dataset.nr, team: b.dataset.t, solo: b.dataset.solo }); renderHalle(); return window.scrollTo(0, 0); }
+  if ((b = c('[data-haed]'))) { const r = exRows('beobachtung').find((x) => x.id === b.dataset.haed); if (r) { haNeu({ id: r.player_id, edit: r }); renderHalle(); window.scrollTo(0, 0); } return; }
+  if ((b = c('[data-hav]'))) { const [k, n] = b.dataset.hav.split('|'), f = ha.form.b; f[k] = f[k] === Number(n) ? null : Number(n); haDraft(); const s = '[data-hav="' + b.dataset.hav + '"]'; renderHalle(); $(s).focus({ preventScroll: true }); return; }
+  if ((b = c('[data-exdel]'))) { if (exArm(b)) exDel(b.dataset.exdel); return; }
+  if ((b = c('[data-player]'))) return openDetail(Number(b.dataset.player), b.dataset.role);
+  if (c('#haCancel')) { ha.form = null; haDraft(); return renderHalle(); }
+  if (c('#haSave')) { const f = ha.form; f.b.notiz = $('#haNotiz').value.trim(); if (![f.b.tech, f.b.takt, f.b.gr, f.b.br].some(Boolean) && !f.b.notiz) { $('#haMsg').textContent = 'Gib mindestens eine Note oder schreib eine Notiz.'; return; } ha.form = null; haDraft(); await exPut('beobachtung', f.pid, f.b, f.key || undefined); window.scrollTo(0, 0); }
+});
+// Offline starten: Der Browser behält die Website, damit sie auch in einer Halle ohne Empfang aufgeht
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ---------- Start ---------- */
 (async () => {

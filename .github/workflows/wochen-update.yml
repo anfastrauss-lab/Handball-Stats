@@ -9,7 +9,7 @@ on:
   workflow_dispatch:       # Knopf «Run workflow» im Reiter Actions
   push:                    # nur Website neu veröffentlichen, keine Abfrage bei handball.ch
     branches: [main]
-    paths: ['index.html', 'config.json', 'app-config.json', 'daten.enc', 'tools/**', 'update.mjs', 'crypto.mjs', '.github/workflows/**']
+    paths: ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-*.png', 'config.json', 'app-config.json', 'daten.enc', 'tools/**', 'update.mjs', 'crypto.mjs', '.github/workflows/**']
 
 permissions:
   contents: write
@@ -68,6 +68,7 @@ jobs:
           cp index.html _site/
           if [ -f daten.enc ]; then cp daten.enc _site/; fi
           if [ -f app-config.json ]; then cp app-config.json _site/; fi
+          for f in sw.js manifest.webmanifest icon-192.png icon-512.png; do if [ -f "$f" ]; then cp "$f" _site/; fi; done
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v6

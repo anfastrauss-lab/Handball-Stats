@@ -34,8 +34,9 @@ const Q_SEASON = '{ season { objectId isActual } }';
 const LV = 'objectId name objectType';
 const Q_MENU = 'query getMenu($s: Int) { menuItem(seasonId: $s) { ' + LV + ' menuItem { ' + LV + ' menuItem { ' + LV + ' menuItem { ' + LV + ' menuItem { ' + LV + ' } } } } } }';
 const Q_NAV = 'query getGroupNavigationDetail($groupId: Int) { groupNavigationDetail(groupId: $groupId) { groupId groupName categoryName seasonName } }';
-const Q_GAMES = 'query getGames($groupId: Int) { games(groupId: $groupId) { objectId homeTeamId homeTeamName homeTeamClubId homeTeamScore awayTeamId awayTeamName awayTeamClubId awayTeamScore gameDateTime groupName } }';
+const Q_GAMES = 'query getGames($groupId: Int) { games(groupId: $groupId) { objectId homeTeamId homeTeamName homeTeamClubId homeTeamScore awayTeamId awayTeamName awayTeamClubId awayTeamScore gameDateTime groupName venueId venueName } }';
 const Q_CLUBS = '{ club { clubId name zipCode city canton latitude longitude } }';
+const Q_HALLEN = '{ venue { venueId name address zipCode city latitude longitude } }';
 const Q_PSTATS = 'query getPlayerStats($groupId: Int) { playerStats(groupId: $groupId) { playerId playerYear position hand } }';
 const Q_KADER = 'query getPlayerStaff($teamId: Int) { playerStaff(teamId: $teamId) { player { playerId year position hand } } }';
 const Q_STATS = 'query getGamePlayerStats($gameId: Int, $isLive: Boolean) { gamePlayerStats(gameId: $gameId, isLive: $isLive) { gameId teamId playerId dressNr playerName totalScore totalShots totalScore7m totalShots7m technicalErrors total2Minutes totalSuspension totalWarnings function totalSaves totalShotsGK totalSaves7m totalShots7mGK } }';
@@ -144,6 +145,14 @@ for (const c of liste(((await abfrage(null, Q_CLUBS, {})) || {}).club)) {
   const lat = Number(c.latitude), lon = Number(c.longitude);
   if (c.clubId != null && Number.isFinite(lat) && Number.isFinite(lon) && lat && lon) neu.clubs.push({ clubId: c.clubId, name: c.name, zip: c.zipCode || '', city: c.city || '', canton: c.canton || '', lat, lon });
 }
+// Hallen: eine Abfrage liefert alle mit Adresse und Standort. Scheitert sie, läuft der Rest trotzdem (dann steht nur der Name dabei).
+const hallen = new Map();
+for (const h of liste(((await abfrage(null, Q_HALLEN, {})) || {}).venue)) {
+  const lat = Number(h.latitude), lon = Number(h.longitude);
+  if (h.venueId != null) hallen.set(h.venueId, { name: h.name || '', address: h.address || '', zip: h.zipCode || '', city: h.city || '', ...(lat && lon ? { lat, lon } : {}) });
+}
+console.log(hallen.size + ' Hallen gelesen.');
+const halle = (g) => hallen.get(g.venueId) || (g.venueName ? { name: g.venueName, address: '', zip: '', city: '' } : null);
 const spieler = new Map(), teams = new Map(), jetzt = Date.now();
 let nr = 0;
 const VORBEI_MS = 14 * 24 * 3600 * 1000;
@@ -165,7 +174,7 @@ for (const groupId of alle) {
   // Spielplan: kommende Spiele für «Nächste Spiele» (pro Gruppe bei jedem Lauf komplett ersetzt)
   for (const g of spiele) {
     const t = new Date(g.gameDateTime).getTime();
-    if (Number.isFinite(t) && t > jetzt && zahl(g.homeTeamScore) + zahl(g.awayTeamScore) === 0) neu.fixtures.push({ gameId: g.objectId, groupId, date: g.gameDateTime, homeTeamId: g.homeTeamId, homeName: g.homeTeamName, awayTeamId: g.awayTeamId, awayName: g.awayTeamName, ...(g.runde ? { round: g.runde } : {}) });
+    if (Number.isFinite(t) && t > jetzt && zahl(g.homeTeamScore) + zahl(g.awayTeamScore) === 0) neu.fixtures.push({ gameId: g.objectId, groupId, date: g.gameDateTime, homeTeamId: g.homeTeamId, homeName: g.homeTeamName, awayTeamId: g.awayTeamId, awayName: g.awayTeamName, ...(g.runde ? { round: g.runde } : {}), ...(halle(g) ? { hall: halle(g) } : {}) });
   }
   const offen = spiele.filter((g) => zahl(g.homeTeamScore) + zahl(g.awayTeamScore) > 0 && new Date(g.gameDateTime).getTime() <= jetzt && !bekannt.has(g.objectId));
   console.log('Gruppe ' + nr + '/' + alle.size + ' (' + liga + ' ' + (nav.groupName || groupId) + '): ' + offen.length + ' neue Spiele');
