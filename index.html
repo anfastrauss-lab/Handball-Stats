@@ -262,7 +262,7 @@ svg.court .fzpick { cursor: pointer; } svg.court .fzpick.on { fill: var(--signal
 /* Einführung */
 .tour { position: fixed; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); z-index: 45; width: min(380px, calc(100vw - 28px)); background: var(--surface); border: 2px solid var(--signal); border-radius: 12px; box-shadow: 0 14px 40px rgba(0, 0, 0, .35); padding: 14px 16px 12px; }
 .tour h3 { margin: 2px 0 6px; } .tour p { font-size: 15px; } .tourstep { margin: 0; }
-.tourhl { outline: 3px solid var(--signal) !important; outline-offset: 4px; border-radius: 8px; position: relative; z-index: 1; }
+.tourhl { outline: 3px solid var(--signal) !important; outline-offset: 4px; border-radius: 8px; position: relative; z-index: 1; } .tourhl { scroll-margin: 90px; }
 @media (max-width: 520px) { .tour { right: 14px; left: 14px; width: auto; } }
 @media print { .tour { display: none !important; } }
 /* Leistungsprofil im Spielerprofil */
@@ -574,7 +574,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 /* Gegnerbericht, Tourenplaner, Suche per Satz, Belastung */
 .gblist { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; } #gbBox, #tpBox, #blBox { margin-bottom: 16px; }
 .gbitem { display: grid; gap: 3px; text-align: left; border: 0; border-radius: 12px; background: var(--surface-2); padding: 12px 14px; cursor: pointer; } .gbitem b { font-size: 17px; } .gbitem:hover { background: var(--sel); }
-.tplist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; margin-top: 14px; }
+.tplist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; margin-top: 14px; align-items: start; }
 .tptour { background: var(--surface-2); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; } .tptour .row { margin-top: auto; } .tptour .btn { background: var(--surface); padding: 8px 12px; font-size: 14px; }
 .tphead b { font-size: 17px; } .tphead > .small { display: block; margin-top: 2px; }
 .tpstops { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 3px solid var(--signal); display: grid; gap: 10px; }
@@ -5262,26 +5262,42 @@ $('#copyTable').onclick = async () => {
 };
 /* ---------- Einführung für neue Nutzer ----------
    Erscheint einmal, sobald Daten geladen sind (gemerkt im Browser), und jederzeit über den Knopf «?» oben. */
+// v = Reiter, der für den Schritt aufgeht; neu = zeigen wir einmal auch denen, die die Einführung schon kennen
+const TOUR_NEU = 1, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
 const TOUR = [
+  { neu: 1, sel: () => '#askForm', t: 'Suche per Satz', x: 'Schreib einfach, wen du suchst, zum Beispiel «Linkshänder ab Jahrgang 2009, maximal 40 km entfernt». Die Filter stellen sich dann von selbst ein.' },
   { sel: () => (matchMedia('(max-width: 860px)').matches ? '#filterToggle' : '#filterPanel'), t: 'Filter', x: 'Hier stellst du ein, wen du suchst: Liga und Gruppe (mehrere auf einmal möglich), Team, Jahrgang, Gebiet und mehr. Aktive Filter erscheinen oben über der Liste und lassen sich mit ✕ einzeln entfernen.' },
   { sel: () => '.modebar', t: 'Zahlen und Talent-Bewertung', x: '«Zahlen» zeigt die gezählten Werte aus allen Spielen. Die «Talent-Bewertung» vergleicht jeden Spieler mit seiner Liga und berücksichtigt Alter und Ligastärke. Beim Score gilt: höher ist besser. Fährst du über einen Wert, siehst du die Rechnung.' },
   { sel: () => (matchMedia('(max-width: 640px)').matches ? '#cardList' : '#tablewrap'), t: 'Spielerprofil und Merkliste', x: 'Ein Klick auf einen Namen öffnet das Profil mit Formkurve, Leistungsprofil, nächsten Spielen und PDF-Bericht. Mit dem Stern ☆ setzt du einen Spieler auf die Merkliste.' },
+  { neu: 1, sel: () => (isDocked() && $('#drawer .weg') ? '#drawer .weg' : matchMedia('(max-width: 640px)').matches ? '#cardList' : '#tablewrap'), t: 'Akte und Entwicklungsplan', x: 'Bei Spielern von Handball Stäfa stehen oben im Profil drei Knöpfe: Statistik, Akte und Entwicklungsplan. Im Entwicklungsplan hältst du Ziele und Gespräche fest und siehst alles auf einer Zeitachse.' },
   { sel: () => '.qs', t: 'Schnellsuche', x: 'Kennst du den Namen, tipp ihn hier ein. Das Profil öffnet sich direkt, egal wo du gerade bist.' },
-  { sel: () => '#tabMerk', t: 'Merklisten', x: 'In der Merkliste siehst du, wann deine Spieler das nächste Mal spielen. Nach der Anmeldung im Reiter «Spielerübersicht Stäfa» gibt es eine private Liste, Team-Listen und die Möglichkeit, Spieler an andere zu schicken.' },
+  { neu: 1, v: 'teams', sel: () => '#gbBox', t: 'Gegnerbericht', x: 'Hier stehen die nächsten Spiele unserer Teams. Ein Klick darauf öffnet den Bericht zum Gegner: Stärken, wichtige Spieler, Halle und Platz für deine Notizen. Du kannst ihn auch als PDF speichern.' },
+  { neu: 1, v: 'halle', sel: () => '#haBody', t: 'Hallen-Scouting', x: 'Wähle das Spiel, das du gerade schaust, tippe auf einen Spieler und gib Noten von 1 bis 4. Dabei ist 4 die beste Note. Ohne Netz bleiben die Einträge auf deinem Gerät und werden später übertragen.' },
+  { neu: 1, v: 'halle', sel: () => '#tabHalle', t: 'Auf dem Handy', x: 'Öffne die Website auf dem Handy und wähle im Menü des Browsers «Zum Startbildschirm hinzufügen». Öffne sie einmal mit Internet, danach startet sie auch in einer Halle ohne Empfang.' },
+  { v: 'merk', sel: () => '#tabMerk', t: 'Merklisten', x: 'In der Merkliste siehst du, wann deine Spieler das nächste Mal spielen. Nach der Anmeldung im Reiter «Spielerübersicht Stäfa» gibt es eine private Liste, Team-Listen und die Möglichkeit, Spieler an andere zu schicken.' },
+  { neu: 1, v: 'merk', sel: () => '#tpBox', t: 'Tourenplaner', x: 'Er schlägt dir die besten Tage vor, um viele interessante Spieler mit wenig Fahrt zu sehen. Eine Tour kannst du in den Kalender übernehmen oder als Route in Google Maps öffnen.' },
+  { neu: 1, v: 'staefa', pre: tourSub('training'), sel: () => '#zsSub [data-zsub="training"]', t: 'Training und Belastung', x: 'Nach der Anmeldung trägst du hier die Trainingszeiten der Teams ein. Trainiert jemand an einem Tag mit einem anderen Team, passt du das beim Spieler an. Darunter siehst du, wer viele Spiele und wenig freie Tage hat.' },
+  { neu: 1, v: 'staefa', pre: tourSub('kader'), sel: () => '#zsSub [data-zsub="kader"]', t: 'Kaderplaner', x: 'Teile die Spieler für diese und die nächsten Saisons auf die Positionen ein. Du siehst sofort, wo jemand fehlt und wer von deiner Merkliste passen würde.' },
 ];
 state.tour = -1;
 function tourShow(i) {
   document.querySelectorAll('.tourhl').forEach((e) => e.classList.remove('tourhl'));
   const box = $('#tour');
-  if (i < 0 || i >= TOUR.length) { state.tour = -1; box.hidden = true; lsSet('scouting.tour', true); return; }
-  state.tour = i; const s = TOUR[i], el = $(s.sel());
-  if (el) { el.classList.add('tourhl'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-  box.innerHTML = '<div class="tourstep small muted">Schritt ' + (i + 1) + ' von ' + TOUR.length + '</div><h3 id="tourTitle">' + esc(s.t) + '</h3><p>' + esc(s.x) + '</p>' +
-    '<div class="row"><button class="btn" id="tourNext">' + (i === TOUR.length - 1 ? 'Fertig' : 'Weiter') + '</button>' + (i ? '<button class="btn secondary" id="tourBack">Zurück</button>' : '') + '<button class="linkbtn" id="tourClose">Einführung schliessen</button></div>';
+  const L = state.tourL || TOUR;
+  if (i < 0 || i >= L.length) { state.tour = -1; box.hidden = true; lsSet('scouting.tour', true); lsSet('scouting.tourneu', TOUR_NEU); if (state.tourSub0) { state.zsub = state.tourSub0; state.tourSub0 = ''; } if (state.view !== 'spieler') { setView('spieler'); window.scrollTo(0, 0); } return; }
+  state.tour = i; const s = L[i], v = s.v || 'spieler'; if (s.pre) { if (!state.tourSub0) state.tourSub0 = state.zsub; s.pre(); } if (state.view !== v) setView(v);
+  const zeig = () => {
+    let el = $(s.sel()); if (!el || !el.offsetParent) el = $('.tab[aria-selected="true"]'); if (!el) return; // z. B. ohne Anmeldung
+    document.querySelectorAll('.tourhl').forEach((e) => e.classList.remove('tourhl')); el.classList.add('tourhl');
+    if (!el.closest('.tabs')) el.scrollIntoView({ block: innerWidth < 861 || el.offsetHeight > innerHeight / 2 ? 'start' : 'center', behavior: 'instant' });
+  };
+  zeig(); setTimeout(() => { if (state.tour === i) zeig(); }, 700); // nachrücken, wenn der Reiter fertig geladen ist
+  box.innerHTML = '<div class="tourstep small muted">' + (L === TOUR ? '' : 'Neu auf der Website · ') + 'Schritt ' + (i + 1) + ' von ' + L.length + '</div><h3 id="tourTitle">' + esc(s.t) + '</h3><p>' + esc(s.x) + '</p>' +
+    '<div class="row"><button class="btn" id="tourNext">' + (i === L.length - 1 ? 'Fertig' : 'Weiter') + '</button>' + (i ? '<button class="btn secondary" id="tourBack">Zurück</button>' : '') + '<button class="linkbtn" id="tourClose">Einführung schliessen</button></div>';
   box.hidden = false; $('#tourNext').focus();
 }
-function tourStart() { if (state.view !== 'spieler') setView('spieler'); if (!rows(data()).length) return; if (!isDocked()) closeDetail(); tourShow(0); }
-function tourMaybe() { if (state.tourAsked || lsGet('scouting.tour', false) || !rows(data()).length || state.view !== 'spieler' || (state.open && !isDocked())) return; state.tourAsked = true; setTimeout(() => { if ((!state.open || isDocked()) && state.view === 'spieler') tourShow(0); }, 600); }
+function tourStart() { if (state.view !== 'spieler') setView('spieler'); if (!rows(data()).length) return; if (!isDocked()) closeDetail(); state.tourL = TOUR; tourShow(0); }
+function tourMaybe() { const kennt = lsGet('scouting.tour', false); if (state.tourAsked || (kennt && lsGet('scouting.tourneu', 0) >= TOUR_NEU) || !rows(data()).length || state.view !== 'spieler' || (state.open && !isDocked())) return; state.tourAsked = true; setTimeout(() => { if ((!state.open || isDocked()) && state.view === 'spieler') { state.tourL = kennt ? TOUR.filter((s) => s.neu) : TOUR; tourShow(0); } }, 600); }
 $('#tour').addEventListener('click', (e) => { if (e.target.closest('#tourNext')) tourShow(state.tour + 1); else if (e.target.closest('#tourBack')) tourShow(state.tour - 1); else if (e.target.closest('#tourClose')) tourShow(-1); });
 $('#helpBtn').onclick = tourStart;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.tour >= 0) tourShow(-1); });
@@ -5530,14 +5546,15 @@ $('#drawer').addEventListener('click', (e) => { const b = e.target.closest('[dat
 $('#drawer').addEventListener('input', (e) => { if (e.target.id !== 'gbNote' || !state.open || !state.open.gegner) return; const m = lsGet('scouting.gegnernotiz', {}) || {}, v = e.target.value; if (v.trim()) m[state.open.gegner] = v; else delete m[state.open.gegner]; lsSet('scouting.gegnernotiz', m); $('#drawer .printnote').innerHTML = (v.trim() ? '<h3>Notizen</h3><p>' + esc(v) + '</p>' : '') + '<p class="small muted">Erstellt am ' + esc(new Date().toLocaleDateString('de-CH')) + ' mit Handball Scouting. Daten: handball.ch</p>'; });
 
 /* ---------- Tourenplaner: an welchem Tag sieht man mit wenig Fahrt am meisten interessante Spieler? ---------- */
-state.tp = { start: '', km: 60, src: 'beide', we: false, ...lsGet('scouting.tour2', {}) };
+state.tp = { start: '', km: 60, we: false, ...lsGet('scouting.tour2', {}), src: lsGet('scouting.tourwer', '') }; // src leer = noch nicht gewählt: Merkliste, falls jemand darauf steht
+const tpSrc = () => state.tp.src || (state.merk.size ? 'merk' : 'talente');
 const TP_SPIEL = 90, TP_PUFFER = 15; // Minuten: so lange bleibt man, so früh ist man da
 const tpMin = (km) => (km < 1 ? 5 : 8 + (km * 1.35) / 60 * 60); // Luftlinie → Strasse geschätzt, im Schnitt 60 km/h
 function tpTargets(d) {
   const T = new Map(), add = (tid, p, w) => { if (!T.has(tid)) T.set(tid, new Map()); const m = T.get(tid), k = mk(p.id, p.role); if (!m.has(k) || m.get(k).w < w) m.set(k, { id: p.id, role: p.role, name: p.name, w }); };
   const own = staefaPlayers(d).teams.ids;
-  if (state.tp.src !== 'talente') for (const e of state.merk) { const m = /^(\d+):([FG])$/.exec(String(e)); const p = m && allPlayers(m[2]).get(Number(m[1])); if (p) for (const t of playerTeams(d, p.id)) add(t, p, 3); }
-  if (state.tp.src !== 'merk') { const B = buildTalent(d); for (const role of ['F', 'G']) for (const a of B[role]) if (a.rank && a.rank <= topN(a.of) && ![...a.teams].some((t) => own.has(t))) for (const t of a.teams) add(t, a, 1); }
+  if (tpSrc() !== 'talente') for (const e of state.merk) { const m = /^(\d+):([FG])$/.exec(String(e)); const p = m && allPlayers(m[2]).get(Number(m[1])); if (p) for (const t of playerTeams(d, p.id)) add(t, p, 3); }
+  if (tpSrc() !== 'merk') { const B = buildTalent(d); for (const role of ['F', 'G']) for (const a of B[role]) if (a.rank && a.rank <= topN(a.of) && ![...a.teams].some((t) => own.has(t))) for (const t of a.teams) add(t, a, 1); }
   return T;
 }
 function tpTours(d) {
@@ -5577,12 +5594,12 @@ function renderTp() {
   const tours = (state.tpTours = tpTours(d)), hm = (min) => new Date(min * 6e4).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
   box.innerHTML = '<h3>Tourenplaner</h3><p class="small muted" style="margin:0 0 10px">Die besten Tage der nächsten 4 Wochen: möglichst viele interessante Spieler mit wenig Fahrt, bis zu 3 Spiele pro Tag.</p><div class="talfilters">' +
     '<div class="field"><label for="tpStart">Start bei</label><select id="tpStart">' + opt(clubs.map((c) => [c.clubId, c.name + ' (' + c.city + ')']), tp.start) + '</select></div>' +
-    '<div class="field"><label for="tpSrc">Wen willst du sehen?</label><select id="tpSrc">' + opt([['beide', 'Merkliste und Top-Talente'], ['merk', 'Nur Merkliste'], ['talente', 'Nur Top-Talente der Ligen']], tp.src) + '</select></div>' +
+    '<div class="field"><label for="tpSrc">Wen willst du sehen?</label><select id="tpSrc">' + opt([['beide', 'Merkliste und Top-Talente'], ['merk', 'Nur Merkliste'], ['talente', 'Nur Top-Talente der Ligen']], tpSrc()) + '</select></div>' +
     '<div class="field"><label for="tpKm">Höchstens entfernt</label><select id="tpKm">' + opt([20, 40, 60, 100, 150, 300].map((k) => [k, k + ' km']), tp.km) + '</select></div>' +
     '<label class="check" style="align-self:end;min-height:42px"><input type="checkbox" id="tpWe"' + (tp.we ? ' checked' : '') + '> Nur Samstag und Sonntag</label></div>' +
     (tours.length ? '<div class="tplist">' + tours.map((t, i) => {
       const n = t.seen.size, ms = [...t.seen.values()].filter((p) => p.w === 3).length;
-      return '<div class="tptour"><div class="tphead"><b>' + esc(new Date(t.chain[0].f.date).toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' })) + '</b>' + (t.best ? ' <span class="upbadge">Beste Tour</span>' : '') + '<span class="small muted">' + n + ' Spieler' + (ms ? ', davon ' + ms + ' von der Merkliste' : '') + ' · ' + t.chain.length + (t.chain.length === 1 ? ' Spiel' : ' Spiele') + ' · etwa ' + Math.round(t.km * 1.35) + ' km Fahrt</span></div><ol class="tpstops">' +
+      return '<div class="tptour"><div class="tphead"><b>' + esc(new Date(t.chain[0].f.date).toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' })) + '</b>' + (t.best ? ' <span class="upbadge">Beste Tour</span>' : '') + '<span class="small muted">' + [ms ? '★ ' + ms + ' von deiner Merkliste' : '', n - ms ? n - ms + (n - ms === 1 ? ' Top-Talent' : ' Top-Talente') : ''].filter(Boolean).join(', ') + ' · ' + t.chain.length + (t.chain.length === 1 ? ' Spiel' : ' Spiele') + ' · etwa ' + Math.round(t.km * 1.35) + ' km Fahrt</span></div><ol class="tpstops">' +
         '<li><span class="small muted">Abfahrt etwa ' + hm(t.chain[0].t - TP_PUFFER - tpMin(t.chain[0].km0)) + '</span></li>' + t.chain.map((g) => '<li><b>' + hm(g.t) + '</b> ' + esc(g.f.homeName) + ' – ' + esc(g.f.awayName) + ' <a class="ext" href="' + fixtureUrl(g.f.gameId) + '" target="_blank" rel="noopener noreferrer" aria-label="Halle auf handball.ch ansehen">↗</a><span class="small muted" style="display:block">' + esc(ligaKey(d.groups[g.f.groupId] || { name: '' })) + '<br>' + esc(hallTxt(g.c)) + (g.c.exakt ? '' : ' (Vereinsort, Halle noch nicht bekannt)') + '</span><div class="who">' + [...g.ps.values()].sort((a, b) => b.w - a.w).slice(0, 8).map((p) => { const s = splitName(p.name); return '<button class="namebtn small" data-player="' + p.id + '" data-role="' + p.role + '">' + (p.w === 3 ? '★ ' : '') + '<b>' + esc(s.sur) + '</b> ' + esc(s.first) + '</button>'; }).join('') + (g.ps.size > 8 ? '<span class="small muted">+ ' + (g.ps.size - 8) + ' weitere</span>' : '') + '</div></li>').join('') +
         '</ol><div class="row"><button class="btn secondary" data-tpics="' + i + '">In den Kalender</button><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="' + esc(tpRoute(d, t)) + '">Route in Google Maps</a></div></div>';
     }).join('') + '</div>' : '<p style="margin:14px 0 0">' + (tpTargets(d).size ? 'In diesem Umkreis ist in den nächsten 4 Wochen nichts Passendes angesetzt. Erhöhe die Entfernung.' : 'Deine Merkliste ist leer. Setze Spieler auf die Merkliste oder wähle «Top-Talente».') + '</p>') +
@@ -5593,7 +5610,7 @@ function tpIcs(t) {
   const z = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, ''), q = (s) => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Handball Scouting//DE', ...t.chain.flatMap((g) => { const s = new Date(g.f.date).getTime(); return ['BEGIN:VEVENT', 'UID:' + g.f.gameId + '@handball-scouting', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(s), 'DTEND:' + z(s + TP_SPIEL * 6e4), 'SUMMARY:' + q('Scouting: ' + g.f.homeName + ' – ' + g.f.awayName), 'LOCATION:' + q(hallTxt(g.c)), 'DESCRIPTION:' + q('Beobachten: ' + [...g.ps.values()].map((p) => fullName(p.name)).join(', ') + '\nHalle: ' + fixtureUrl(g.f.gameId)), 'END:VEVENT']; }), 'END:VCALENDAR'].join('\r\n');
 }
-$('#tpBox').addEventListener('change', (e) => { const t = e.target, tp = state.tp; if (t.id === 'tpStart') tp.start = t.value; else if (t.id === 'tpSrc') tp.src = t.value; else if (t.id === 'tpKm') tp.km = Number(t.value); else if (t.id === 'tpWe') tp.we = t.checked; else return; lsSet('scouting.tour2', tp); const id = t.id; renderTp(); $('#' + id).focus(); });
+$('#tpBox').addEventListener('change', (e) => { const t = e.target, tp = state.tp; if (t.id === 'tpStart') tp.start = t.value; else if (t.id === 'tpSrc') { tp.src = t.value; lsSet('scouting.tourwer', t.value); } else if (t.id === 'tpKm') tp.km = Number(t.value); else if (t.id === 'tpWe') tp.we = t.checked; else return; lsSet('scouting.tour2', tp); const id = t.id; renderTp(); $('#' + id).focus(); });
 $('#tpBox').addEventListener('click', (e) => {
   const pl = e.target.closest('[data-player]'); if (pl) return openDetail(Number(pl.dataset.player), pl.dataset.role);
   const b = e.target.closest('[data-tpics]'); if (!b) return; const t = state.tpTours[Number(b.dataset.tpics)];
