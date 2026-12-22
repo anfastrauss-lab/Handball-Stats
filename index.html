@@ -592,8 +592,18 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 #zsTrain input[type="time"], #zsTrain input[type="date"], .pladd input[type="date"] { font: inherit; font-size: 15px; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); } #zsTrain input:disabled { opacity: .45; }
 .trr input, .trp input { box-sizing: border-box; } #zsTrain .trr input[type="time"] { padding: 8px 6px; }
 .trr { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) 26px; gap: 6px 8px; align-items: center; } .trr input { min-width: 0; width: 100%; } .trr [name=ort] { grid-column: 2 / 4; display: none; } .trr.an [name=ort] { display: block; } .trr .linkbtn { text-decoration: none; font-size: 20px; min-height: 36px; }
-#trWoche { display: grid; gap: 8px; max-width: 640px; } .trp { display: grid; grid-template-columns: 30px minmax(0, 1fr) 118px 10px 118px; gap: 8px; align-items: center; } .trp input, .trp select { min-width: 0; width: 100%; } .trp.neu > b { background: var(--signal); color: #161616; border-radius: 6px; text-align: center; padding: 2px 0; } .trh { margin: 20px 0 8px; font-size: 16px; } .trnur { margin-top: 16px; } .trnur summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.trwoche { display: grid; gap: 8px; max-width: 640px; } .trp { display: grid; grid-template-columns: 30px minmax(0, 1fr) 118px 10px 118px; gap: 8px; align-items: center; } .trp input, .trp select { min-width: 0; width: 100%; } .trp.neu > b { background: var(--signal); color: #161616; border-radius: 6px; text-align: center; padding: 2px 0; } .trh { margin: 20px 0 8px; font-size: 16px; } .trnur { margin-top: 16px; } .trnur summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 @media (max-width: 640px) { .trp { grid-template-columns: 30px minmax(0, 1fr) 10px minmax(0, 1fr); padding-bottom: 8px; border-bottom: 1px solid var(--line); } .trp select { grid-column: 2 / -1; } .trp [name=von] { grid-column: 2; } }
+/* Ausfall, Zeitachse, Kader-Ausblick, Probetraining */
+#zsAus { margin: 0 0 14px; } #akAus .pladd form { max-width: 560px; }
+.za { padding: 0 0 26px 34px; max-width: 760px; position: relative; } .zas { margin-top: 12px; break-inside: avoid; } .zah { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; margin: 0 0 12px -34px; } .zah > b { font-size: 14.5px; } .zap { position: relative; height: 62px; margin: 0 7px; border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); }
+.zap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .zap polyline { fill: none; stroke: var(--ink-2); stroke-width: 2; vector-effect: non-scaling-stroke; } .zap i { position: absolute; width: 11px; height: 11px; margin: 0 0 -5.5px -5.5px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--surface); print-color-adjust: exact; } .zap i::after { content: ''; position: absolute; inset: -8px; } .zap i.ok { background: var(--good); } .zas:not(.zae) .zap i:last-of-type { width: 13px; height: 13px; margin: 0 0 -6.5px -6.5px; }
+.zay { position: absolute; right: calc(100% + 10px); transform: translateY(50%); font-size: 12px; color: var(--ink-2); white-space: nowrap; } .zae .zap { height: 30px; border-top: 0; } .zap u { position: absolute; top: 11px; height: 8px; border-radius: 4px; background: var(--bad); print-color-adjust: exact; } .zax { position: absolute; left: 41px; right: 7px; bottom: 0; height: 20px; font-size: 12px; color: var(--ink-2); } .zax span { position: absolute; white-space: nowrap; }
+.kaaus { overflow-x: auto; } .kaaus table { width: 100%; max-width: 640px; border-collapse: collapse; } .kaaus th { background: none; font-size: 13px; padding: 6px 4px; text-align: center; } .kaaus td { padding: 4px; text-align: center; border-top: 1px solid var(--line); } .kaaus .left { text-align: left; } .kaaus button { border: 0; min-width: 44px; min-height: 36px; font-size: 16px; cursor: pointer; } .kaaus button[aria-expanded="true"] { outline: 2px solid var(--ink); } .kaaus .kazei td { text-align: left; background: var(--surface-2); padding: 10px 12px; }
+#prBox { margin-bottom: 16px; } .prs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } .prs > div { background: var(--surface-2); border-radius: 14px; padding: 10px; display: grid; gap: 8px; align-content: start; } .prs h4 { margin: 0; font-size: 15px; } .prk { display: grid; gap: 2px; text-align: left; border: 0; border-radius: 10px; background: var(--surface); color: var(--ink); padding: 10px; cursor: pointer; overflow-wrap: anywhere; } .prk small { color: var(--ink-2); } .prk.an { box-shadow: inset 0 0 0 2px var(--signal); } .prk em { font-style: normal; font-size: 13px; font-weight: 700; }
+.prf { display: grid; gap: 14px; } .prf .day span { padding: 9px 12px; } .prz { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; } .prz input { min-width: 0; width: 100%; } #prWi { max-width: 260px; } .tab.punkt { position: relative; } .tab.punkt::after { content: ''; position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 2px var(--bg); }
+@media (max-width: 640px) { .kaaus td, .kaaus th { padding: 4px 2px; } .kaaus th { font-size: 11.5px; } .kaaus td { font-size: 14px; } .kaaus button { min-width: 36px; padding: 1px 6px; } }
+@media (max-width: 1100px) { .prs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); } .prs .leer { display: none; } }
 /* Training, Kaderplaner, Entwicklungsplan, Hallen-Scouting */
 #zsSub { grid-template-columns: repeat(3, 1fr); max-width: 620px; margin: 0 0 14px; } #zsSub button { padding: 10px 8px; } #zsTrain .card, #zsKader .card { margin-bottom: 14px; }
 .trteams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; } .trteam { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; } .trteam h4, .kapos h4 { margin: 0 0 6px; font-size: 16px; } .trteam ul, .trlist { list-style: none; margin: 0; padding: 0; } .trteam li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; } .trteam li .linkbtn { margin-left: auto; } .trteam summary, .pladd summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
@@ -877,6 +887,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
       <div class="seg" id="zsSub" role="group" aria-label="Bereich"><button data-zsub="uebersicht">Übersicht</button><button data-zsub="training">Training und Belastung</button><button data-zsub="kader">Kaderplaner</button></div>
       <div id="zsExNote" data-exnote></div>
       <div id="zsTrain" hidden><div id="trBody"></div><div class="card" id="blBox"><h3 id="blSum">Belastung im Blick</h3><div id="blBody"></div></div></div>
+      <div class="notice" id="zsAus" hidden></div>
       <div id="zsKader" hidden></div>
       <div id="zsUeb">
       <div class="card talfilters">
@@ -916,6 +927,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
     <p class="muted">Klicke in der Spielertabelle auf den Stern ☆ neben einem Namen oder im Spielerprofil auf «Auf die Merkliste». Deine Notizen aus dem Profil erscheinen hier auch.</p>
     <button class="btn" id="merkToPlayers">Zu den Spielern</button>
   </div>
+  <div class="card" id="prBox" hidden></div>
   <div class="card" id="tpBox" hidden></div>
   <div id="merkBody"></div>
 </section>
@@ -2107,7 +2119,7 @@ const WIDE = matchMedia('(min-width: 1240px)');
 const isDocked = () => document.body.classList.contains('docked');
 function showDrawer() { $('#drawer').hidden = false; $('#backdrop').hidden = false; dockSync(); }
 function dockSync() {
-  const o = state.open, on = !!o && WIDE.matches && state.view === 'spieler' && !o.cmp && !o.prep && !o.gegner && o.plan == null && !$('#drawer').hidden;
+  const o = state.open, on = !!o && WIDE.matches && state.view === 'spieler' && !o.cmp && !o.prep && !o.gegner && o.plan == null && !o.probe && !$('#drawer').hidden;
   document.body.classList.toggle('docked', on);
   if (on) $('#backdrop').hidden = !state.zs.open; else if (o && !$('#drawer').hidden) $('#backdrop').hidden = false;
   $('#drawer').setAttribute('role', on ? 'region' : 'dialog'); $('#drawer').setAttribute('aria-modal', String(!on));
@@ -2184,6 +2196,7 @@ function drawerBody() {
   if (state.open.cmp) return renderPlayerCompare();
   if (state.open.prep) return wsPrepDrawer();
   if (state.open.plan != null) return plDrawer();
+  if (state.open.probe) return prDrawer();
   if (state.open.gegner && state.open.game == null) return gbDrawer();
   if (state.open.game != null) return renderGame();
   const d = data(), { id, role } = state.open, idx = index(d);
@@ -2237,7 +2250,7 @@ function drawerBody() {
     '<div class="kpis">' + kpis + '</div>' +
     '<p class="small muted">' + esc(profSummary(p, role, sumLabel)) + '</p>' +
     ligaInsight(d, id, role) +
-    haProfil(id) +
+    haProfil(id) + prKnopf(d, id, role) + zaProfil(d, id) +
     perfProfile(d, id, role) +
     clubMapHTML(d, allMine, last.r.teamId) +
     nextBlock +
@@ -4485,7 +4498,7 @@ const ligaSort = (a, b) => { const n = (s) => { if (/Cup\b/.test(s)) return 200;
 const leer = (a) => !a || AKTE_FELDER.every(([f]) => !String(a[f] || '').trim());
 /* Zusätzliche Spieler: haben eine Akte, spielen aber (in dieser Saison) nicht für Stäfa.
    Mit Trainingstagen gelten sie als «trainiert bei uns» und stehen immer in der Liste. Von Hand erfasste haben eine negative Nummer. */
-const zsTrains = (a) => !!a && !!String(a.trainingstage || '').trim();
+const zsTrains = (a) => !!a && (!!String(a.trainingstage || '').trim() || exRows('tspieler').some((r) => r.player_id === a.player_id && (r.daten.modus !== 'stamm' || r.daten.team)));
 // Alle, die je (in irgendeiner geladenen Saison) für ein Stäfa-Team gespielt haben
 function zsEverStaefa(d) {
   if (d._zsever && d._zsever.v === (d._ver || 0)) return d._zsever.s;
@@ -4519,14 +4532,15 @@ function zsRows(d) {
   let list = players.map((p) => { seen.add(String(p.id)); return { ...p, akte: z.akten[p.id] || null, aktiv: true }; });
   const rest = Object.values(z.akten).filter((a) => !seen.has(String(a.player_id)) && (zsZusatz(d, a) || f.archive)), ext = zsExtras(d, rest.map((a) => a.player_id));
   for (const a of rest) list.push(zsExtraPlayer(d, a, ext.get(String(a.player_id))));
+  const tc = trCtx(d); for (const p of list) p.tage = trTage(tc, p.id, p.akte);
   if (toks.length) list = list.filter((p) => { const hay = norm(p.name) + ' ' + norm(fullName(p.name)); return toks.every((x) => hay.includes(x)); });
   if (f.liga) list = list.filter((p) => p.ligas.has(f.liga));
   if (f.yf) list = list.filter((p) => p.year >= f.yf); if (f.yt) list = list.filter((p) => p.year && p.year <= f.yt);
   if (f.tc !== '') list = list.filter((p) => ((p.akte && p.akte.talent_card) || '') === (f.tc === '_keine' ? '' : f.tc));
-  if (f.incomplete) list = list.filter((p) => !p.akte || AKTE_FELDER.some(([k]) => k !== 'notizen' && k !== 'ziele' && !String(p.akte[k] || '').trim()));
+  if (f.incomplete) list = list.filter((p) => !p.akte || AKTE_FELDER.some(([k]) => k !== 'notizen' && k !== 'ziele' && !(k === 'trainingstage' ? p.tage.tage : String(p.akte[k] || '').trim())));
   const s = z.sort, val = {
     name: (p) => fullName(p.name), jg: (p) => p.year || 9999, liga: (p) => [...p.ligas].sort(ligaSort)[0] || 'zzz', games: (p) => p.games,
-    position: (p) => (p.akte && p.akte.position) || p.pos || 'zzz', tc: (p) => TC_STUFEN.indexOf((p.akte && p.akte.talent_card) || ''), schule: (p) => (p.akte && p.akte.schule_lehre) || 'zzz', tage: (p) => (p.akte && p.akte.trainingstage) || 'zzz', geaendert: (p) => (p.akte ? p.akte.geaendert_am : '') || '',
+    position: (p) => (p.akte && p.akte.position) || p.pos || 'zzz', tc: (p) => TC_STUFEN.indexOf((p.akte && p.akte.talent_card) || ''), schule: (p) => (p.akte && p.akte.schule_lehre) || 'zzz', tage: (p) => p.tage.tage || 'zzz', geaendert: (p) => (p.akte ? p.akte.geaendert_am : '') || '',
   }[s.key] || ((p) => fullName(p.name));
   list.sort((a, b) => { const x = val(a), y = val(b); const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'de'); return (c * s.dir) || fullName(a.name).localeCompare(fullName(b.name), 'de'); });
   return list;
@@ -4555,7 +4569,7 @@ function renderStaefa() {
   if (!z.loaded) { $('#zsBody').hidden = true; if (!z.loading && !z.error) zsLoad(); return; }
   $('#zsBody').hidden = false;
   const { players, teams } = staefaPlayers(d), list = zsRows(d), ligas = [...new Set(players.flatMap((p) => [...p.ligas]))].sort(ligaSort);
-  $('#zsTiles').innerHTML = zsTiles(d, list); renderZsSub();
+  $('#zsTiles').innerHTML = zsTiles(d, list); renderZsSub(); renderAus(); const aus = auMap();
   $('#zsLiga').innerHTML = '<option value="">Alle Ligen</option>' + ligas.map((l) => '<option value="' + esc(l) + '">' + esc(l) + '</option>').join(''); $('#zsLiga').value = ligas.includes(z.f.liga) ? z.f.liga : (z.f.liga = '');
   $('#zsTeamInfo').textContent = teams.names.length ? 'Berücksichtigte Teams: ' + [...new Set(teams.names)].sort((a, b) => a.localeCompare(b, 'de')).join(', ') + '.' : '';
   const th = (k, label, left) => '<th' + (left ? ' class="left"' : '') + (z.sort.key === k ? ' aria-sort="' + (z.sort.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '><button class="thbtn" data-zsort="' + k + '"' + (left ? ' style="text-align:left"' : '') + '>' + esc(label) + (z.sort.key === k ? (z.sort.dir > 0 ? ' ▲' : ' ▼') : '') + '</button></th>';
@@ -4566,8 +4580,8 @@ function renderStaefa() {
     if (p.G.games) zahlen.push('Torhüter: ' + (p.G.shots ? Math.round((p.G.saves / p.G.shots) * 100) + '% Paraden' : 'Paraden nicht erfasst (Liveticker lite)'));
     const lg = [...p.ligas].sort(ligaSort).join(', ');
     const zLabel = p.aktiv ? '' : p.zusatz ? (p.trainiert ? 'trainiert bei uns' : 'zusätzlich aufgenommen') + (p.team ? ', spielt für ' + p.team : p.manuell ? ', von Hand erfasst' : ', keine Spiele in dieser Saison') : 'ohne aktuellen Einsatz';
-    h += '<tr data-zid="' + p.id + '" tabindex="0"' + (p.aktiv || p.zusatz ? '' : ' class="dim"') + '><td class="name"><button class="namebtn" data-zopen="' + p.id + '"><b>' + esc(s.sur) + '</b> ' + esc(s.first) + '</button>' + (zLabel ? '<span class="team' + (p.zusatz ? ' zusatz' : '') + '">' + esc(zLabel) + '</span>' : '') + '</td><td>' + (p.year || '–') + '</td><td class="left">' + esc(lg || '–') + '</td><td>' + (p.games || '–') + '</td><td class="left">' + esc(zahlen.join(', ') || '–') + '</td>' +
-      '<td class="left">' + esc((a && a.position) || '') + (!(a && a.position) && p.pos ? '<span class="muted small">' + esc(p.pos) + ' (handball.ch)</span>' : '') + '</td><td class="left">' + (a && a.talent_card ? '<span class="tc tc-' + esc(a.talent_card) + '">' + esc(TC_LABEL[a.talent_card] || a.talent_card) + '</span>' : '') + '</td><td class="left">' + esc((a && a.schule_lehre) || '') + '</td><td class="left">' + esc((a && a.trainingstage) || '') + '</td>' +
+    h += '<tr data-zid="' + p.id + '" tabindex="0"' + (p.aktiv || p.zusatz ? '' : ' class="dim"') + '><td class="name"><button class="namebtn" data-zopen="' + p.id + '"><b>' + esc(s.sur) + '</b> ' + esc(s.first) + '</button>' + (zLabel ? '<span class="team' + (p.zusatz ? ' zusatz' : '') + '">' + esc(zLabel) + '</span>' : '') + ((b) => (b ? '<span class="team" style="margin-left:0">' + b + '</span>' : ''))(auBadge(aus.get(Number(p.id)))) + '</td><td>' + (p.year || '–') + '</td><td class="left">' + esc(lg || '–') + '</td><td>' + (p.games || '–') + '</td><td class="left">' + esc(zahlen.join(', ') || '–') + '</td>' +
+      '<td class="left">' + esc((a && a.position) || '') + (!(a && a.position) && p.pos ? '<span class="muted small">' + esc(p.pos) + ' (handball.ch)</span>' : '') + '</td><td class="left">' + (a && a.talent_card ? '<span class="tc tc-' + esc(a.talent_card) + '">' + esc(TC_LABEL[a.talent_card] || a.talent_card) + '</span>' : '') + '</td><td class="left">' + esc((a && a.schule_lehre) || '') + '</td><td class="left"' + (p.tage.zeiten ? ' title="' + esc(p.tage.zeiten) + '"' : '') + '>' + esc(p.tage.tage) + '</td>' +
       '<td class="left small">' + (a ? esc(fmtDT(a.geaendert_am)) + '<br><span class="muted">' + esc(a.geaendert_von || '') + '</span>' : '<span class="muted">noch keine Akte</span>') + '</td></tr>';
   }
   if (!list.length) h += '<tr><td class="left" colspan="10" style="padding:22px;white-space:normal">Keine Spieler gefunden. Prüfe die Filter oder ob die Daten von Handball Stäfa geladen sind.</td></tr>';
@@ -4629,11 +4643,11 @@ function renderAkte() {
   $('#akteDrawer').innerHTML =
     '<div class="dhead"><div><h2 class="dname" id="akTitle"><b>' + esc(s.sur) + '</b> <span>' + esc(s.first) + '</span></h2><p class="muted" style="margin-top:6px">' + esc([p.year ? 'Jahrgang ' + p.year : '', lg].filter(Boolean).join(', ')) + '</p></div><button class="btn secondary" id="akClose">Schliessen</button></div>' +
     wegBar(o.pid, 'akte') + '<p style="margin:10px 0 4px"><span class="small muted" id="akVersion"></span></p><div id="akInfo" class="notice" hidden></div><div id="akConf" class="notice warn" hidden></div>' +
-    '<div id="akFields"></div>' +
+    '<div id="akAus"></div><div id="akFields"></div>' +
     '<div class="row" style="margin:12px 0 4px"><button class="btn" id="akSave" disabled>Speichern</button><button class="btn secondary" id="akReset" disabled>Verwerfen</button><span class="msg" id="akMsg" aria-live="polite"></span></div>' +
     '<h3 style="margin-top:22px">Techniktests</h3><div id="akTests"></div>' +
     '<details style="margin-top:20px" id="akVerlaufBox"><summary style="cursor:pointer;font-weight:700">Änderungsverlauf</summary><div id="akVerlauf" class="small" style="margin-top:8px"></div></details>';
-  renderAkteFields(); renderAkteTests(); renderAkteVerlauf();
+  renderAkAus(); renderAkteFields(); renderAkteTests(); renderAkteVerlauf();
 }
 function renderAkteFields() {
   const z = state.zs, o = z.open; if (!o) return; const a = o.base, f = o.form;
@@ -4644,9 +4658,10 @@ function renderAkteFields() {
     lab('position', '<input type="text" id="akf-position" list="akPosList" value="' + esc(pos) + '" autocomplete="off" placeholder="z. B. Rückraum links"><datalist id="akPosList">' + POSITIONEN.map((x) => '<option value="' + esc(x) + '">').join('') + '</datalist>' + hinweis) +
     lab('talent_card', '<select id="akf-talent_card">' + TC_STUFEN.map((t) => '<option value="' + t + '"' + (f.talent_card === t ? ' selected' : '') + '>' + esc(t === '' ? 'keine' : TC_LABEL[t]) + '</option>').join('') + '</select><span class="small muted">Für die Mindestzahl des Labels zählen nur regionale und nationale Talent Cards.</span>') +
     lab('schule_lehre', '<input type="text" id="akf-schule_lehre" value="' + esc(f.schule_lehre) + '" autocomplete="off" placeholder="z. B. Kantonsschule Stäfa oder KV-Lehre bei …">') +
-    lab('trainingstage', '<div class="days" role="group" aria-label="Trainingstage">' + TAGE.map((t) => '<label class="day"><input type="checkbox" data-tag="' + t + '"' + (tage.has(t) ? ' checked' : '') + '><span>' + t + '</span></label>').join('') + '</div>' + (fremd.length ? '<span class="small muted">Weitere Einträge: ' + esc(fremd.join(', ')) + '</span>' : '')) +
+    (akPlanDa(o.pid) ? '<div id="akTrain" class="field"></div>' : lab('trainingstage', '<div class="days" role="group" aria-label="Trainingstage">' + TAGE.map((t) => '<label class="day"><input type="checkbox" data-tag="' + t + '"' + (tage.has(t) ? ' checked' : '') + '><span>' + t + '</span></label>').join('') + '</div>' + (fremd.length ? '<span class="small muted">Weitere Einträge: ' + esc(fremd.join(', ')) + '</span>' : '')) + '<div id="akTrain" class="field"></div>') +
     lab('ziele', '<textarea id="akf-ziele" rows="4" placeholder="Was wurde im Karrieregespräch vereinbart?">' + esc(f.ziele) + '</textarea>') +
     lab('notizen', '<textarea id="akf-notizen" rows="5" placeholder="Freie Notizen">' + esc(f.notizen) + '</textarea>');
+  renderAkTrain();
   $('#akVersion').textContent = a ? 'Stand: Version ' + a.version + ', zuletzt ' + (a.geaendert_von || '') + ' am ' + fmtDT(a.geaendert_am) : 'Noch keine Akte, sie wird beim ersten Speichern angelegt.';
   const info = $('#akInfo'); info.hidden = !o.info; info.textContent = o.info || '';
   const conf = $('#akConf'), cf = Object.keys(o.conflicts);
@@ -4654,13 +4669,29 @@ function renderAkteFields() {
   conf.innerHTML = cf.length ? '<b>Gleichzeitig geändert.</b> Eine andere Person hat diese Felder inzwischen angepasst. Angezeigt wird der neue Stand. Dein eigener Eintrag steht hier, damit nichts verloren geht:' + cf.map((k) => '<div class="conf"><div><b>' + esc(feldName[k]) + '</b> (dein Eintrag):<br><span class="mine">' + esc(o.conflicts[k] || '(leer)') + '</span></div><button class="btn secondary" data-mine="' + k + '">Meinen Eintrag übernehmen</button> <button class="linkbtn" data-dropmine="' + k + '">Verwerfen</button></div>').join('') : '';
   akDirty();
 }
+// Training in der Akte: derselbe Wochenplan wie unter «Training und Belastung». Die Zeiten des Teams stehen von selbst drin.
+const akPlanDa = (pid) => { const c = trCtx(data()); return !!trBase(c, pid) || c.A.some((a) => a.player_id === pid && a.daten.modus !== 'stamm'); };
+function renderAkTrain() {
+  const o = state.zs.open, box = $('#akTrain'); if (!o || !box) return; const d = data(), c = trCtx(d), T = trTeams(d), pid = o.pid, base = trBase(c, pid), da = akPlanDa(pid), alt = String((o.base && o.base.trainingstage) || '').trim();
+  if (!da && !box.previousElementSibling.querySelector('.days')) { const w = o.trainForm; o.trainForm = null; renderAkteFields(); o.trainForm = w; return; } // Team entfernt: wieder nur Tage ankreuzen
+  if (da && $('#akFields .days')) return renderAkteFields();
+  const teamZeit = c.T.some((x) => String(x.daten.team) === base), name = (T.find((t) => t.id === base) || {}).label || '';
+  box.innerHTML = '<span class="lbl">Training</span>' + (T.length ? '<label for="akStamm" class="small muted">Trainiert normalerweise mit</label><select id="akStamm">' + opts([['', 'keinem Team'], ...T.map((t) => [t.id, t.label])], base) + '</select>' : '') +
+    (da ? '<p class="small muted" style="margin:8px 0">' + (base ? (teamZeit ? 'Die Zeiten kommen vom Team ' + esc(name) + '. Was du hier änderst, gilt nur für diesen Spieler.' : 'Für das Team ' + esc(name) + ' sind noch keine Zeiten eingetragen. Das machst du unter «Training und Belastung».') : 'Ohne Team gelten nur die Zeiten, die du hier einträgst.') + (alt ? ' Früher angekreuzt: ' + esc(alt) + '.' : '') + '</p>' + trWochenForm(c, pid, T) : '');
+  if (o.trainForm && o.trainForm.dataset.dirty) { const n = box.querySelector('form'); if (n) n.replaceWith(o.trainForm); } else o.trainForm = box.querySelector('form');
+}
 function akDirty() {
   const o = state.zs.open; if (!o) return; const b = akteForm(o.base);
-  o.dirty = AKTE_FELDER.some(([k]) => (o.form[k] || '') !== b[k]); const s = $('#akSave'), r = $('#akReset'); if (s) { s.disabled = !o.dirty || o.saving; r.disabled = !o.dirty; }
+  const felder = AKTE_FELDER.some(([k]) => (o.form[k] || '') !== b[k]); o.felder = felder; o.dirty = felder || !!(o.trainForm && o.trainForm.dataset.dirty); const s = $('#akSave'), r = $('#akReset'); if (s) { s.disabled = !o.dirty || o.saving; r.disabled = !o.dirty; }
 }
 async function saveAkte() {
-  const z = state.zs, o = z.open; if (!o || !o.dirty || o.saving) return; o.saving = true; akDirty();
-  const msg = $('#akMsg'); msg.className = 'msg'; msg.textContent = 'Speichert …';
+  const z = state.zs, o = z.open; if (!o || !o.dirty || o.saving) return; const msg = $('#akMsg'), tf = o.trainForm;
+  if (tf && tf.dataset.dirty) { // zuerst der Wochenplan
+    const tun = trWocheTun(tf); if (!tun) { msg.className = 'msg err'; msg.textContent = 'Nicht gespeichert: Prüfe die Trainingszeiten.'; return; }
+    delete tf.dataset.dirty; o.trainForm = null; const felder = o.felder; for (const t of tun) await t(); if (z.open !== o) return; renderAkTrain(); akDirty();
+    if (!felder) { msg.className = 'msg ok'; msg.textContent = 'Gespeichert.'; return; }
+  }
+  o.saving = true; akDirty(); msg.className = 'msg'; msg.textContent = 'Speichert …';
   const store = zsStore();
   try {
     let base = o.base, aenderungen = {}; const b = akteForm(base); for (const [k] of AKTE_FELDER) if ((o.form[k] || '') !== b[k]) aenderungen[k] = o.form[k] || '';
@@ -4768,7 +4799,7 @@ async function zsExportData() {
   const nameOf = (pid) => { const p = byId.get(String(pid)); return p ? fullName(p.name) : (z.akten[pid] && z.akten[pid].name ? fullName(z.akten[pid].name) : 'Spieler ' + pid); };
   const alle = [...players.map((p) => ({ p, a: z.akten[p.id] || null })), ...Object.values(z.akten).filter((a) => !byId.has(String(a.player_id))).map((a) => ({ p: { id: a.player_id, name: a.name || 'Spieler ' + a.player_id, ligas: new Set(), year: (d.players[a.player_id] || {}).year || 0, games: 0, F: { games: 0, goals: 0 }, G: { games: 0 } }, a }))].sort((x, y) => fullName(x.p.name).localeCompare(fullName(y.p.name), 'de'));
   const spieler = [['Spieler', 'Jahrgang', 'Ligen', 'Spiele', 'Position', 'Talent-Card-Status', 'Schule oder Lehre', 'Trainingstage', 'Ziele aus dem Karrieregespräch', 'Freie Notizen', 'Zuletzt geändert von', 'Zuletzt geändert am', 'Spielernummer']];
-  for (const { p, a } of alle) spieler.push([fullName(p.name), p.year || '', [...p.ligas].sort(ligaSort).join(', '), p.games || 0, (a && a.position) || p.pos || '', a ? TC_LABEL[a.talent_card] || a.talent_card : '', a ? a.schule_lehre : '', a ? a.trainingstage : '', a ? a.ziele : '', a ? a.notizen : '', a ? a.geaendert_von || '' : '', a ? fmtDT(a.geaendert_am) : '', p.id]);
+  for (const { p, a } of alle) spieler.push([fullName(p.name), p.year || '', [...p.ligas].sort(ligaSort).join(', '), p.games || 0, (a && a.position) || p.pos || '', a ? TC_LABEL[a.talent_card] || a.talent_card : '', a ? a.schule_lehre : '', ((t) => t.zeiten || t.tage)(trTage(trCtx(d), p.id, a)), a ? a.ziele : '', a ? a.notizen : '', a ? a.geaendert_von || '' : '', a ? fmtDT(a.geaendert_am) : '', p.id]);
   const tests = [['Spieler', 'Datum', 'Test', 'Ergebnis', 'Bemerkung', 'Erfasst von', 'Erfasst am']];
   for (const t of z.tests.slice().sort((a, b) => nameOf(a.player_id).localeCompare(nameOf(b.player_id), 'de') || String(a.datum).localeCompare(String(b.datum)))) tests.push([nameOf(t.player_id), t.datum, t.test, t.ergebnis, t.bemerkung, t.erfasst_von || '', fmtDT(t.erfasst_am)]);
   const verlauf = [['Zeit', 'Wer', 'Bereich', 'Aktion', 'Spieler', 'Änderung']];
@@ -4878,7 +4909,7 @@ function renderMerk() {
   for (const e of state.merk) { const m = /^(\d+):([FG])$/.exec(String(e)); if (m) ids[m[2]].push(Number(m[1])); else legacy++; }
   const total = state.merk.size;
   $('#merkCount').textContent = total || '';
-  renderSmNote(); renderTp();
+  renderSmNote(); renderPr(); renderTp();
   $('#merkEmpty').hidden = total > 0; $('#merkTools').hidden = !total; $('#merkClear').hidden = state.sm.active; // gemeinsame Liste nicht mit einem Klick für alle leeren
   if (!total) { $('#merkBody').innerHTML = ''; return; }
   const F = allPlayers('F'), G = allPlayers('G'), stOk = (id, role) => !state.sm.active || !state.smFilter || ((smCurRows()[mk(id, role)] || {}).status || 'beobachten') === state.smFilter;
@@ -5127,15 +5158,18 @@ akteEl.addEventListener('click', (e) => {
   const o = state.zs.open; if (!o) return; const id = e.target.id, b = e.target.closest('button');
   if (id === 'akClose') return closeAkte();
   if (id === 'akSave') return saveAkte();
-  if (id === 'akReset') { o.form = akteForm(o.base); o.conflicts = {}; renderAkteFields(); return; }
+  if (id === 'akReset') { if (o.trainForm) delete o.trainForm.dataset.dirty; o.trainForm = null; o.form = akteForm(o.base); o.conflicts = {}; renderAkteFields(); return; }
   if (id === 'ttAdd') return addTest();
   if (b && b.dataset.deltest) return delTest(Number(b.dataset.deltest), b);
   if (b && b.dataset.mine) { o.form[b.dataset.mine] = o.conflicts[b.dataset.mine]; delete o.conflicts[b.dataset.mine]; return renderAkteFields(); }
   if (b && b.dataset.dropmine) { delete o.conflicts[b.dataset.dropmine]; return renderAkteFields(); }
 });
-akteEl.addEventListener('input', (e) => { const o = state.zs.open; if (!o || !e.target.id || !e.target.id.startsWith('akf-')) return; o.form[e.target.id.slice(4)] = e.target.value; akDirty(); });
+akteEl.addEventListener('input', (e) => { const af = e.target.closest('#akAusF'); if (af) { af.dataset.dirty = '1'; return; } const o = state.zs.open, tf = e.target.closest('form.trwoche'); if (tf) { tf.dataset.dirty = '1'; $('#akMsg').textContent = ''; return akDirty(); } if (!o || !e.target.id || !e.target.id.startsWith('akf-')) return; o.form[e.target.id.slice(4)] = e.target.value; akDirty(); });
+akteEl.addEventListener('click', auClick);
+akteEl.addEventListener('submit', (e) => { if (e.target.id === 'akAusF') { e.preventDefault(); return auSubmit(e.target); } if (e.target.classList.contains('trwoche')) { e.preventDefault(); saveAkte(); } });
 akteEl.addEventListener('change', (e) => {
-  const o = state.zs.open; if (!o) return;
+  const o = state.zs.open; if (!o) return; if (e.target.name === 'wie') { trWieChange(e.target); return akDirty(); }
+  if (e.target.id === 'akStamm') { if (o.trainForm) delete o.trainForm.dataset.dirty; o.trainForm = null; akDirty(); return trStammPut(o.pid, e.target.value); }
   if (e.target.dataset && e.target.dataset.tag) { const set = tageSet(o.form.trainingstage), fremd = String(o.form.trainingstage || '').split(/[,;]+/).map((x) => x.trim()).filter((x) => x && !TAGE.includes(x)); if (e.target.checked) set.add(e.target.dataset.tag); else set.delete(e.target.dataset.tag); o.form.trainingstage = [...TAGE.filter((t) => set.has(t)), ...fremd].join(', '); akDirty(); }
   else if (e.target.id === 'akf-talent_card') { o.form.talent_card = e.target.value; akDirty(); }
 });
@@ -5314,7 +5348,7 @@ $('#copyTable').onclick = async () => {
 /* ---------- Einführung für neue Nutzer ----------
    Erscheint einmal, sobald Daten geladen sind (gemerkt im Browser), und jederzeit über den Knopf «?» oben. */
 // v = Reiter, der für den Schritt aufgeht; neu = zeigen wir einmal auch denen, die die Einführung schon kennen
-const TOUR_NEU = 1, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
+const TOUR_NEU = 2, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
 const TOUR = [
   { neu: 1, sel: () => '#askForm', t: 'Suche per Satz', x: 'Schreib einfach, wen du suchst, zum Beispiel «Linkshänder ab Jahrgang 2009, maximal 40 km entfernt». Die Filter stellen sich dann von selbst ein.' },
   { sel: () => (matchMedia('(max-width: 860px)').matches ? '#filterToggle' : '#filterPanel'), t: 'Filter', x: 'Hier stellst du ein, wen du suchst: Liga und Gruppe (mehrere auf einmal möglich), Team, Jahrgang, Gebiet und mehr. Aktive Filter erscheinen oben über der Liste und lassen sich mit ✕ einzeln entfernen.' },
@@ -5328,7 +5362,10 @@ const TOUR = [
   { v: 'merk', sel: () => '#tabMerk', t: 'Merklisten', x: 'In der Merkliste siehst du, wann deine Spieler das nächste Mal spielen. Nach der Anmeldung im Reiter «Spielerübersicht Stäfa» gibt es eine private Liste, Team-Listen und die Möglichkeit, Spieler an andere zu schicken.' },
   { neu: 1, v: 'merk', sel: () => '#tpBox', t: 'Tourenplaner', x: 'Er schlägt dir die besten Tage vor, um viele interessante Spieler mit wenig Fahrt zu sehen. Eine Tour kannst du in den Kalender übernehmen oder als Route in Google Maps öffnen.' },
   { neu: 1, v: 'staefa', pre: tourSub('training'), sel: () => '#zsSub [data-zsub="training"]', t: 'Training und Belastung', x: 'Nach der Anmeldung trägst du hier die Trainingszeiten der Teams ein. Trainiert jemand an einem Tag mit einem anderen Team, passt du das beim Spieler an. Darunter siehst du, wer viele Spiele und wenig freie Tage hat.' },
+  { neu: 2, v: 'merk', sel: () => '#prBox', t: 'Probetraining', x: 'Nach der Anmeldung begleitest du hier Spieler vom ersten Interesse bis zum Entscheid. Wählst du ein Team, schlägt die Website seine nächsten Trainings vor. Bei einer Zusage legt sie direkt die Akte an.' },
+  { neu: 2, v: 'staefa', sel: () => (lsGet('scouting.zsub', '') && $('#zsAus') && !$('#zsAus').hidden ? '#zsAus' : '#zsSub'), t: 'Verletzt oder abwesend', x: 'In der Akte trägst du ein, wer bis wann fehlt. Danach siehst du es hier oben, in der Spielerliste, im Kaderplaner und bei der Belastung.' },
   { neu: 1, v: 'staefa', pre: tourSub('kader'), sel: () => '#zsSub [data-zsub="kader"]', t: 'Kaderplaner', x: 'Teile die Spieler für diese und die nächsten Saisons auf die Positionen ein. Du siehst sofort, wo jemand fehlt und wer von deiner Merkliste passen würde.' },
+  { neu: 2, v: 'staefa', pre: tourSub('kader'), sel: () => '#zsKader .card:nth-of-type(2)', t: 'Kader-Ausblick', x: 'Diese Tabelle rechnet drei Saisons voraus: Wie viele eigene Spieler habt ihr auf jeder Position? Darunter steht, wen du suchen solltest und wer von deiner Merkliste passt.' },
 ];
 state.tour = -1;
 function tourShow(i) {
@@ -5348,7 +5385,7 @@ function tourShow(i) {
   box.hidden = false; $('#tourNext').focus();
 }
 function tourStart() { if (state.view !== 'spieler') setView('spieler'); if (!rows(data()).length) return; if (!isDocked()) closeDetail(); state.tourL = TOUR; tourShow(0); }
-function tourMaybe() { const kennt = lsGet('scouting.tour', false); if (state.tourAsked || (kennt && lsGet('scouting.tourneu', 0) >= TOUR_NEU) || !rows(data()).length || state.view !== 'spieler' || (state.open && !isDocked())) return; state.tourAsked = true; setTimeout(() => { if ((!state.open || isDocked()) && state.view === 'spieler') { state.tourL = kennt ? TOUR.filter((s) => s.neu) : TOUR; tourShow(0); } }, 600); }
+function tourMaybe() { const kennt = lsGet('scouting.tour', false); if (state.tourAsked || (kennt && lsGet('scouting.tourneu', 0) >= TOUR_NEU) || !rows(data()).length || state.view !== 'spieler' || (state.open && !isDocked())) return; state.tourAsked = true; setTimeout(() => { if ((!state.open || isDocked()) && state.view === 'spieler') { state.tourL = kennt ? TOUR.filter((s) => s.neu > lsGet('scouting.tourneu', 0)) : TOUR; tourShow(0); } }, 600); }
 $('#tour').addEventListener('click', (e) => { if (e.target.closest('#tourNext')) tourShow(state.tour + 1); else if (e.target.closest('#tourBack')) tourShow(state.tour - 1); else if (e.target.closest('#tourClose')) tourShow(-1); });
 $('#helpBtn').onclick = tourStart;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.tour >= 0) tourShow(-1); });
@@ -5739,7 +5776,7 @@ $('#askEx').addEventListener('click', (e) => { const b = e.target.closest('butto
 
 /* ---------- Belastung: wie viele Spiele hatten die eigenen Spieler kurz hintereinander? ---------- */
 const nx7 = (d, team) => (team ? nextGames(d, new Set([team]), 8) : []);
-function blData(d) {
+function blData(d) { const aus = auMap();
   const c = trCtx(d), mo = trMontag(), { players } = staefaPlayers(d), ids = new Set(players.map((p) => p.id)), now = refNow(), G = new Map(), lim = lsGet('scouting.belastung', 3), idx = index(d);
   for (const r of rows(d)) { if (r.skipF || !ids.has(r.playerId)) continue; const g = d.games[r.gameId]; if (!g || !inSeason(d, g, '')) continue; if (!G.has(r.playerId)) G.set(r.playerId, new Map()); G.get(r.playerId).set(g.gameId, { t: new Date(g.date).getTime(), team: String(r.teamId), liga: ligaKey(d.groups[g.groupId] || { name: '' }) }); }
   return players.map((p) => {
@@ -5748,17 +5785,17 @@ function blData(d) {
     const nx = nextGames(d, teams, 14), nah = nx.filter((f, i) => i && new Date(f.date) - new Date(nx[i - 1].date) < 24 * 36e5).length;
     const a = state.zs.akten[p.id], W = trWeek(c, p.id, mo), S = W.flatMap((x) => x.L), plan = S.length > 0, tr = plan ? W.filter((x) => x.L.length).length : a ? tageSet(a.trainingstage).size : 0, h = S.reduce((s, x) => s + trMinuten(x), 0) / 60;
     // Freie Tage in den nächsten 7 Tagen: weder Training noch Spiel des Stammteams
-    const base = trBase(c, p.id), sp7 = new Set(nx7(d, base).map((f) => isoTag(f.date))), frei = plan ? [1, 2, 3, 4, 5, 6, 7].filter((i) => { const t = now + i * 864e5; return !trDay(c, p.id, t).length && !sp7.has(isoTag(t)); }).length : null;
+    const base = trBase(c, p.id), sp7 = new Set(nx7(d, base).map((f) => isoTag(f.date))), frei = plan ? [1, 2, 3, 4, 5, 6, 7].filter((i) => { const t = now + i * 864e5; return !!auAm(aus.get(p.id), isoTag(t)) || (!trDay(c, p.id, t).length && !sp7.has(isoTag(t))); }).length : null;
     const why = []; if (max7 >= lim) why.push(max7 + ' Spiele innert 7 Tagen'); if (eng) why.push(eng + '× zwei Spiele innert 24 Stunden'); if (tr >= 6) why.push('Training an ' + tr + ' Tagen pro Woche'); if (frei === 0) why.push('kein freier Tag in den nächsten 7 Tagen'); if (nah && teams.size > 1) why.push('in den nächsten 2 Wochen ' + nah + '× zwei Ansetzungen innert 24 Stunden');
-    return { ...p, n28: L.length, max7, eng, teams: [...new Set(all.map((x) => x.liga))], nTeams: teams.size, tr, trn: plan ? S.length : null, h, frei, why, lv: max7 > lim || (max7 >= lim && (eng || tr >= 5 || frei === 0)) ? 2 : why.length ? 1 : 0 };
+    return { ...p, aus: auBadge(aus.get(p.id)), n28: L.length, max7, eng, teams: [...new Set(all.map((x) => x.liga))], nTeams: teams.size, tr, trn: plan ? S.length : null, h, frei, why, lv: max7 > lim || (max7 >= lim && (eng || tr >= 5 || frei === 0)) ? 2 : why.length ? 1 : 0 };
   }).sort((a, b) => b.lv - a.lv || b.max7 - a.max7 || b.n28 - a.n28 || fullName(a.name).localeCompare(fullName(b.name), 'de'));
 }
 function renderBl() {
   const d = data(), L = blData(d), hot = L.filter((p) => p.lv), lim = lsGet('scouting.belastung', 3), show = state.blAll ? L : hot;
   $('#blSum').innerHTML = 'Belastung im Blick <span class="badge">' + (hot.length || '') + '</span>';
   $('#blBody').innerHTML = '<div class="row" style="margin:10px 0"><label class="small" style="display:flex;gap:8px;align-items:center">Hinweis ab <select id="blLim" style="width:auto">' + [2, 3, 4].map((n) => '<option' + (n === lim ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> Spielen innert 7 Tagen</label><button class="btn secondary" id="blAll">' + (state.blAll ? 'Nur Hinweise zeigen' : 'Alle ' + L.length + ' Spieler zeigen') + '</button></div>' +
-    (show.length ? '<div class="tablewrap" style="max-height:420px"><table><thead><tr>' + ['Spieler', 'Hinweis', 'Spiele, letzte 28 Tage', 'Höchstens in 7 Tagen', 'Teams', 'Trainings pro Woche', 'Freie Tage, nächste 7'].map((t, i) => '<th class="' + (i < 2 ? 'left' : '') + (i ? '' : ' name') + '">' + t + '</th>').join('') + '</tr></thead><tbody>' + show.map((p) => { const s = splitName(p.name); return '<tr data-blp="' + p.id + '" data-role="' + (p.G.games > p.F.games ? 'G' : 'F') + '"><td class="name"><button class="namebtn"><b>' + esc(s.sur) + '</b> ' + esc(s.first) + '</button><span class="team" style="margin-left:0">' + esc((p.year ? p.year + ', ' : '') + p.teams.join(', ')) + '</span></td><td class="left" style="white-space:normal;min-width:200px"><span class="bl bl' + p.lv + '">' + ['unauffällig', 'beobachten', 'hoch'][p.lv] + '</span> <span class="small">' + esc(p.why.join(', ')) + '</span></td><td data-l="28 Tage">' + p.n28 + '</td><td data-l="in 7 Tagen">' + p.max7 + '</td><td data-l="Teams">' + p.nTeams + '</td><td data-l="Trainings">' + (p.trn == null ? p.tr || '–' : p.trn + ' (' + nf(p.h, 1) + ' h)') + '</td><td data-l="freie Tage">' + (p.frei == null ? '–' : p.frei) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p>Zurzeit fällt niemand auf.</p>') +
-    '<p class="small muted" style="margin:10px 0 0">Gezählt werden Spiele, in denen der Spieler im Spielbericht steht. Wie lange er gespielt hat, liefert handball.ch nicht. Freie Tage sind Tage ohne Training und ohne Spiel des Stammteams. Ferien und Ausfälle kennt das Tool nicht. Die Grenzen sind Faustregeln als Anstoss für ein Gespräch, keine medizinische Beurteilung.</p>';
+    (show.length ? '<div class="tablewrap" style="max-height:420px"><table><thead><tr>' + ['Spieler', 'Hinweis', 'Spiele, letzte 28 Tage', 'Höchstens in 7 Tagen', 'Teams', 'Trainings pro Woche', 'Freie Tage, nächste 7'].map((t, i) => '<th class="' + (i < 2 ? 'left' : '') + (i ? '' : ' name') + '">' + t + '</th>').join('') + '</tr></thead><tbody>' + show.map((p) => { const s = splitName(p.name); return '<tr data-blp="' + p.id + '" data-role="' + (p.G.games > p.F.games ? 'G' : 'F') + '"><td class="name"><button class="namebtn"><b>' + esc(s.sur) + '</b> ' + esc(s.first) + '</button><span class="team" style="margin-left:0">' + esc((p.year ? p.year + ', ' : '') + p.teams.join(', ')) + '</span></td><td class="left" style="white-space:normal;min-width:200px">' + (p.aus ? p.aus + ' ' : '') + '<span class="bl bl' + p.lv + '">' + ['unauffällig', 'beobachten', 'hoch'][p.lv] + '</span> <span class="small">' + esc(p.why.join(', ')) + '</span></td><td data-l="28 Tage">' + p.n28 + '</td><td data-l="in 7 Tagen">' + p.max7 + '</td><td data-l="Teams">' + p.nTeams + '</td><td data-l="Trainings">' + (p.trn == null ? p.tr || '–' : p.trn + ' (' + nf(p.h, 1) + ' h)') + '</td><td data-l="freie Tage">' + (p.frei == null ? '–' : p.frei) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p>Zurzeit fällt niemand auf.</p>') +
+    '<p class="small muted" style="margin:10px 0 0">Gezählt werden Spiele, in denen der Spieler im Spielbericht steht. Wie lange er gespielt hat, liefert handball.ch nicht. Freie Tage sind Tage ohne Training und ohne Spiel des Stammteams. Wer als verletzt oder abwesend eingetragen ist, hat an diesen Tagen frei. Die Grenzen sind Faustregeln als Anstoss für ein Gespräch, keine medizinische Beurteilung.</p>';
 }
 $('#blBox').addEventListener('click', (e) => { if (e.target.id === 'blAll') { state.blAll = !state.blAll; return renderBl(); } const tr = e.target.closest('[data-blp]'); if (tr) openDetail(Number(tr.dataset.blp), tr.dataset.role); });
 $('#blBox').addEventListener('change', (e) => { if (e.target.id === 'blLim') { lsSet('scouting.belastung', Number(e.target.value)); renderBl(); } });
@@ -5785,6 +5822,11 @@ Object.assign(MEM, {
     const g = Object.values(d.games).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 2); let k = 0;
     for (const x of g) for (const p of wsRoster(d, x.homeTeamId, 'F').slice(0, 3)) { k++; add('beobachtung', p.id, { name: p.name, rolle: 'F', year: (d.players[p.id] || {}).year || 0, team: x.homeName, spiel: x.homeName + ' – ' + x.awayName, game_id: x.gameId, datum: String(x.date).slice(0, 10), tech: 2 + (k % 3), takt: 1 + (k % 4), gr: 2 + (k % 2), br: 3, alter: 2 + (k % 3), notiz: k % 2 ? 'Gutes Auge für den Kreis, arbeitet in der Abwehr mit.' : '' }, k % 2 ? '' : 'Demo-Nutzer'); }
     if (P[0]) { add('ziel', P[0].id, { bereich: 'Technik', ziel: 'Sprungwurf aus dem Rückraum verbessern', weg: 'Zweimal pro Woche 20 Würfe nach dem Training', messung: 'Wurfquote über 50 %', bis: '2027-02-28', stand: 'dran' }); add('ziel', P[0].id, { bereich: 'Athletik', ziel: 'Rumpfkraft aufbauen', weg: 'Kraftplan, dreimal pro Woche', messung: 'Test im Frühling', bis: '2027-04-30', stand: 'offen' }); add('gespraech', P[0].id, { datum: '2026-10-20', dabei: 'Spieler, Eltern, Trainer', gut: 'Einsatz und Lernwille', arbeit: 'Ruhe im Abschluss', braucht: 'Rückmeldung nach jedem Spiel', naechstes: '2027-01-20' }); }
+    // Für Zeitachse, Ausfälle und Probetraining: ein Spieler mit Verlauf, zwei Ausfälle, vier Kandidaten
+    const tg = (n) => isoTag(refNow() + n * 864e5); if (P[0]) { [[-75, 2, 1], [-40, 2, 2], [-12, 3, 3]].forEach(([n, a, b]) => add('beobachtung', P[0].id, { name: P[0].name, rolle: 'F', year: P[0].year || 0, team: 'Handball Stäfa', spiel: '', datum: tg(n), tech: a, takt: b, gr: 3, br: 2, alter: 3, notiz: '' })); add('ausfall', P[0].id, { grund: 'verletzt', von: tg(-34), bis: tg(-20) }); }
+    if (P[1]) add('ausfall', P[1].id, { grund: 'verletzt', von: tg(-6), bis: tg(21) }); if (P[2]) add('ausfall', P[2].id, { grund: 'ferien', von: tg(-1), bis: tg(5) });
+    const own = new Set(P.map((p) => p.id)), fremd = [...zsAllPlayers(d).values()].filter((p) => !own.has(p.id) && allPlayers('F').has(p.id)).slice(0, 5);
+    [{ stufe: 'interesse', seit: tg(-200) }, { stufe: 'kontakt', seit: tg(-20) }, { stufe: 'eingeladen', team: (T[0] || {}).id || '', datum: tg(6), von: '18:00', bis: '19:30', seit: tg(-3) }, { stufe: 'war', datum: tg(-4), eindruck: 'Schnell im Kopf, wurde vom Team gut aufgenommen.', seit: tg(-4) }, { stufe: 'entscheid', entscheid: 'spaeter', wieder: tg(-1), seit: tg(-120) }].forEach((x, i) => { const p = fremd[i]; if (p) add('probe', p.id, { name: p.name, rolle: 'F', year: (d.players[p.id] || {}).year || 0, verein: p.team, wer: 'Trainer A', team: '', datum: '', von: '', bis: '', eindruck: '', entscheid: '', wieder: '', ...x }); });
     return m.ex;
   },
   async exAll() { return [...MEM.exStore().values()].map((r) => JSON.parse(JSON.stringify(r))); },
@@ -5834,8 +5876,10 @@ async function exFlush(quiet) {
 function exShow(force) {
   const a = document.activeElement, tippt = !force && a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   document.querySelectorAll('[data-exnote]').forEach((e) => { e.innerHTML = exNote(); }); if (tippt) return;
-  if (state.view === 'halle') renderHalle(); else if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub();
-  if (state.open && !$('#drawer').hidden && (state.open.plan != null || (state.open.id != null && a !== $('#dNote')))) renderDrawer();
+  prPunkt(); if (state.view === 'merk') renderPr();
+  if (state.view === 'halle') renderHalle(); else if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderStaefa();
+  if (state.zs.open) { renderAkAus(); renderAkTrain(); akDirty(); }
+  if (state.open && !$('#drawer').hidden && (state.open.plan != null || state.open.probe || (state.open.id != null && a !== $('#dNote')))) renderDrawer();
 }
 function exNote() {
   const x = state.ex, n = state.demo ? 0 : x.queue.length, mode = zsMode(), w = n === 1 ? '1 Eintrag wartet' : n + ' Einträge warten';
@@ -5881,6 +5925,33 @@ function trDay(c, pid, t) {
 const trMinuten = (s) => { const p = (x) => { const m = /^(\d+):(\d+)/.exec(x || ''); return m ? +m[1] * 60 + +m[2] : 0; }; return Math.max(0, p(s.bis) - p(s.von)); };
 const trMontag = () => { const t = new Date(refNow()); t.setHours(12, 0, 0, 0); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return t.getTime(); };
 const trWeek = (c, pid, mo) => TAGE.map((tag, i) => { const t = mo + i * 864e5; return { tag, t, L: trDay(c, pid, t) }; });
+// Trainingstage für Listen und Akte: normale Woche ohne Ausnahmen an einzelnen Daten, sonst die früher angekreuzten Tage
+function trTage(c, pid, akte) {
+  const base = trBase(c, pid), A = c.A.filter((a) => a.player_id === pid && a.daten.modus !== 'stamm' && !a.daten.datum), alt = String((akte && akte.trainingstage) || '').trim();
+  if (!A.length && !(base && c.T.some((x) => String(x.daten.team) === base))) return { tage: alt, zeiten: '' };
+  const W = trWeek({ ...c, A: c.A.filter((a) => a.player_id === pid && !a.daten.datum) }, pid, trMontag()).filter((x) => x.L.length);
+  return { tage: W.map((x) => x.tag).join(', '), zeiten: W.map((x) => x.tag + ' ' + x.L.map((s) => trZeit(s.von) + '–' + trZeit(s.bis)).join(' und ')).join(', ') };
+}
+const trWochenForm = (c, pid, T, knopf) => '<form class="trwoche" data-pid="' + pid + '" data-key="w' + pid + '">' + TAGE.map((g) => trRow(c, pid, g, T)).join('') + '<div class="row" style="margin-top:4px">' + (knopf ? '<button class="btn" type="submit">Wochenplan speichern</button>' : '') + '<span class="msg" aria-live="polite"></span></div></form>';
+const trStammPut = (pid, team) => { const alt = exRows('tspieler').find((a) => a.player_id === pid && a.daten.modus === 'stamm'); return exPut('tspieler', pid, { modus: 'stamm', team }, alt && alt.id); };
+// Zeiten des gewählten Teams vorschlagen
+function trWieChange(t) {
+  const r = t.closest('.trp'), c = trCtx(data()), team = t.value === '' ? trBase(c, Number(t.form.dataset.pid)) : t.value.split('|')[1], z = t.value === 'frei' ? {} : ((trOf(c, team, r.dataset.tag)[0] || {}).daten || {});
+  for (const k of ['von', 'bis']) { const i = r.querySelector('[name=' + k + ']'); i.disabled = t.value === 'frei'; i.value = trZeit(z[k]); }
+}
+// Was muss gespeichert werden? null = eine Eingabe stimmt nicht
+function trWocheTun(f) {
+  const tun = [], c = trCtx(data()), v = (r, n) => r.querySelector('[name=' + n + ']').value, pid = Number(f.dataset.pid), base = trBase(c, pid), nein = (t) => { trFehler(f, t); return null; };
+  for (const r of f.querySelectorAll('.trp')) {
+    const tag = r.dataset.tag, id = r.dataset.id, wie = v(r, 'wie'), von = wie === 'frei' ? '' : v(r, 'von'), bis = wie === 'frei' ? '' : v(r, 'bis'); if ([wie, von, bis].join('#') === r.dataset.alt) continue;
+    let [modus, team] = wie === '' ? ['', base] : wie === 'frei' ? ['frei', ''] : wie.split('|'); const z = ((trOf(c, team, tag)[0] || {}).daten || {}), gleich = trZeit(z.von) === von && trZeit(z.bis) === bis;
+    if ((von || bis) && !(von && bis > von)) return nein(tag + ': «Bis» muss nach «Von» liegen.');
+    if (modus && modus !== 'frei' && !von) return nein(tag + ': Trage Von und Bis ein.');
+    if (modus === '') { if (gleich) { if (id) tun.push(() => exDel(id)); continue; } modus = von ? 'statt' : 'frei'; } // eigene Zeiten beim eigenen Team, leer = kein Training
+    const a = modus === 'frei' ? { modus, tag } : { modus, tag, team, von: gleich ? '' : von, bis: gleich ? '' : bis }; tun.push(() => exPut('tspieler', pid, a, id || undefined));
+  }
+  return tun;
+}
 state.tr = { pid: null, modus: 'statt' };
 function trPeople(d) { const P = staefaPlayers(d).players.map((p) => ({ id: p.id, name: p.name })), seen = new Set(P.map((p) => String(p.id))); for (const a of Object.values(state.zs.akten)) if (!seen.has(String(a.player_id)) && zsZusatz(d, a)) P.push({ id: a.player_id, name: a.name || 'Spieler ' + a.player_id }); return P.sort((a, b) => fullName(a.name).localeCompare(fullName(b.name), 'de')); }
 const trZeit = (s) => String(s || '').slice(0, 5);
@@ -5905,7 +5976,7 @@ function renderTrain() {
   if (p) {
     const W = trWeek(c, pid, trMontag()), all = W.flatMap((x) => x.L), inZeile = new Set(TAGE.map((g) => (trAdj(c, pid, g) || {}).id)), A = c.A.filter((a) => a.player_id === pid && a.daten.modus !== 'stamm' && !inZeile.has(a.id)), base = trBase(c, pid), MT = { statt: 'statt dem eigenen Team mit', zusatz: 'zusätzlich mit', frei: 'kein Training' };
     h += wegBar(pid, '') + '<div class="field" style="max-width:360px;margin-top:12px"><label for="trStamm">Trainiert normalerweise mit</label><select id="trStamm">' + opts([['', 'keinem Team'], ...T.map((t) => [t.id, t.label])], base) + '</select></div>' +
-      '<h4 class="trh">Jede Woche</h4><form id="trWoche" data-key="w' + pid + '">' + TAGE.map((g) => trRow(c, pid, g, T)).join('') + '<div class="row" style="margin-top:4px"><button class="btn" type="submit">Wochenplan speichern</button><span class="msg" aria-live="polite"></span></div></form>' +
+      ((b) => (b ? '<p style="margin:12px 0 0">' + b + '</p>' : ''))(auBadge(auMap().get(pid))) + '<h4 class="trh">Jede Woche</h4>' + trWochenForm(c, pid, T, true) +
       '<h4 class="trh">Diese Woche</h4><p class="small muted" style="margin:0 0 6px">' + all.length + (all.length === 1 ? ' Training' : ' Trainings') + ', ' + nf(all.reduce((s, x) => s + trMinuten(x), 0) / 60, 1) + ' Stunden. Gelb ist, was von seinem Team abweicht.</p><div class="trweek">' + W.map((x) => '<div><b>' + x.tag + '</b>' + (x.L.length ? x.L.map((s) => '<span class="' + (s.neu ? 'neu' : '') + '">' + esc(s.von) + '–' + esc(s.bis) + '<br>' + esc(lab.get(String(s.team)) || 'eigenes Training') + '</span>').join('') : '<i>frei</i>') + '</div>').join('') + '</div>' +
       '<details class="trnur"' + (tr.nur ? ' open' : '') + '><summary>Ausnahme an einem einzelnen Datum</summary><form id="trAdj" class="talfilters" style="margin-top:8px"><div class="field"><label for="trDatum">Datum</label><input type="date" id="trDatum" value="' + esc(tr.datum || isoTag(refNow())) + '"></div>' +
       '<div class="field"><label for="trModus">Was ändert sich?</label><select id="trModus">' + opts([['statt', 'Trainiert stattdessen mit …'], ['zusatz', 'Trainiert zusätzlich mit …'], ['frei', 'Hat frei']], tr.modus) + '</select></div>' + (tr.modus === 'frei' ? '' : '<div class="field"><label for="trTeam">Team</label><select id="trTeam">' + opts([...T.map((t) => [t.id, t.label]), ['', 'eigenes Training']], tr.team == null ? (T.find((t) => t.id !== base) || {}).id : tr.team) + '</select></div><div class="field"><label for="trVon">Von (freiwillig)</label><input type="time" id="trVon"></div><div class="field"><label for="trBis">Bis (freiwillig)</label><input type="time" id="trBis"></div>') +
@@ -5929,12 +6000,9 @@ $('#zsTrain').addEventListener('input', (e) => {
 });
 $('#zsTrain').addEventListener('change', (e) => {
   const t = e.target, tr = state.tr;
-  if (t.name === 'wie') { // Zeiten des gewählten Teams vorschlagen
-    const r = t.closest('.trp'), c = trCtx(data()), team = t.value === '' ? trBase(c, tr.pid) : t.value.split('|')[1], z = t.value === 'frei' ? {} : ((trOf(c, team, r.dataset.tag)[0] || {}).daten || {});
-    for (const k of ['von', 'bis']) { const i = r.querySelector('[name=' + k + ']'); i.disabled = t.value === 'frei'; i.value = trZeit(z[k]); } return;
-  }
+  if (t.name === 'wie') return trWieChange(t);
   if (t.id === 'trP') { tr.pid = t.value ? Number(t.value) : null; tr.team = null; } else if (t.id === 'trModus') tr.modus = t.value; else if (t.id === 'trTeam') { tr.team = t.value; return; } else if (t.id === 'trDatum') { tr.datum = t.value; return; }
-  else if (t.id === 'trStamm') { const alt = exRows('tspieler').find((a) => a.player_id === tr.pid && a.daten.modus === 'stamm'), w = $('#trWoche'); if (w) delete w.dataset.dirty; return exPut('tspieler', tr.pid, { modus: 'stamm', team: t.value }, alt && alt.id); } else return;
+  else if (t.id === 'trStamm') { const w = $('#trBody form.trwoche'); if (w) delete w.dataset.dirty; return trStammPut(tr.pid, t.value); } else return;
   renderTrain(); const n = $('#' + t.id); if (n) n.focus();
 });
 $('#zsTrain').addEventListener('submit', async (e) => {
@@ -5949,18 +6017,7 @@ $('#zsTrain').addEventListener('submit', async (e) => {
     }
     const de = f.closest('details'); await fertig(); if (de) { const n = document.querySelector('form[data-key="' + f.dataset.key + '"]'); if (n) n.closest('details').open = true; } return;
   }
-  if (f.id === 'trWoche') {
-    const pid = state.tr.pid, base = trBase(c, pid);
-    for (const r of f.querySelectorAll('.trp')) {
-      const tag = r.dataset.tag, id = r.dataset.id, wie = v(r, 'wie'), von = wie === 'frei' ? '' : v(r, 'von'), bis = wie === 'frei' ? '' : v(r, 'bis'); if ([wie, von, bis].join('#') === r.dataset.alt) continue;
-      let [modus, team] = wie === '' ? ['', base] : wie === 'frei' ? ['frei', ''] : wie.split('|'); const z = ((trOf(c, team, tag)[0] || {}).daten || {}), gleich = trZeit(z.von) === von && trZeit(z.bis) === bis;
-      if ((von || bis) && !(von && bis > von)) return trFehler(f, tag + ': «Bis» muss nach «Von» liegen.');
-      if (modus && modus !== 'frei' && !von) return trFehler(f, tag + ': Trage Von und Bis ein.');
-      if (modus === '') { if (gleich) { if (id) tun.push(() => exDel(id)); continue; } modus = von ? 'statt' : 'frei'; } // eigene Zeiten beim eigenen Team, leer = kein Training
-      const a = modus === 'frei' ? { modus, tag } : { modus, tag, team, von: gleich ? '' : von, bis: gleich ? '' : bis }; tun.push(() => exPut('tspieler', pid, a, id || undefined));
-    }
-    return fertig();
-  }
+  if (f.classList.contains('trwoche')) { const L = trWocheTun(f); if (!L) return; tun.push(...L); return fertig(); }
   if (f.id === 'trAdj') {
     const tr = state.tr, w = (id) => ($('#' + id) || {}).value || '', m = $('#trMsg'), a = { modus: tr.modus, datum: w('trDatum') }; m.className = 'msg err';
     if (!a.datum) { m.textContent = 'Wähle ein Datum.'; return; } a.tag = wTag(a.datum + 'T12:00:00');
@@ -5989,9 +6046,9 @@ $('#zsSub').addEventListener('click', (e) => { const b = e.target.closest('[data
 const KA_POS = [['Torhüter', 2], ['Flügel links', 2], ['Rückraum links', 2], ['Rückraum mitte', 2], ['Rückraum rechts', 2], ['Flügel rechts', 2], ['Kreis', 2]];
 state.ka = { off: 1, cat: 17, ...lsGet('scouting.kader', {}) };
 function kaPos(s) { s = norm(s || ''); const L = /link/.test(s), R = /recht/.test(s); return /torh|goal|keeper|torwart/.test(s) ? 'Torhüter' : /kreis|pivot/.test(s) ? 'Kreis' : /flugel|aussen/.test(s) ? (L ? 'Flügel links' : R ? 'Flügel rechts' : '') : /mitte|spielmacher/.test(s) ? 'Rückraum mitte' : /ruckraum|aufbau|halb/.test(s) ? (L ? 'Rückraum links' : R ? 'Rückraum rechts' : '') : ''; }
-function kaData(d) {
-  const ka = state.ka, y0 = parseInt(curSeason(d), 10) || new Date(refNow()).getFullYear(), y = y0 + ka.off, saison = y + '/' + String(y + 1).slice(-2), passt = (j) => !!j && natCat(j, saison) === ka.cat;
-  const placed = exRows('kader').filter((r) => r.daten.saison === saison && r.daten.team === ka.cat), drin = new Set(placed.map((r) => String(r.player_id)));
+function kaData(d, off = state.ka.off) {
+  const ka = state.ka, y0 = parseInt(curSeason(d), 10) || new Date(refNow()).getFullYear(), y = y0 + off, saison = y + '/' + String(y + 1).slice(-2), passt = (j) => !!j && natCat(j, saison) === ka.cat;
+  const placed = exRows('kader').filter((r) => r.daten.saison === saison && r.daten.team === ka.cat), drin = new Set(exRows('kader').filter((r) => r.daten.saison === saison).map((r) => String(r.player_id)));
   const ext = Object.values(state.zs.akten).filter((a) => zsZusatz(d, a)), own = [...staefaPlayers(d).players.map((p) => ({ id: p.id, name: p.name, year: p.year, tw: p.G.games > p.F.games, pos: kaPos((state.zs.akten[p.id] || {}).position || p.pos) })), ...ext.map((a) => ({ id: a.player_id, name: a.name || 'Spieler ' + a.player_id, year: (d.players[a.player_id] || {}).year || zsYearFromNote(a), pos: kaPos(a.position || (d.players[a.player_id] || {}).position) }))].filter((p, i, A) => A.findIndex((q) => q.id === p.id) === i);
   for (const p of own) { if (!p.pos && p.tw) p.pos = 'Torhüter'; const u = upSummary(d, p.id); p.hoch = !passt(p.year) && !!u && natCat(p.year, saison) < ka.cat && u.cat >= ka.cat; }
   const ids = new Set(own.map((p) => String(p.id))), pool = own.filter((p) => !drin.has(String(p.id)) && (passt(p.year) || p.hoch)).sort((a, b) => a.year - b.year || fullName(a.name).localeCompare(fullName(b.name), 'de'));
@@ -5999,11 +6056,11 @@ function kaData(d) {
   return { saison, y0, placed, pool, merk, byId: new Map([...own, ...merk].map((p) => [String(p.id), p])) };
 }
 function renderKader() {
-  const d = data(), ka = state.ka, K = kaData(d), cats = [...new Set([...trTeams(d).map((t) => t.cat).filter((c) => c != null), 15, 17, 19, 99])].sort((a, b) => a - b), n = (pos) => K.placed.filter((r) => r.daten.pos === pos);
+  const d = data(), ka = state.ka, K = kaData(d), cats = [...new Set([...trTeams(d).map((t) => t.cat).filter((c) => c != null), 15, 17, 19, 99])].sort((a, b) => a - b), n = (pos) => K.placed.filter((r) => r.daten.pos === pos), aus = auMap();
   const sel = (id, cur, first) => '<select data-kapos="' + id + '" aria-label="Position">' + opts([['', first], ...KA_POS.map(([p]) => [p, p])], cur) + '</select>', luecken = KA_POS.filter(([p, soll]) => n(p).length < soll);
   let h = '<div class="card"><h3>Kaderplaner</h3><div class="talfilters"><div class="field"><label for="kaS">Saison</label><select id="kaS">' + opts([0, 1, 2, 3].map((o) => [o, (K.y0 + o) + '/' + String(K.y0 + o + 1).slice(-2) + (o ? '' : ' (jetzt)')]), ka.off) + '</select></div><div class="field"><label for="kaC">Team</label><select id="kaC">' + opts(cats.map((c) => [c, catLabel(c)]), ka.cat) + '</select></div><div style="align-self:end"><button class="btn" data-kaauto' + (K.pool.some((p) => p.pos) ? '' : ' disabled') + '>Vorschlag einsetzen</button></div></div><p class="small muted" style="margin:8px 0 0">«Vorschlag einsetzen» setzt alle eigenen Spieler mit passendem Jahrgang auf ihre Position aus der Akte. Danach passt du von Hand an.</p>' +
-    '<p style="margin:10px 0 0">' + (K.placed.length ? luecken.length ? '<b>Hier fehlt jemand:</b> ' + luecken.map(([p, soll]) => esc(p) + ' (' + n(p).length + ' von ' + soll + ')').join(', ') + '.' : '<b>Jede Position ist mindestens doppelt besetzt.</b>' : 'Noch niemand eingeteilt.') + '</p></div><div class="kagrid">' +
-    KA_POS.map(([pos, soll]) => { const L = n(pos), M = K.merk.filter((p) => p.pos === pos); return '<div class="kapos' + (L.length ? '' : ' leer') + '"><h4>' + esc(pos) + ' <span class="bl bl' + (L.length >= soll ? 0 : L.length ? 1 : 2) + '">' + L.length + ' von ' + soll + '</span></h4>' + L.map((r) => { const p = K.byId.get(String(r.player_id)); return '<div class="kap"><span>' + (r.daten.ziel ? '★ ' : '') + wegName(r.player_id, r.daten.name) + ' <small class="muted">' + esc((p && p.year) || r.daten.year || '') + (r.daten.ziel ? ', Wunschspieler' : '') + '</small></span>' + sel('r:' + r.id, pos, 'Entfernen') + '</div>'; }).join('') +
+    '<p style="margin:10px 0 0"><b>Eingeteilt ' + K.saison + ':</b> ' + (K.placed.length ? luecken.length ? '<b>Hier fehlt jemand:</b> ' + luecken.map(([p, soll]) => esc(p) + ' (' + n(p).length + ' von ' + soll + ')').join(', ') + '.' : '<b>Jede Position ist mindestens doppelt besetzt.</b>' : 'Noch niemand.') + '</p></div>' + kaAusblick(d) + '<div class="kagrid">' +
+    KA_POS.map(([pos, soll]) => { const L = n(pos), M = K.merk.filter((p) => p.pos === pos); return '<div class="kapos' + (L.length ? '' : ' leer') + '"><h4>' + esc(pos) + ' <span class="bl bl' + (L.length >= soll ? 0 : L.length ? 1 : 2) + '">' + L.length + ' von ' + soll + '</span></h4>' + L.map((r) => { const p = K.byId.get(String(r.player_id)); return '<div class="kap"><span>' + (r.daten.ziel ? '★ ' : '') + wegName(r.player_id, r.daten.name) + ' <small class="muted">' + esc((p && p.year) || r.daten.year || '') + (r.daten.ziel ? ', Wunschspieler' : '') + '</small> ' + (ka.off ? '' : auBadge(aus.get(r.player_id))) + '</span>' + sel('r:' + r.id, pos, 'Entfernen') + '</div>'; }).join('') +
       (M.length ? '<p class="small muted" style="margin:8px 0 4px">Passt von der Merkliste:</p>' + M.map((p) => '<button class="kazu" data-kazu="' + p.id + '" data-pos="' + esc(pos) + '">+ ' + nameHtml(p.name) + ' <small>' + p.year + '</small></button>').join('') : '') + '</div>'; }).join('') + '</div>';
   const rest = K.merk.filter((p) => !p.pos), zeile = (p, z) => '<div class="kap"><span>' + z + wegName(p.id, p.name) + ' <small class="muted">' + p.year + (p.hoch ? ', spielt schon hoch' : '') + (p.pos ? ', ' + esc(p.pos) : '') + '</small></span>' + sel('p:' + p.id, '', 'Position wählen …') + '</div>';
   h += '<div class="card"><h3>Noch nicht eingeteilt <span class="badge">' + (K.pool.length + rest.length || '') + '</span></h3>' + (K.pool.length + rest.length ? '<div class="kapool">' + K.pool.map((p) => zeile(p, '')).join('') + rest.map((p) => zeile(p, '★ ')).join('') + '</div>' : '<p class="small muted">Alle Spieler mit passendem Jahrgang sind eingeteilt.</p>') + '<p class="small muted" style="margin:10px 0 0">Gezeigt werden Spieler, die in der Saison ' + K.saison + ' vom Jahrgang her in die ' + esc(ka.cat === 99 ? 'Aktiven' : catLabel(ka.cat)) + ' gehören, und Jüngere, die schon hochspielen. ★ steht auf deiner Merkliste.</p></div>';
@@ -6017,7 +6074,8 @@ $('#zsKader').addEventListener('change', (e) => {
   const K = kaData(data()), p = K.byId.get(id); if (p && t.value) kaPut(K, p, t.value, K.merk.includes(p));
 });
 $('#zsKader').addEventListener('click', async (e) => {
-  const z = e.target.closest('[data-kazu]'); if (z) { const K = kaData(data()), p = K.byId.get(z.dataset.kazu); if (p) kaPut(K, p, z.dataset.pos, true); return; }
+  const z = e.target.closest('[data-kazu]'); if (z) { const K = kaData(data(), z.dataset.off ? Number(z.dataset.off) : undefined), p = K.byId.get(z.dataset.kazu); if (p) kaPut(K, p, z.dataset.pos, true); return; }
+  const w = e.target.closest('[data-kazeig]'); if (w) { const k = w.dataset.kazeig; state.ka.zeig = state.ka.zeig === k ? '' : k; renderKader(); $('#zsKader [data-kazeig="' + k + '"]').focus({ preventScroll: true }); return; }
   const a = e.target.closest('[data-kaauto]'); if (a) { a.disabled = true; const K = kaData(data()); for (const p of K.pool) if (p.pos) await kaPut(K, p, p.pos); }
 });
 
@@ -6053,13 +6111,8 @@ function plDrawer() {
     '<details class="noprint pladd"><summary>Ziel hinzufügen</summary><form id="plZ"><label>Bereich<select name="bereich">' + PL_BER.map((x) => '<option>' + x + '</option>').join('') + '</select></label><label>Bis wann?<input type="date" name="bis"></label><label class="w">Ziel<input type="text" name="ziel" required autocomplete="off" placeholder="z. B. Sprungwurf aus dem Rückraum verbessern"></label><label class="w">So üben wir<input type="text" name="weg" autocomplete="off" placeholder="z. B. zweimal pro Woche 20 Würfe nach dem Training"></label><label class="w">Woran merken wir, dass es erreicht ist?<input type="text" name="messung" autocomplete="off" placeholder="z. B. Wurfquote über 50 %"></label><button class="btn">Ziel speichern</button></form></details>';
   h += h3('Gespräche') + (G.length ? G.map((r) => { const g = r.daten, z = (l, t) => (t ? '<br><b>' + l + '</b> ' + esc(t) : ''); return '<div class="plz"><div><b>' + esc(tagTxt(g.datum)) + '</b>' + (g.dabei ? ' <span class="small muted">mit ' + esc(g.dabei) + '</span>' : '') + '<span class="small">' + z('Läuft gut:', g.gut) + z('Daran arbeiten wir:', g.arbeit) + z('Das braucht er von uns:', g.braucht) + z('Nächstes Gespräch:', tagTxt(g.naechstes)) + '</span><br><span class="small muted">erfasst von ' + esc(r.erstellt_von || '') + '</span></div><div class="noprint plb"><button class="linkbtn small" data-exdel="' + r.id + '">Löschen</button></div></div>'; }).join('') : '<p class="small muted">Noch keine Gespräche.</p>') +
     '<details class="noprint pladd"><summary>Gespräch festhalten</summary><form id="plG"><label>Datum<input type="date" name="datum" required value="' + heute + '"></label><label>Nächstes Gespräch<input type="date" name="naechstes"></label><label class="w">Wer war dabei?<input type="text" name="dabei" autocomplete="off" placeholder="z. B. Spieler, Eltern, Trainer"></label><label class="w">Was läuft gut?<textarea name="gut" rows="2"></textarea></label><label class="w">Woran arbeiten wir?<textarea name="arbeit" rows="2"></textarea></label><label class="w">Was braucht er von uns?<textarea name="braucht" rows="2"></textarea></label><button class="btn">Gespräch speichern</button></form></details>';
-  // Zeitachse
-  const E = []; for (const r of Z) { E.push([r.erstellt_am, 'Ziel gesetzt', r.daten.ziel]); if (r.daten.stand === 'erreicht') E.push([r.daten.erreicht || r.geaendert_am, 'Ziel erreicht', r.daten.ziel, 1]); }
-  for (const r of G) E.push([r.daten.datum, 'Gespräch', r.daten.arbeit || r.daten.gut || '']); for (const t of T) E.push([t.datum, 'Techniktest', [t.test, t.ergebnis].filter(Boolean).join(': ')]); for (const r of B) E.push([r.daten.datum, 'Bewertung in der Halle', 'Ø ' + haAvgTxt(r.daten) + (r.daten.spiel ? ', ' + r.daten.spiel : '')]);
-  const M = new Map(); for (const r of rows(d)) { if (r.playerId !== pid || r.skipF) continue; const g = d.games[r.gameId]; if (!g || !inSeason(d, g, '')) continue; const k = isoTag(g.date).slice(0, 7), m = M.get(k) || { n: 0, tore: 0, sv: 0, sg: 0, last: '' }; m.n++; m.tore += r.goals || 0; m.sv += r.sv; m.sg += r.sg; const ds = isoTag(g.date); if (ds > m.last) m.last = ds; M.set(k, m); }
-  for (const m of M.values()) E.push([m.last, 'Spiele im Monat', m.n + (m.n === 1 ? ' Spiel' : ' Spiele') + (m.sg ? ', ' + Math.round((m.sv / m.sg) * 100) + ' % gehalten' : ', ' + m.tore + ' Tore (' + nf(m.tore / m.n, 1) + ' pro Spiel)')]);
-  E.sort((x, y) => String(y[0]).localeCompare(String(x[0])));
-  h += h3('Zeitachse') + (E.length ? '<ol class="plt">' + E.map(([t, k, x, ok]) => '<li' + (ok ? ' class="ok"' : '') + '><span class="small muted">' + esc(tagTxt(t)) + '</span><b>' + esc(k) + '</b><span>' + esc(x) + '</span></li>').join('') + '</ol>' : '<p class="small muted">Noch keine Einträge.</p>') + '<p class="small muted noprint">Techniktests trägst du in der Akte ein, Bewertungen im Reiter «Halle».</p><div class="printnote"><p class="small muted">Erstellt am ' + esc(new Date().toLocaleDateString('de-CH')) + '. Vertraulich.</p></div>';
+  const ZA = zaDaten(d, pid), E = ZA.E;
+  h += h3('Sein Weg') + zaBild(ZA) + (E.length ? '<h4 class="trh">Alles der Reihe nach</h4>' + zaListe(E) : '<p class="small muted">Noch keine Einträge.</p>') + '<p class="small muted noprint">Techniktests trägst du in der Akte ein, Bewertungen im Reiter «Halle».</p><div class="printnote"><p class="small muted">Erstellt am ' + esc(new Date().toLocaleDateString('de-CH')) + '. Vertraulich.</p></div>';
   // offene Formulare beim Neuzeichnen behalten
   const alt = $('#drawer'), offen = alt.dataset.plan === String(pid) ? [...alt.querySelectorAll('details')].map((x) => x.open) : []; alt.innerHTML = h; alt.dataset.plan = pid; alt.querySelectorAll('details').forEach((x, i) => { x.open = !!offen[i]; });
 }
@@ -6137,7 +6190,7 @@ const haGameList = (d) => { const L = haGames(d); return L.length ? L.map(({ g, 
 function haListe(d) {
   const by = new Map(), q = norm(state.ha.lq).split(/\s+/).filter(Boolean); for (const r of exRows('beobachtung')) { const k = r.player_id == null ? 'n:' + norm(r.daten.name + r.daten.team) : r.player_id; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
   const L = [...by.values()].map((B) => { B.sort((a, b) => String(b.daten.datum).localeCompare(String(a.daten.datum))); return { B, x: B[0].daten, pid: B[0].player_id, v: haMean(B.map((r) => haAvg(r.daten))) }; }).filter((o) => q.every((w) => norm(o.x.name + ' ' + fullName(o.x.name) + ' ' + o.x.team).includes(w))).sort((a, b) => (b.v || 0) - (a.v || 0));
-  return L.length ? L.map((o) => '<details class="card hal"><summary><span>' + nameHtml(o.x.name) + '<small class="muted">' + esc([o.x.year || '', o.x.team].filter(Boolean).join(', ')) + '</small></span><small class="muted">' + o.B.length + '×</small><b>' + (o.v == null ? '–' : nf(o.v, 1)) + '</b></summary>' + haBars(o.B) + '<ul class="trlist">' + o.B.map((r) => '<li><b>' + esc(tagTxt(r.daten.datum)) + '</b> Ø ' + haAvgTxt(r.daten) + (r.daten.spiel ? ', ' + esc(r.daten.spiel) : '') + (r.daten.notiz ? '<br>«' + esc(r.daten.notiz) + '»' : '') + '<br><span class="small muted">' + esc(r.erstellt_von || '') + (r.offen ? ' (noch nicht übertragen)' : '') + '</span>' + (haMein(r) ? ' <button class="linkbtn small" data-haed="' + r.id + '">Ändern</button> <button class="linkbtn small" data-exdel="' + r.id + '">Löschen</button>' : '') + '</li>').join('') + '</ul>' + (o.pid != null && zsAllPlayers(d).has(o.pid) ? '<button class="btn secondary" data-player="' + o.pid + '" data-role="' + (o.x.rolle || 'F') + '">Profil öffnen</button>' : '') + '</details>').join('') : '<p class="card">Noch keine Bewertungen.</p>';
+  return L.length ? L.map((o) => '<details class="card hal"><summary><span>' + nameHtml(o.x.name) + '<small class="muted">' + esc([o.x.year || '', o.x.team].filter(Boolean).join(', ')) + '</small></span><small class="muted">' + o.B.length + '×</small><b>' + (o.v == null ? '–' : nf(o.v, 1)) + '</b></summary>' + haBars(o.B) + '<ul class="trlist">' + o.B.map((r) => '<li><b>' + esc(tagTxt(r.daten.datum)) + '</b> Ø ' + haAvgTxt(r.daten) + (r.daten.spiel ? ', ' + esc(r.daten.spiel) : '') + (r.daten.notiz ? '<br>«' + esc(r.daten.notiz) + '»' : '') + '<br><span class="small muted">' + esc(r.erstellt_von || '') + (r.offen ? ' (noch nicht übertragen)' : '') + '</span>' + (haMein(r) ? ' <button class="linkbtn small" data-haed="' + r.id + '">Ändern</button> <button class="linkbtn small" data-exdel="' + r.id + '">Löschen</button>' : '') + '</li>').join('') + '</ul>' + (o.pid != null && zsAllPlayers(d).has(o.pid) ? '<button class="btn secondary" data-player="' + o.pid + '" data-role="' + (o.x.rolle || 'F') + '">Profil öffnen</button> ' : '') + (!prDa() || (o.pid != null && (wegOurs(d, o.pid) || prVon(o.pid))) ? '' : '<button class="btn secondary" data-prneu="' + (o.pid == null ? '' : o.pid) + '" data-bid="' + o.B[0].id + '" data-role="' + (o.x.rolle || 'F') + '">Zum Probetraining</button>') + '</details>').join('') : '<p class="card">Noch keine Bewertungen.</p>';
 }
 function renderHalle() {
   const d = data(), ha = state.ha, g = ha.game && ha.game !== 'ohne' ? haGame(d, ha.game) : null, n = new Set(exRows('beobachtung').map((r) => r.player_id == null ? r.daten.name : r.player_id)).size;
@@ -6162,10 +6215,193 @@ $('#haBody').addEventListener('click', async (e) => {
   if ((b = c('[data-exdel]'))) { if (exArm(b)) exDel(b.dataset.exdel); return; }
   if ((b = c('[data-player]'))) return openDetail(Number(b.dataset.player), b.dataset.role);
   if (c('#haCancel')) { ha.form = null; haDraft(); return renderHalle(); }
-  if (c('#haSave')) { const f = ha.form; f.b.notiz = $('#haNotiz').value.trim(); if (![f.b.tech, f.b.takt, f.b.gr, f.b.br].some(Boolean) && !f.b.notiz) { $('#haMsg').textContent = 'Gib mindestens eine Note oder schreib eine Notiz.'; return; } ha.form = null; haDraft(); await exPut('beobachtung', f.pid, f.b, f.key || undefined); window.scrollTo(0, 0); }
+  if (c('#haSave')) { const f = ha.form; f.b.notiz = $('#haNotiz').value.trim(); if (![f.b.tech, f.b.takt, f.b.gr, f.b.br].some(Boolean) && !f.b.notiz) { $('#haMsg').textContent = 'Gib mindestens eine Note oder schreib eine Notiz.'; return; } ha.form = null; haDraft(); await exPut('beobachtung', f.pid, f.b, f.key || undefined); if (f.b.probe && exRows('probe').some((r) => r.id === f.b.probe)) { setView('merk'); prOpen(f.b.probe); } window.scrollTo(0, 0); }
 });
 // Offline starten: Der Browser behält die Website, damit sie auch in einer Halle ohne Empfang aufgeht
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- Verletzt oder abwesend: nur Grund und Dauer, bewusst keine Diagnose ---------- */
+const AU_G = [['verletzt', 'Verletzt'], ['krank', 'Krank'], ['ferien', 'Ferien'], ['anderes', 'Abwesend']];
+const auMap = () => { const m = new Map(); for (const r of exRows('ausfall')) { if (!m.has(r.player_id)) m.set(r.player_id, []); m.get(r.player_id).push(r); } for (const L of m.values()) L.sort((a, b) => String(a.daten.von).localeCompare(String(b.daten.von))); return m; };
+const auAm = (L, ds) => (L || []).find((r) => r.daten.von <= ds && (!r.daten.bis || r.daten.bis >= ds));
+const auName = (x) => (AU_G.find((g) => g[0] === x.grund) || AU_G[3])[1];
+const auTxt = (x) => auName(x) + (x.bis ? ' bis ' + tagTxt(x.bis) : ', Ende offen');
+const auBadge = (L) => { const r = auAm(L, isoTag(refNow())); return r ? '<span class="bl ' + (r.daten.grund === 'ferien' ? 'bl1' : 'bl2') + '">' + esc(auTxt(r.daten)) + '</span>' : ''; };
+function renderAkAus() {
+  const o = state.zs.open, box = $('#akAus'); if (!o || !box) return; const alt = box.querySelector('form'); if (alt && alt.dataset.dirty) return;
+  const heute = isoTag(refNow()), L = (auMap().get(o.pid) || []).slice().reverse(), jetzt = auAm(L, heute), offen = L.filter((r) => !r.daten.bis || r.daten.bis >= heute), alte = L.filter((r) => !offen.includes(r));
+  const zeile = (r) => '<div class="plz"><div><b>' + esc(auName(r.daten)) + '</b> <span class="small">' + esc(tagTxt(r.daten.von)) + (r.daten.bis ? ' bis ' + esc(tagTxt(r.daten.bis)) : ', Ende offen') + '</span></div><div class="plb">' + (r === jetzt ? '<button class="btn secondary" data-auda="' + r.id + '">Ist wieder da</button>' : '') + '<button class="linkbtn small" data-audel="' + r.id + '">Löschen</button></div></div>';
+  box.innerHTML = '<div class="field"><span class="lbl">Verletzt oder abwesend</span>' + (offen.length ? offen.map(zeile).join('') : '<p class="small muted" style="margin:0">Zurzeit ist nichts eingetragen.</p>') +
+    '<details class="pladd"><summary>Ausfall eintragen</summary><form id="akAusF"><label>Grund<select name="grund">' + opts(AU_G.map(([k, l]) => [k, k === 'anderes' ? 'Anderer Grund' : l]), 'verletzt') + '</select></label><span></span><label>Fehlt ab<input type="date" name="von" required value="' + heute + '"></label><label>Bis und mit (leer = offen)<input type="date" name="bis"></label><p class="small muted w" style="margin:0">Bitte keine Diagnose eintragen. Alle angemeldeten Personen sehen, wer wie lange fehlt.</p><button class="btn">Eintragen</button><span class="msg err" aria-live="polite"></span></form>' +
+    (alte.length ? '<p class="small" style="margin:10px 0 4px"><b>Frühere Ausfälle</b></p>' + alte.map(zeile).join('') : '') + '</details></div>';
+}
+function auSubmit(f) {
+  const x = Object.fromEntries(new FormData(f)), m = f.querySelector('.msg'); if (!x.von) return; if (x.bis && x.bis < x.von) { m.textContent = '«Bis» muss nach «Ab» liegen.'; return; }
+  delete f.dataset.dirty; exPut('ausfall', state.zs.open.pid, { grund: x.grund, von: x.von, bis: x.bis || '' });
+}
+async function auClick(e) {
+  const da = e.target.closest('[data-auda]'), del = e.target.closest('[data-audel]');
+  if (del) { if (exArm(del)) await exDel(del.dataset.audel); return true; }
+  if (da) { const r = exRows('ausfall').find((x) => x.id === da.dataset.auda), t = new Date(refNow()); t.setDate(t.getDate() - 1); const g = isoTag(t); if (r) { if (g < r.daten.von) await exDel(r.id); else await exPut('ausfall', r.player_id, { ...r.daten, bis: g }, r.id); } return true; }
+  return false;
+}
+// Wer fehlt gerade? Steht über allen Unterseiten der Spielerübersicht
+function renderAus() {
+  const d = data(), M = auMap(), heute = isoTag(refNow()), P = trPeople(d), L = P.map((p) => ({ p, r: auAm(M.get(p.id), heute) })).filter((x) => x.r).sort((a, b) => String(a.r.daten.bis || '9').localeCompare(String(b.r.daten.bis || '9')));
+  $('#zsAus').hidden = !L.length; $('#zsAus').innerHTML = L.length ? '<b>Zurzeit ' + (L.length === 1 ? 'fehlt' : 'fehlen') + ':</b> ' + L.map(({ p, r }) => '<button class="linkbtn" data-weg="akte" data-pid="' + p.id + '">' + esc(fullName(p.name)) + '</button> <span class="small">(' + esc(auTxt(r.daten)) + ')</span>').join(', ') : '';
+}
+
+/* ---------- Weg eines Spielers: Noten, Spiele, Tests und Ereignisse untereinander auf derselben Zeitachse ---------- */
+function zaDaten(d, pid) {
+  const id = String(pid), mine = (art) => exRows(art).filter((r) => String(r.player_id) === id), B = haOf(pid), T = (state.zs.tests || []).filter((t) => String(t.player_id) === id), E = [], M = new Map(), X = [];
+  for (const r of mine('ziel')) { E.push([r.erstellt_am, 'Ziel gesetzt', r.daten.ziel]); if (r.daten.stand === 'erreicht') E.push([r.daten.erreicht || r.geaendert_am, 'Ziel erreicht', r.daten.ziel, 1]); }
+  for (const r of mine('gespraech')) E.push([r.daten.datum, 'Gespräch', r.daten.arbeit || r.daten.gut || '']);
+  for (const t of T) E.push([t.datum, 'Techniktest', [t.test, t.ergebnis].filter(Boolean).join(': ')]);
+  for (const r of B) E.push([r.daten.datum, 'Bewertung in der Halle', 'Ø ' + haAvgTxt(r.daten) + (r.daten.spiel ? ', ' + r.daten.spiel : '')]);
+  for (const r of mine('ausfall')) E.push([r.daten.von, auName(r.daten), r.daten.bis ? 'bis ' + tagTxt(r.daten.bis) : 'Ende offen']);
+  for (const r of mine('probe')) if (r.daten.datum) E.push([r.daten.datum, 'Probetraining', prStand(r)]);
+  const S = rows(d).filter((r) => r.playerId === pid && !r.skipF && d.games[r.gameId]), tw = S.filter((r) => r.role === 'G' && r.sg).length > S.filter((r) => r.role === 'F').length;
+  for (const r of S) { const g = d.games[r.gameId]; if (tw ? r.role !== 'G' || !r.sg : r.role !== 'F') continue; X.push({ t: new Date(g.date).getTime(), g: r.goals || 0, sv: r.sv || 0, sg: r.sg || 0 }); }
+  X.sort((a, b) => a.t - b.t); for (const x of X) { const k = isoTag(x.t).slice(0, 7), m = M.get(k) || { n: 0, g: 0, sv: 0, sg: 0, s: 0, last: 0 }; m.n++; m.g += x.g; m.sv += x.sv; m.sg += x.sg; m.s += x.t; m.last = Math.max(m.last, x.t); M.set(k, m); }
+  const wert = (m) => (tw ? (m.sv / m.sg) * 100 : m.g / m.n), wTxt = (v) => (tw ? Math.round(v) + ' %' : nf(v, 1));
+  for (const m of M.values()) E.push([isoTag(m.last), 'Spiele im Monat', m.n + (m.n === 1 ? ' Spiel' : ' Spiele') + (tw ? ', ' + wTxt(wert(m)) + ' gehalten' : ', ' + m.g + ' Tore (' + wTxt(wert(m)) + ' pro Spiel)')]);
+  E.sort((x, y) => String(y[0]).localeCompare(String(x[0]))); return { E, M: [...M.values()], X, B, T, tw, wert, wTxt, aus: mine('ausfall') };
+}
+const zaListe = (E) => '<ol class="plt">' + E.map(([t, k, x, ok]) => '<li' + (ok ? ' class="ok"' : '') + '><span class="small muted">' + esc(tagTxt(t)) + '</span><b>' + esc(k) + '</b><span>' + esc(x) + '</span></li>').join('') + '</ol>';
+function zaBild(Z) {
+  const mitte = (s) => new Date(String(s).slice(0, 10) + 'T12:00:00').getTime(), now = refNow(), ev = Z.E.filter((e) => e[1] !== 'Spiele im Monat' && e[1] !== 'Bewertung in der Halle'), alle = [...Z.M.map((m) => m.s / m.n), ...Z.B.map((r) => mitte(r.daten.datum)), ...ev.map((e) => mitte(e[0]))].filter(Number.isFinite);
+  if (alle.length < 2) return ''; const a = Math.min(...alle), b = Math.max(now, ...alle), sp = b - a || 1, x = (t) => Math.min(100, Math.max(0, ((t - a) / sp) * 100));
+  const punkte = (P, lo, hi, txt) => { const q = P.map((p) => ({ ...p, x: x(p.t), y: Math.max(0, Math.min(1, (p.v - lo) / (hi - lo || 1))) * 100 })); return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + q.map((p) => p.x.toFixed(2) + ',' + (100 - p.y).toFixed(2)).join(' ') + '"/></svg>' + q.map((p) => '<i tabindex="0" style="left:' + p.x.toFixed(2) + '%;bottom:' + p.y.toFixed(2) + '%" title="' + esc(p.tip) + '" aria-label="' + esc(p.tip) + '"></i>').join('') + '<small class="zay" style="bottom:100%">' + txt(hi) + '</small><small class="zay" style="bottom:0">' + txt(lo) + '</small>'; };
+  const spur = (t, info, inhalt, c) => '<div class="zas' + (c || '') + '"><div class="zah"><b>' + esc(t) + '</b><span class="small">' + info + '</span></div><div class="zap">' + inhalt + '</div></div>', pfeil = (v, n, f) => f(v) + ' → <b>' + f(n) + '</b>';
+  let h = '';
+  const B = Z.B.map((r) => ({ t: mitte(r.daten.datum), v: haAvg(r.daten), tip: tagTxt(r.daten.datum) + ': Ø ' + haAvgTxt(r.daten) + (r.daten.spiel ? ', ' + r.daten.spiel : '') })).filter((p) => p.v != null).sort((p, q) => p.t - q.t), n1 = (v) => nf(v, 1);
+  if (B.length) h += spur('Note in der Halle', B.length > 1 ? 'erste und letzte: ' + pfeil(B[0].v, B[B.length - 1].v, n1) : '<b>' + n1(B[0].v) + '</b> von 4', punkte(B, 1, 4, String));
+  const P = Z.M.map((m) => ({ t: m.s / m.n, v: Z.wert(m), tip: new Date(m.last).toLocaleDateString('de-CH', { month: 'long', year: 'numeric' }) + ': ' + Z.wTxt(Z.wert(m)) + (Z.tw ? ' gehalten' : ' Tore pro Spiel') + ', ' + m.n + (m.n === 1 ? ' Spiel' : ' Spiele') }));
+  if (P.length) { const sum = (L) => L.reduce((s, y) => ({ n: s.n + 1, g: s.g + y.g, sv: s.sv + y.sv, sg: s.sg + y.sg }), { n: 0, g: 0, sv: 0, sg: 0 }), neu = Z.X.slice(-5), alt = Z.X.slice(0, -5), hi = Z.tw ? 100 : Math.max(2, Math.ceil(Math.max(...P.map((p) => p.v)))); h += spur(Z.tw ? 'Gehaltene Bälle pro Monat' : 'Tore pro Spiel, jeder Monat', alt.length >= 3 ? 'davor und letzte 5 Spiele: ' + pfeil(Z.wert(sum(alt)), Z.wert(sum(neu)), Z.wTxt) : '', punkte(P, 0, hi, (v) => (Z.tw ? v + ' %' : String(v)))); }
+  // Techniktests nur, wenn derselbe Test mehrmals gemacht wurde
+  const G = new Map(); for (const t of Z.T) { const v = num(t.ergebnis); if (v == null) continue; const k = norm(t.test); if (!G.has(k)) G.set(k, []); G.get(k).push({ t: mitte(t.datum), v, name: t.test, tip: tagTxt(t.datum) + ': ' + t.ergebnis }); }
+  for (const L of [...G.values()].filter((y) => y.length > 1).slice(0, 4)) { L.sort((p, q) => p.t - q.t); const lo = Math.min(...L.map((p) => p.v)), hi = Math.max(...L.map((p) => p.v)), f = (v) => nf(v, v % 1 ? 1 : 0); h += spur('Test: ' + L[0].name, 'erster und letzter: ' + pfeil(L[0].v, L[L.length - 1].v, f), punkte(L, lo, hi === lo ? lo + 1 : hi, f)); }
+  if (ev.length || Z.aus.length) h += spur('Ereignisse', '', Z.aus.map((r) => { const l = x(mitte(r.daten.von)), e = x(r.daten.bis ? mitte(r.daten.bis) : b); return '<u style="left:' + l.toFixed(2) + '%;width:' + Math.max(1, e - l).toFixed(2) + '%" title="' + esc(tagTxt(r.daten.von) + ': ' + auTxt(r.daten)) + '"></u>'; }).join('') + ev.filter((e) => !AU_G.some((g) => g[1] === e[1])).map((e) => '<i tabindex="0" class="' + (e[3] ? 'ok' : '') + '" style="left:' + x(mitte(e[0])).toFixed(2) + '%;bottom:50%" title="' + esc(tagTxt(e[0]) + ': ' + e[1] + (e[1] === 'Gespräch' ? '' : ', ' + e[2])) + '"></i>').join(''), ' zae');
+  const mon = []; { const t = new Date(a); t.setDate(1); t.setHours(12, 0, 0, 0); for (;;) { t.setMonth(t.getMonth() + 1); if (t.getTime() > b) break; mon.push(t.getTime()); } } const schritt = Math.max(1, Math.ceil(mon.length / 5));
+  return '<div class="za">' + h + '<div class="zax">' + mon.filter((_, i) => i % schritt === 0).map((t) => [t, x(t)]).filter((m) => m[1] < 94).map(([t, l]) => '<span style="left:' + l.toFixed(2) + '%">' + esc(new Date(t).toLocaleDateString('de-CH', mon.length > 11 ? { month: 'short', year: '2-digit' } : { month: 'short' })) + '</span>').join('') + '</div></div>' + (Z.aus.length ? '<p class="small muted" style="margin:4px 0 0">Roter Balken: verletzt, krank oder abwesend.</p>' : '');
+}
+function zaProfil(d, pid) { const Z = zaDaten(d, pid), b = zaBild(Z); return b ? '<h3 style="margin-top:18px">Sein Weg</h3>' + b + '<details class="noprint pladd" style="margin-top:8px"><summary>Alles als Liste</summary><div style="padding-top:8px">' + zaListe(Z.E) + '</div></details>' : ''; }
+
+/* ---------- Kader-Ausblick: die nächsten Saisons nebeneinander ---------- */
+function kaAusblick(d) {
+  const S = [0, 1, 2, 3].map((off) => { const K = kaData(d, off), wo = (pos) => [...K.placed.filter((r) => r.daten.pos === pos).map((r) => ({ id: r.player_id, name: r.daten.name, year: r.daten.year, fix: true })), ...K.pool.filter((p) => !p.hoch && p.pos === pos)]; return { off, K, L: new Map(KA_POS.map(([p]) => [p, wo(p)])), ohne: K.pool.filter((p) => !p.hoch && !p.pos) }; });
+  const cat = state.ka.cat, zeig = state.ka.zeig || '', wer = (L) => L.map((p) => esc(fullName(p.name)) + (p.year ? ' (' + p.year + ')' : '')).join(', ');
+  let h = '<div class="card"><h3>Ausblick ' + esc(catLabel(cat)) + '</h3><p class="small muted" style="margin:0 0 10px">So viele eigene Spieler habt ihr pro Position, wenn alle bleiben. Gerechnet wird mit dem Jahrgang, ausser du hast jemanden eingeteilt. Tippe auf eine Zahl, um die Namen zu sehen.</p><div class="kaaus"><table><thead><tr><th class="left">Position</th>' + S.map((s) => '<th>' + s.K.saison + '</th>').join('') + '</tr></thead><tbody>';
+  for (const [pos, soll] of KA_POS) {
+    h += '<tr><td class="left">' + pos + '</td>' + S.map((s) => { const n = s.L.get(pos).length, k = pos + '|' + s.off; return '<td><button class="bl bl' + (n >= soll ? 0 : n ? 1 : 2) + '" data-kazeig="' + k + '" aria-expanded="' + (zeig === k) + '" aria-label="' + pos + ' ' + s.K.saison + ': ' + n + ' von ' + soll + '">' + n + '</button></td>'; }).join('') + '</tr>';
+    const s = S.find((y) => zeig === pos + '|' + y.off); if (s) { const M = s.K.merk.filter((p) => p.pos === pos); h += '<tr class="kazei"><td colspan="5"><b>' + pos + ' ' + s.K.saison + ':</b> ' + (wer(s.L.get(pos)) || 'niemand') + (M.length ? '<br><b>Von der Merkliste:</b> ' + wer(M) : '') + '</td></tr>'; }
+  }
+  if (S.some((s) => s.ohne.length)) h += '<tr class="muted"><td class="left">Ohne Position</td>' + S.map((s) => '<td title="' + wer(s.ohne) + '">' + (s.ohne.length || '–') + '</td>').join('') + '</tr>';
+  h += '</tbody></table></div>';
+  const F = KA_POS.map(([pos, soll]) => ({ pos, J: S.filter((s) => s.off && s.L.get(pos).length < soll), leer: S.filter((s) => s.off && !s.L.get(pos).length) })).filter((x) => x.J.length).sort((a, b) => b.leer.length - a.leer.length || b.J.length - a.J.length);
+  const oN = new Map(S.flatMap((s) => s.ohne).map((p) => [p.id, p]));
+  if (oN.size) h += '<div class="notice" style="margin:12px 0 0"><b>' + oN.size + (oN.size === 1 ? ' Spieler hat' : ' Spieler haben') + ' noch keine genaue Position.</b> Sie fehlen in den Zahlen oben. Trag die Position in der Akte ein, zum Beispiel «Rückraum links»: ' + [...oN.values()].map((p) => '<button class="linkbtn" data-weg="akte" data-pid="' + p.id + '">' + esc(fullName(p.name)) + '</button>').join(', ') + '</div>';
+  h += '<h4 class="trh">Hier braucht ihr jemanden</h4>' + (F.length ? '<ul class="trlist">' + F.map(({ pos, J, leer }) => {
+    const M = new Map(); for (const s of J) for (const p of s.K.merk) if (p.pos === pos) { if (!M.has(p.id)) M.set(p.id, { p, J: [] }); M.get(p.id).J.push(s); } const dun = J.filter((s) => !leer.includes(s)), J2 = (L) => L.map((s) => s.K.saison).join(', ');
+    return '<li><b>' + pos + '</b>: ' + [leer.length ? 'niemand ' + J2(leer) : '', dun.length ? 'nur einer ' + J2(dun) : ''].filter(Boolean).join(', ') + (M.size ? '<div style="margin-top:6px"><span class="small muted">Von deiner Merkliste passen:</span><br>' + [...M.values()].map(({ p, J: Y }) => '<button class="kazu" data-kazu="' + p.id + '" data-pos="' + pos + '" data-off="' + Y[0].off + '" title="Als Wunschspieler für ' + Y[0].K.saison + ' einplanen">+ ' + nameHtml(p.name) + ' <small>' + p.year + ', ab ' + Y[0].K.saison + '</small></button>').join('') + '</div>' : '') + '</li>'; }).join('') + '</ul><p class="small muted" style="margin:10px 0 0">Steht kein Name dabei, passt von deiner Merkliste noch niemand auf diese Position.</p>' : '<p style="margin:0">In den nächsten drei Saisons ist jede Position mindestens doppelt besetzt.</p>');
+  return h + '</div>';
+}
+
+/* ---------- Probetraining: vom ersten Interesse bis zum Entscheid ---------- */
+const PR_ST = [['interesse', 'Interessant'], ['kontakt', 'Kontakt'], ['eingeladen', 'Eingeladen'], ['war', 'War da'], ['entscheid', 'Entscheid']], PR_E = [['', 'Noch offen'], ['zusage', 'Zusage'], ['absage', 'Absage'], ['spaeter', 'Später nochmals']];
+state.pr = { note: '' };
+const prDa = () => { const m = zsMode(); return m === 'demo' || m === 'verbunden'; };
+const prStand = (r) => (r.daten.stufe === 'entscheid' && r.daten.entscheid ? PR_E.find((x) => x[0] === r.daten.entscheid)[1] : (PR_ST.find((x) => x[0] === r.daten.stufe) || PR_ST[0])[1]);
+const prFertig = (r) => r.daten.stufe === 'entscheid' && (r.daten.entscheid === 'zusage' || r.daten.entscheid === 'absage');
+const prNoten = (r) => exRows('beobachtung').filter((b) => b.daten.probe === r.id);
+const prVon = (pid) => (pid == null ? null : exRows('probe').find((r) => r.player_id === pid && !prFertig(r)));
+const prPlus = (tage) => { const t = new Date(refNow()); t.setHours(12, 0, 0, 0); t.setDate(t.getDate() + tage); return isoTag(t); };
+// Was steht an? Ein halbes Jahr ohne Bewegung gilt als liegen geblieben
+function prHinweis(r) {
+  const x = r.daten, heute = isoTag(refNow()); if (prFertig(r)) return '';
+  if (x.stufe === 'entscheid' && x.entscheid === 'spaeter') return x.wieder && x.wieder <= heute ? 'Jetzt wieder anschauen' : '';
+  if (x.stufe === 'eingeladen' && x.datum && x.datum < heute) return 'War er da?';
+  const last = [x.seit || String(r.geaendert_am || heute).slice(0, 10), ...(r.player_id == null ? prNoten(r) : haOf(r.player_id)).map((b) => b.daten.datum)].sort().pop(); return last < prPlus(-182) ? 'Seit einem halben Jahr nichts passiert' : '';
+}
+function prKarte(r) {
+  const x = r.daten, h = prHinweis(r), v = haMean(prNoten(r).map((b) => haAvg(b.daten)));
+  return '<button class="prk' + (h ? ' an' : '') + '" data-pr="' + r.id + '"><span>' + nameHtml(x.name) + (x.year ? ' <small>' + esc(x.year) + '</small>' : '') + '</span>' + (x.verein ? '<small>' + esc(x.verein) + '</small>' : '') + (x.datum && (x.stufe === 'eingeladen' || x.stufe === 'war') ? '<small>' + esc(tagTxt(x.datum)) + (x.von ? ', ' + esc(x.von) : '') + '</small>' : '') + (x.stufe === 'entscheid' && x.entscheid ? '<small><b>' + esc(prStand(r)) + '</b>' + (x.entscheid === 'spaeter' && x.wieder ? ' ab ' + esc(tagTxt(x.wieder)) : '') + '</small>' : '') + (v != null ? '<small>Ø ' + nf(v, 1) + ' von 4</small>' : '') + (x.wer ? '<small>Zuständig: ' + esc(x.wer) + '</small>' : '') + (h ? '<em>' + esc(h) + '</em>' : '') + '</button>';
+}
+function renderPr() {
+  const box = $('#prBox'); if (state.view !== 'merk') return; box.hidden = !prDa(); if (box.hidden) return;
+  if (!state.ex.loaded && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
+  const f = box.querySelector('form'); if (f && f.dataset.dirty) return; const R = exRows('probe').sort((a, b) => (prHinweis(b) !== '') - (prHinweis(a) !== '') || fullName(a.daten.name).localeCompare(fullName(b.daten.name), 'de')), heute = isoTag(refNow()), alt = R.filter((r) => prFertig(r) && (r.daten.seit || heute) < prPlus(-30)), L = R.filter((r) => !alt.includes(r)), n = L.filter((r) => prHinweis(r)).length;
+  const M = [...state.merk].map((e) => /^(\d+):([FG])$/.exec(String(e))).filter(Boolean).map((m) => ({ role: m[2], p: allPlayers(m[2]).get(Number(m[1])) })).filter((o) => o.p && !prVon(o.p.id) && !wegOurs(data(), o.p.id)).sort((a, b) => fullName(a.p.name).localeCompare(fullName(b.p.name), 'de'));
+  box.innerHTML = '<h3>Probetraining' + (n ? ' <span class="bl bl1">' + n + ' zu erledigen</span>' : '') + '</h3><p class="small muted" style="margin:0 0 10px">Vom ersten Interesse bis zum Entscheid. Alle angemeldeten Personen sehen denselben Stand. Tippe auf einen Namen, um weiterzumachen.</p><div data-exnote>' + exNote() + '</div>' +
+    (L.length ? '<div class="prs">' + PR_ST.map(([k, l]) => { const Y = L.filter((r) => (r.daten.stufe || 'interesse') === k); return '<div class="' + (Y.length ? '' : 'leer') + '"><h4>' + l + ' <span class="muted">' + (Y.length || '') + '</span></h4>' + Y.map(prKarte).join('') + '</div>'; }).join('') + '</div>' : '<p>Noch niemand. Füge unten jemanden hinzu oder öffne ein Spielerprofil und wähle «Zum Probetraining».</p>') +
+    '<details class="pladd"><summary>Spieler hinzufügen</summary>' + (M.length ? '<div class="field" style="max-width:360px;margin-top:8px"><label for="prM">Von deiner Merkliste</label><select id="prM">' + opts([['', 'Spieler wählen …'], ...M.map((o) => [o.p.id + ':' + o.role, fullName(o.p.name)])], '') + '</select></div>' : '') + '<form id="prNeuF"><label>Nachname<input type="text" name="sur" required autocomplete="off"></label><label>Vorname<input type="text" name="first" required autocomplete="off"></label><label>Jahrgang<input type="number" name="year" inputmode="numeric" min="1990" max="2030"></label><label>Verein<input type="text" name="verein" autocomplete="off"></label><button class="btn">Von Hand hinzufügen</button></form></details>' +
+    (alt.length ? '<details class="pladd"><summary>Abgeschlossen (' + alt.length + ')</summary><div class="prs" style="padding-top:8px"><div>' + alt.map(prKarte).join('') + '</div></div></details>' : '');
+}
+// Gelber Punkt beim Reiter «Merkliste», wenn etwas ansteht
+function prPunkt() { const n = prDa() ? exRows('probe').filter((r) => prHinweis(r)).length : 0, t = $('#tabMerk'); t.classList.toggle('punkt', n > 0); t.title = 'Merkliste' + (n ? ', Probetraining: ' + n + ' zu erledigen' : ''); }
+function prOpen(id) { const o = state.open; state.lastFocus = document.activeElement; state.open = { probe: id, back: isDocked() && o && o.id != null ? { id: o.id, role: o.role } : null }; renderDrawer(); showDrawer(); $('#drawer').scrollTop = 0; $('#dClose').focus(); }
+async function prNeu(o) {
+  const da = prVon(o.pid); if (da) return prOpen(da.id); if (!state.ex.loaded) await exLoad();
+  const d = data(), p = o.pid == null ? null : zsAllPlayers(d).get(o.pid), da2 = prVon(o.pid); if (da2) return prOpen(da2.id);
+  prOpen(await exPut('probe', o.pid, { name: (p && p.name) || o.name || '', rolle: o.rolle || 'F', year: (d.players[o.pid] || {}).year || Number(o.year) || 0, verein: (p && p.team) || o.verein || '', stufe: 'interesse', seit: isoTag(refNow()), wer: (state.zs.me && state.zs.me.name) || '', team: '', datum: '', von: '', bis: '', eindruck: '', entscheid: '', wieder: '' }));
+}
+const prKnopf = (d, id, role) => { if (!prDa() || wegOurs(d, id)) return ''; const r = prVon(id); return '<p class="noprint" style="margin:10px 0 0">' + (r ? '<button class="btn secondary" data-pr="' + r.id + '">Probetraining: ' + esc(prStand(r)) + '</button>' : '<button class="btn secondary" data-prneu="' + id + '" data-role="' + role + '">Zum Probetraining</button>') + '</p>'; };
+// Nächste Trainings des gewählten Teams als Vorschlag
+function prTermine(team) {
+  if (!team) return '<p class="small muted" style="margin:0">Wähle ein Team, dann erscheinen hier seine nächsten Trainings.</p>'; const c = trCtx(data()), L = [];
+  for (let i = 0; i < 21 && L.length < 6; i++) { const ds = prPlus(i), tag = wTag(ds + 'T12:00:00'); for (const x of trOf(c, team, tag)) L.push([ds, tag, trZeit(x.daten.von), trZeit(x.daten.bis)]); }
+  return L.length ? '<div class="row" style="gap:6px">' + L.slice(0, 6).map(([ds, tag, v, b]) => '<button type="button" class="chipbtn" data-prt="' + [ds, v, b].join('|') + '">' + tag + ' ' + esc(tagTxt(ds)) + ', ' + v + '</button>').join('') + '</div>' : '<p class="small muted" style="margin:0">Für dieses Team sind noch keine Trainingszeiten eingetragen. Wähle das Datum selbst.</p>';
+}
+function prDrawer() {
+  const r = exRows('probe').find((x) => x.id === state.open.probe), dr = $('#drawer'); if (!r) { dr.innerHTML = '<p>Dieser Eintrag wurde gelöscht.</p><button class="btn" id="dClose">Schliessen</button>'; return; }
+  const alt = dr.querySelector('#prF'); if (alt && alt.dataset.dirty && alt.dataset.id === r.id) return;
+  const d = data(), x = r.daten, s = splitName(x.name), T = trTeams(d), N = prNoten(r), akte = r.player_id != null && state.zs.akten[r.player_id], h = prHinweis(r), wahl = (name, L, cur) => '<div class="days" role="radiogroup">' + L.map(([k, l]) => '<label class="day"><input type="radio" name="' + name + '" value="' + k + '"' + ((cur || '') === k ? ' checked' : '') + '><span>' + l + '</span></label>').join('') + '</div>';
+  state.open.name = x.name; const notiz = state.pr.note; state.pr.note = '';
+  dr.innerHTML = '<div class="dhead"><div><p class="small muted" style="margin:0 0 2px">Probetraining</p><h2 class="dname" id="dTitle"><b>' + esc(s.sur) + '</b> <span>' + esc(s.first) + '</span></h2><p class="muted" style="margin-top:6px">' + esc([x.year ? 'Jahrgang ' + x.year : '', x.verein].filter(Boolean).join(' · ')) + '</p></div><button class="btn secondary" id="dClose">Schliessen</button></div><div data-exnote>' + exNote() + '</div>' + (h ? '<p><span class="bl bl1">' + esc(h) + '</span></p>' : '') +
+    (r.player_id != null && zsAllPlayers(d).has(r.player_id) ? '<p><button class="btn secondary" data-player="' + r.player_id + '" data-role="' + esc(x.rolle || 'F') + '">Statistik ansehen</button></p>' : '') +
+    '<form id="prF" data-id="' + r.id + '" class="prf"><div class="field"><span class="lbl">Stand</span>' + wahl('stufe', PR_ST, x.stufe || 'interesse') + '</div><div class="field"><label for="prWer">Wer kümmert sich?</label><input type="text" id="prWer" name="wer" value="' + esc(x.wer) + '" list="prWerL" autocomplete="off"><datalist id="prWerL">' + state.sm.personen.map((p) => '<option value="' + esc(p.name) + '">').join('') + '</datalist></div>' +
+    '<div class="field"><label for="prTeam">Trainiert mit</label><select id="prTeam" name="team">' + opts([['', 'noch offen'], ...T.map((t) => [t.id, t.label])], x.team) + '</select></div><div id="prTer">' + prTermine(x.team) + '</div><div class="prz"><div class="field"><label for="prD">Datum</label><input type="date" id="prD" name="datum" value="' + esc(x.datum) + '"></div><div class="field"><label for="prVo">Von</label><input type="time" id="prVo" name="von" value="' + esc(x.von) + '"></div><div class="field"><label for="prBi">Bis</label><input type="time" id="prBi" name="bis" value="' + esc(x.bis) + '"></div></div>' +
+    '<div class="field"><label for="prEin">Eindruck</label><textarea id="prEin" name="eindruck" rows="3" placeholder="Wie hat er sich ins Team eingefügt?">' + esc(x.eindruck) + '</textarea></div><div class="field"><span class="lbl">Entscheid</span>' + wahl('entscheid', PR_E, x.entscheid) + '</div><div class="field" id="prWi"' + (x.entscheid === 'spaeter' ? '' : ' hidden') + '><label for="prW">Wieder anschauen ab</label><input type="date" id="prW" name="wieder" value="' + esc(x.wieder || prPlus(182)) + '"></div><div class="row"><button class="btn">Speichern</button><span class="msg ' + (notiz.startsWith('!') ? 'err' : 'ok') + '" id="prMsg" aria-live="polite">' + esc(notiz.replace(/^!/, '')) + '</span></div></form>' +
+    (x.entscheid === 'zusage' ? '<p style="margin-top:12px">' + (akte ? '<button class="btn secondary" data-prakte="' + r.id + '">Akte öffnen</button>' : '<button class="btn" data-prakte="' + r.id + '">Akte anlegen</button>') + '</p>' : '') +
+    '<h3 style="margin-top:22px">Bewertung im Training</h3>' + (N.length ? haBars(N) + '<ul class="trlist">' + N.map((b) => '<li><b>' + esc(b.erstellt_von || 'noch nicht übertragen') + '</b> Ø ' + haAvgTxt(b.daten) + (b.daten.notiz ? '<br>«' + esc(b.daten.notiz) + '»' : '') + '</li>').join('') + '</ul>' : '<p class="small muted">Jeder Trainer kann seine eigenen Noten von 1 bis 4 geben.</p>') + '<p><button class="btn secondary" data-prnote="' + r.id + '">' + (N.some(haMein) ? 'Meine Bewertung ändern' : 'Bewerten') + '</button></p><p style="margin-top:22px"><button class="linkbtn small" data-exdel="' + r.id + '">Löschen</button></p>';
+}
+// Zusage: Akte in der Spielerübersicht anlegen
+async function prAkte(r) {
+  const z = state.zs, d = data(), x = r.daten; if (!z.loaded) await zsLoad(true); let pid = r.player_id; if (pid != null && z.akten[pid]) return true;
+  if (pid == null) { pid = -(Math.floor(Date.now() / 1000) % 2000000000); while (z.akten[pid]) pid--; }
+  try {
+    const res = await zsStore().save(pid, x.name, 0, { position: (d.players[pid] || {}).position || (x.rolle === 'G' ? 'Torhüter' : ''), notizen: (x.year && !(d.players[pid] || {}).year ? 'Jahrgang ' + x.year + '\n' : '') + 'Zusage nach dem Probetraining' + (x.datum ? ' vom ' + tagTxt(x.datum) : '') + (x.verein ? ', bisher ' + x.verein : '') + '.' });
+    if (!res.akte) throw new Error('keine Antwort'); z.akten[pid] = res.akte; if (r.player_id == null) await exPut('probe', pid, x, r.id); if (x.team && !exRows('tspieler').some((a) => a.player_id === pid)) await trStammPut(pid, x.team); return true;
+  } catch (e) { return false; }
+}
+$('#drawer').addEventListener('input', (e) => { const f = e.target.closest('#prF'); if (!f) return; f.dataset.dirty = '1'; $('#prMsg').textContent = ''; });
+$('#drawer').addEventListener('change', (e) => {
+  const t = e.target, f = t.closest('#prF'); if (!f) return; f.dataset.dirty = '1'; const stufe = (k) => { f.elements.stufe.value = k; };
+  if (t.name === 'team') $('#prTer').innerHTML = prTermine(t.value); if (t.name === 'datum' && t.value && ['interesse', 'kontakt'].includes(f.elements.stufe.value)) stufe('eingeladen');
+  if (t.name === 'entscheid') { $('#prWi').hidden = t.value !== 'spaeter'; if (t.value) stufe('entscheid'); } if (t.name === 'stufe' && t.value !== 'entscheid') { f.elements.entscheid.value = ''; $('#prWi').hidden = true; }
+});
+$('#drawer').addEventListener('submit', async (e) => {
+  const f = e.target; if (f.id !== 'prF') return; e.preventDefault(); const r = exRows('probe').find((x) => x.id === f.dataset.id), x = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v).trim()])), m = $('#prMsg'), nein = (t) => { m.className = 'msg err'; m.textContent = t; }; if (!r) return;
+  if (x.von && x.bis && x.bis <= x.von) return nein('«Bis» muss nach «Von» liegen.'); if (x.stufe === 'eingeladen' && !x.datum) return nein('Wähle das Datum des Trainings.'); if (x.entscheid === 'spaeter' && !x.wieder) return nein('Wähle, ab wann ihr ihn wieder anschaut.'); if (x.entscheid !== 'spaeter') x.wieder = '';
+  delete f.dataset.dirty; state.pr.note = 'Gespeichert.'; const neu = { ...r.daten, ...x, seit: isoTag(refNow()) };
+  if (x.entscheid !== 'zusage') return exPut('probe', r.player_id, neu, r.id);
+  state.pr.note = ''; await exPut('probe', r.player_id, neu, r.id); const ok = await prAkte({ ...r, daten: neu }); state.pr.note = ok ? 'Gespeichert. Die Akte ist angelegt.' : '!Gespeichert, aber die Akte liess sich nicht anlegen. Versuch es später nochmals.'; exShow(true);
+});
+$('#prBox').addEventListener('input', (e) => { const f = e.target.closest('form'); if (f) f.dataset.dirty = [...f.elements].some((i) => i.value) ? '1' : ''; });
+$('#prBox').addEventListener('change', (e) => { if (e.target.id === 'prM' && e.target.value) { const [id, rolle] = e.target.value.split(':'); prNeu({ pid: Number(id), rolle }); } });
+$('#prBox').addEventListener('submit', (e) => { const f = e.target; e.preventDefault(); const w = (k) => f.elements[k].value.trim(), o = { pid: null, name: w('sur').toUpperCase() + ' ' + w('first'), year: w('year'), verein: w('verein') }; delete f.dataset.dirty; prNeu(o); });
+document.addEventListener('click', async (e) => {
+  const c = (s) => e.target.closest && e.target.closest(s); let b;
+  if ((b = c('[data-pr]'))) return prOpen(b.dataset.pr);
+  if ((b = c('[data-prneu]'))) { if (b.dataset.prneu) return prNeu({ pid: Number(b.dataset.prneu), rolle: b.dataset.role }); const r = exRows('beobachtung').find((x) => x.id === b.dataset.bid); if (r) prNeu({ pid: null, name: r.daten.name, year: r.daten.year, verein: r.daten.team, rolle: r.daten.rolle }); return; }
+  if ((b = c('[data-prt]'))) { const f = $('#prF'), [ds, v, z] = b.dataset.prt.split('|'); f.elements.datum.value = ds; f.elements.von.value = v; f.elements.bis.value = z; f.elements.datum.dispatchEvent(new Event('change', { bubbles: true })); return; }
+  if ((b = c('[data-prnote]'))) {
+    const f = $('#prF'), m = $('#prMsg'); if (f && f.dataset.dirty) { m.className = 'msg err'; m.textContent = 'Speichere zuerst deine Änderungen.'; return; }
+    const r = exRows('probe').find((x) => x.id === b.dataset.prnote), x = r.daten, mein = prNoten(r).find(haMein), heute = isoTag(refNow()); haNeu(mein ? { id: r.player_id, edit: mein } : { id: r.player_id, rolle: x.rolle, name: x.name, team: x.verein, solo: 1 });
+    Object.assign(state.ha.form.b, { probe: r.id, spiel: 'Probetraining' }, mein ? {} : { year: x.year || state.ha.form.b.year, datum: x.datum && x.datum < heute ? x.datum : heute }); haDraft(); state.open.back = null; closeDetail(); setView('halle'); return window.scrollTo(0, 0);
+  }
+  if ((b = c('[data-prakte]'))) { b.disabled = true; const r = exRows('probe').find((x) => x.id === b.dataset.prakte), ok = await prAkte(r); if (!ok) { state.pr.note = '!Die Akte liess sich nicht anlegen. Versuch es später nochmals.'; return renderDrawer(); } const n = exRows('probe').find((x) => x.id === r.id); if (state.open) state.open.back = null; closeDetail(); wegGo('akte', n.player_id); }
+});
 
 /* ---------- Start ---------- */
 (async () => {
