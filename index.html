@@ -14,7 +14,7 @@
   color-scheme: light;
   --bg: #F4F4F2; --surface: #FFFFFF; --surface-2: #ECECE9; --ink: #161616; --ink-2: #5C5C59;
   --line: #E2E2DE; --court: #161616; --court-ink: #FFFFFF; --signal: #FFDC1C; --bar: #FFF0A3; --lake: #CFE0EC;
-  --sel: #FFF7C2; --segon: #FFFFFF; --tabic: #FFDC1C; --heat: #F2B705; --star: #D39A00; --good: #1F7A47; --bad: #B03A2A;
+  --sel: #FFF7C2; --segon: #FFFFFF; --tabic: #FFDC1C; --heat: #F2B705; --star: #A87900; --good: #1F7A47; --bad: #B03A2A;
   --font-head: "Instrument Sans", system-ui, "Segoe UI", sans-serif;
   --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   box-sizing: border-box;
@@ -25,13 +25,13 @@
   :root:not([data-theme="light"]) { --hastern: #FFDC1C;
     color-scheme: dark;
     --bg: #121211; --surface: #1D1D1B; --surface-2: #2B2B28; --ink: #F3F3EF; --ink-2: #ABABA4; --line: #363632; --court: #FFDC1C; --court-ink: #161616; --signal: #FFDC1C; --bar: #57500F; --lake: #24404F;
-  --sel: #353214; --segon: #4A4A43; --tabic: #161616; --heat: #D9A800; --star: #FFDC1C; --good: #5CC38A; --bad: #E88572;
+  --sel: #353214; --segon: #4A4A43; --tabic: #161616; --heat: #D9A800; --star: #FFDC1C; --good: #5CC38A; --bad: #E88572; --onsig: #161616;
   }
 }
 :root[data-theme="dark"] { --hastern: #FFDC1C;
   color-scheme: dark;
   --bg: #121211; --surface: #1D1D1B; --surface-2: #2B2B28; --ink: #F3F3EF; --ink-2: #ABABA4; --line: #363632; --court: #FFDC1C; --court-ink: #161616; --signal: #FFDC1C; --bar: #57500F; --lake: #24404F;
-  --sel: #353214; --segon: #4A4A43; --tabic: #161616; --heat: #D9A800; --star: #FFDC1C; --good: #5CC38A; --bad: #E88572;
+  --sel: #353214; --segon: #4A4A43; --tabic: #161616; --heat: #D9A800; --star: #FFDC1C; --good: #5CC38A; --bad: #E88572; --onsig: #161616;
 }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 *, *::before, *::after { box-sizing: inherit; }
@@ -596,6 +596,19 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 .trwoche { display: grid; gap: 8px; max-width: 640px; } .trp { display: grid; grid-template-columns: 30px minmax(0, 1fr) 118px 10px 118px; gap: 8px; align-items: center; } .trp input, .trp select { min-width: 0; width: 100%; } .trp.neu > b { background: var(--signal); color: #161616; border-radius: 6px; text-align: center; padding: 2px 0; } .trh { margin: 20px 0 8px; font-size: 16px; } .trnur { margin-top: 16px; } .trnur summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 @media (max-width: 640px) { .trp { grid-template-columns: 30px minmax(0, 1fr) 10px minmax(0, 1fr); padding-bottom: 8px; border-bottom: 1px solid var(--line); } .trp select { grid-column: 2 / -1; } .trp [name=von] { grid-column: 2; } }
 .rmc { width: 20px; height: 20px; margin: 0 10px 0 0; vertical-align: middle; accent-color: var(--ink); } .rmbar { position: sticky; top: 8px; z-index: 6; } @media (max-width: 860px) { .rmbar { top: 66px; padding: 10px 12px; } .rmbar .row { gap: 8px; } .rmbar .btn { padding: 9px 11px; font-size: 14px; } .rmbar [data-rm="leer"] { display: none; } }
+/* Feinschliff nach dem Rundgang: Abstände, Lesbarkeit, Tippflächen */
+.chips:empty { display: none; } .rating button:not(.on) { color: var(--ink-2); opacity: .6; }
+@media screen and (min-width: 861px) { .filters > .field { max-width: 300px; } .filters > .fyear { flex-basis: 112px; max-width: 150px; } .morefiltbody .check { min-height: 42px; display: flex; align-items: center; } }
+.form { white-space: nowrap; } .form .s, .form .n, .bl2 { color: var(--onsig, #fff); }
+.wslinks { margin-top: 14px; } .wsana { margin: 16px 0; } #wsBody > .card + .card, #wsBody > .notice + .card { margin-top: 14px; } .kap { align-items: center; } .team { overflow-wrap: anywhere; } #viewDaten p { overflow-wrap: anywhere; }
+.tab.punkt::after { right: auto; left: 25px; top: 7px; width: 9px; height: 9px; } @media (max-width: 1439px) { .tab.punkt::after { left: calc(50% - 17px); top: 6px; } }
+body[data-view]:not([data-view="spieler"]) .newbox, body[data-view]:not([data-view="spieler"]):not([data-view="daten"]) .pagehead { display: none; }
+@media (max-width: 860px) {
+  #zsTiles { grid-template-columns: 1fr 1fr; gap: 8px; } #zsTiles .tile { padding: 10px 12px; }
+  #repBody table tr > :nth-child(2) { display: none; } #repBody table { min-width: 0; width: 100%; } #repBody th, #repBody td, #repBody td .namebtn { white-space: normal; } #repBody th, #repBody td { padding: 8px 4px; font-size: 13.5px; } #repBody td.name { min-width: 0; padding-left: 32px; position: relative; } #repBody td.name .star { position: absolute; left: 2px; top: 11px; } #repBody .thbtn { padding: 0; font-size: 12px; white-space: normal; } #repBody td small { display: block; margin: 0; white-space: nowrap; } #repBody td.name .team { white-space: normal; margin-left: 0; } #repBody td .small, #repBody td .muted { display: block; } #zsTrain td .team { white-space: normal; }
+  .askex button { min-height: 34px; } main .namebtn:not(.small) { padding-top: 6px; padding-bottom: 6px; margin-top: -4px; margin-bottom: -4px; } main .star { font-size: 22px; padding: 6px 10px 6px 4px; margin: -6px 0; }
+  main summary { padding-top: 5px; padding-bottom: 5px; }
+}
 /* Handy-App */
 body[data-view="start"] .newbox, body[data-view="start"] .pagehead { display: none; } .tab-start { display: none !important; } .stkopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 14px; } .stkopf h2 { margin: 0; } .stg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-bottom: 14px; } .stk { display: flex; flex-direction: column; gap: 10px; } .stk > .btn { min-height: 48px; font-size: 16px; margin-top: auto; } .stk p { margin: 0; } .sth { display: flex; gap: 12px; align-items: center; } .sth h3 { margin: 0; font-size: 19px; } .sti { flex: none; width: 46px; height: 46px; border-radius: 13px; background: #FFDD1C; display: grid; place-items: center; } .sti svg { width: 25px; height: 25px; fill: none; stroke: #161616; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
 .stw { font-weight: 700; } .stz { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; align-items: center; text-align: left; min-height: 56px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); padding: 10px 14px; font-size: 16px; cursor: pointer; } .stz span { grid-row: 2; font-size: 14px; color: var(--ink-2); } .stz em { grid-column: 2; grid-row: 1 / 3; font-style: normal; font-weight: 700; } .stmehr { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; } .stmehr .btn { min-height: 48px; }
@@ -722,7 +735,7 @@ body.vorrat #zsSub, body.vorrat #zsAddBtn, body.vorrat #zsAdd, body.vorrat #zsEx
           <div class="wide" id="areaResetRow" hidden><button class="btn secondary" id="areaReset" style="width:100%">Gebiet zurücksetzen</button></div>
           <div class="field"><label for="fGames">Mindestspiele</label><input type="number" id="fGames" min="0" value="1" inputmode="numeric"></div>
           <div class="field"><label for="fShots" id="lblShots">Mindestwürfe</label><input type="number" id="fShots" min="0" value="0" inputmode="numeric"></div>
-          <p class="small muted wide" style="margin:0">Für aussagekräftige Quoten die Mindestwürfe erhöhen, sonst stehen Spieler mit einem einzigen Wurf oben.</p>
+          <p class="small muted wide" style="margin:0">Trag für aussagekräftige Quoten eine Mindestzahl an Würfen ein, sonst stehen Spieler mit einem einzigen Wurf oben.</p>
         </div>
       </details>
       <button class="btn wide filterdone" id="filterDone">Ergebnisse anzeigen</button>
@@ -1736,7 +1749,7 @@ function renderTable() {
 }
 /* Handy: Spielerkarten statt Tabelle, mit den wichtigsten Zahlen und der Spalte, nach der sortiert wird. */
 const CARD_KEYS = { F: ['games', 'goals', 'gpg', 'pct'], G: ['games', 'saves', 'spct', 'spg'] };
-const CARD_LABEL = { year: 'Jahrgang', games: 'Spiele', goals: 'Tore', gpg: 'Tore/Spiel', pct: 'Wurfquote', saves: 'Paraden', spct: 'Quote', spg: 'Paraden/Spiel', dist: 'km', shots: 'Würfe', shotsGK: 'Gegenwürfe', s7: '7-Meter', tfpg: 'Fehler/Spiel', min2: 'Zeitstrafen' };
+const CARD_LABEL = { year: 'Jahrgang', games: 'Spiele', goals: 'Tore', gpg: 'Tore/Spiel', pct: 'Wurfquote', saves: 'Paraden', spct: 'Quote', spg: 'Par./Spiel', dist: 'km', shots: 'Würfe', shotsGK: 'Gegenwürfe', s7: '7-Meter', tfpg: 'Fehler/Spiel', min2: 'Zeitstrafen' };
 function renderCards(shown, cols) {
   const role = state.f.role, sk = state.sort[0] && state.sort[0].key;
   const keys = [...(state.f.center ? ['dist'] : []), ...CARD_KEYS[role]];
@@ -3979,13 +3992,13 @@ function wsAnalysisMain(d) {
   if (a.id && !people.has(a.id)) a.id = '';
   const q = (x) => (tw ? '' : ', Quote ' + Math.round((x.tor / x.n) * 100) + ' %'), sel = (L, cur) => L.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === cur ? ' selected' : '') + '>' + esc(x.label) + ' · ' + x.n + ' Würfe' + q(x) + '</option>').join('');
   let h = '<div class="card"><div class="row" style="align-items:end"><div class="field"><span class="lbl">Auswerten</span><div class="seg"><button data-wskind="werfer" aria-pressed="' + !tw + '">Werfer</button><button data-wskind="tw" aria-pressed="' + tw + '">Torhüter</button></div></div>' +
-    '<div class="field" style="flex:1 1 220px"><label for="wsAnaTeam">1. Team</label><select id="wsAnaTeam">' + (tList.length ? sel(tList, a.team) : '<option value="">noch keine Würfe erfasst</option>') + '</select></div>' +
+    '<div class="field" style="flex:1 1 220px"><label for="wsAnaTeam">1. Team</label><select id="wsAnaTeam">' + (tList.length ? sel(tList, a.team) : '<option value="">' + (state.ws.shots.length ? 'nichts gefunden' : 'noch keine Würfe erfasst') + '</option>') + '</select></div>' +
     '<div class="field" style="flex:1 1 220px"><label for="wsAnaId">2. ' + (tw ? 'Torhüter' : 'Werfer') + '</label><select id="wsAnaId"><option value="">' + (tw ? 'alle Torhüter des Teams' : 'ganzes Team') + '</option>' + sel(pList, a.id) + '</select></div>' +
     '<div class="field"><label for="wsAnaSit">Situation</label><select id="wsAnaSit"><option value="">alle</option>' + WS_SIT.map(([k, l]) => '<option value="' + k + '"' + (a.sit === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>' +
     '<div class="field"><label for="wsQuelle">Quelle</label><select id="wsQuelle">' + [['', 'alle'], ['erfasst', 'erfasst'], ['video', 'Videoanalyse']].map(([k, l]) => '<option value="' + k + '"' + ((state.ws.quelle || '') === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>' +
     '<div class="field"><span class="lbl">Tor anzeigen</span><div class="seg"><button data-wspersp="werfer" aria-pressed="' + (ws.persp === 'werfer') + '">Sicht Werfer</button><button data-wspersp="tw" aria-pressed="' + (ws.persp === 'tw') + '">Sicht Torhüter</button></div></div></div></div>';
   if (missing) h += '<div class="notice">Für <b>' + esc(missing) + '</b> sind noch keine Würfe erfasst. Unten siehst du ein anderes Team. Würfe erfasst du im Bereich «Erfassen».</div>';
-  if (!a.team) return h + '<div class="card empty"><p class="muted" style="margin:0">Sobald Würfe erfasst sind, erscheinen hier die Wurfbilder.</p></div>';
+  if (!a.team) return h + '<div class="card empty"><p class="muted" style="margin:0">' + (state.ws.shots.length ? 'Für diese Auswahl gibt es keine Würfe. Stell «Situation» und «Quelle» auf «alle».' : 'Sobald Würfe erfasst sind, erscheinen hier die Wurfbilder.') + '</p></div>';
   const mine = inTeam.filter((s) => (!a.id || String(s[pkey]) === a.id) && (!a.sit || s.situation === a.sit)), sm = wsSum(mine), mir = ws.persp === 'tw';
   const tableKind = tw ? 'tw' : a.id ? 'werfer' : 'team';
   const front = mine.filter((s) => !wsWing(s)), wing = mine.filter(wsWing);
@@ -6127,7 +6140,7 @@ state.zsub = lsGet('scouting.zsub', 'uebersicht');
 function renderZsSub() {
   const s = state.zs.vorrat ? 'anwesend' : state.zsub; if (!state.ex.loaded && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
   document.querySelectorAll('#zsSub [data-zsub]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zsub === s));
-  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsTiles').hidden = s === 'anwesend'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
+  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsTiles').hidden = s !== 'uebersicht'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
   if (s === 'anwesend') renderAnw(); else if (s === 'training') renderTrain(); else if (s === 'kader') renderKader();
 }
 $('#zsSub').addEventListener('click', (e) => { const b = e.target.closest('[data-zsub]'); if (b) { state.zsub = b.dataset.zsub; lsSet('scouting.zsub', state.zsub); renderZsSub(); } });
