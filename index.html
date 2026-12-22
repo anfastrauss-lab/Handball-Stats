@@ -594,6 +594,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 .trr { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) 26px; gap: 6px 8px; align-items: center; } .trr input { min-width: 0; width: 100%; } .trr [name=ort] { grid-column: 2 / 4; display: none; } .trr.an [name=ort] { display: block; } .trr .linkbtn { text-decoration: none; font-size: 20px; min-height: 36px; }
 .trwoche { display: grid; gap: 8px; max-width: 640px; } .trp { display: grid; grid-template-columns: 30px minmax(0, 1fr) 118px 10px 118px; gap: 8px; align-items: center; } .trp input, .trp select { min-width: 0; width: 100%; } .trp.neu > b { background: var(--signal); color: #161616; border-radius: 6px; text-align: center; padding: 2px 0; } .trh { margin: 20px 0 8px; font-size: 16px; } .trnur { margin-top: 16px; } .trnur summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 @media (max-width: 640px) { .trp { grid-template-columns: 30px minmax(0, 1fr) 10px minmax(0, 1fr); padding-bottom: 8px; border-bottom: 1px solid var(--line); } .trp select { grid-column: 2 / -1; } .trp [name=von] { grid-column: 2; } }
+.rmc { width: 20px; height: 20px; margin: 0 10px 0 0; vertical-align: middle; accent-color: var(--ink); } .rmbar { position: sticky; top: 8px; z-index: 6; } @media (max-width: 860px) { .rmbar { top: 66px; padding: 10px 12px; } .rmbar .row { gap: 8px; } .rmbar .btn { padding: 9px 11px; font-size: 14px; } .rmbar [data-rm="leer"] { display: none; } }
 /* Anwesenheit */
 #zsAnw .card, #zsAnw .notice { margin-bottom: 14px; } #zsAnw .chipbtn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); } .anwo { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; } .anwo .btn { min-width: 44px; font-size: 18px; padding: 8px 12px; } .antage { display: flex; flex-wrap: wrap; gap: 8px; } .antage button { display: grid; gap: 1px; text-align: left; min-width: 104px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); padding: 10px 13px; cursor: pointer; } .antage small { color: var(--ink-2); } .antage button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
 .anl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 0 28px; align-items: start; } .anp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); } .ann { min-width: 0; overflow-wrap: anywhere; } .ann > small { display: block; } .anb { display: grid; grid-template-columns: 74px 86px; gap: 4px; } .anb button { min-height: 44px; border: 0; border-radius: 11px; background: var(--surface-2); color: var(--ink-2); font-weight: 600; cursor: pointer; } .anb button[aria-pressed="true"] { background: var(--ink); color: var(--bg); } .anp.ab .anb button[aria-pressed="true"] { background: var(--bad); color: var(--bg); } .ang { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .ang label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .ang input { width: auto; }
@@ -906,7 +907,9 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
       </div>
       <p class="small muted" id="zsTeamInfo" style="margin:10px 0 0"></p>
       <p class="small muted" id="zsCount" style="margin:4px 0 10px" aria-live="polite"></p>
+      <div id="zsRm" style="margin:0 0 12px"></div>
       <div class="tablewrap"><table id="zsTbl"></table></div>
+      <details class="card" id="zsRausBox" style="margin-top:14px" hidden><summary style="cursor:pointer;font-weight:700"></summary><p class="small muted" style="margin:8px 0">Sie erscheinen nicht mehr in Übersicht, Anwesenheit, Training und Kaderplaner. Statistik und Akte sind weiterhin gespeichert.</p><div id="zsRausL"></div></details>
       </div>
       <details class="hint" id="zsSicherung">
         <summary>Sicherung wiederherstellen</summary>
@@ -4483,7 +4486,14 @@ function staefaTeams(d) {
   for (const [tid, name] of Object.entries(idx.teams)) { const t = d.teams[tid]; if ((club && t && String(t.clubId) === String(club.clubId)) || /st(ä|ae)fa/i.test(name)) ids.add(String(tid)); }
   return { club, ids, names: [...ids].map((i) => idx.teams[i]) };
 }
+// Aus der Spielerübersicht entfernte Spieler (Nummern als Text); gemerkt, bis der laufende Schritt fertig ist
+let rausC = null;
+function zsRaus() { if (!rausC) { rausC = new Set(exRows('raus').map((r) => String(r.player_id))); queueMicrotask(() => { rausC = null; }); } return rausC; }
 function staefaPlayers(d) {
+  const v = staefaAlle(d), R = zsRaus(), k = [...R].join(); if (!R.size) return v;
+  if (!v.ohne || v.ohne.k !== k) v.ohne = { k, val: { ...v, players: v.alle.filter((p) => !R.has(String(p.id))) } }; return v.ohne.val;
+}
+function staefaAlle(d) {
   const key = (d._ver || 0) + '|' + (lsGet('scouting.verein', '') || '');
   if (d._staefa && d._staefa.key === key) return d._staefa.val;
   const T = staefaTeams(d), m = new Map();
@@ -4498,7 +4508,7 @@ function staefaPlayers(d) {
     if (String(g.date) >= p.last) { p.last = String(g.date); p.name = r.name; }
   }
   const out = [...m.values()]; for (const p of out) { const pi = d.players[p.id] || {}; p.year = pi.year || 0; p.pos = pi.position || ''; p.games = p.F.games + p.G.games; }
-  d._staefa = { key, val: { players: out, teams: T } }; return d._staefa.val;
+  d._staefa = { key, val: { players: out, alle: out, teams: T } }; return d._staefa.val;
 }
 const ligaSort = (a, b) => { const n = (s) => { if (/Cup\b/.test(s)) return 200; const m = /U(\d+)/.exec(s); return m ? Number(m[1]) : s === 'QHL' ? 99 : s === 'NLB' ? 98 : 50; }; return n(a) - n(b) || a.localeCompare(b, 'de'); };
 const leer = (a) => !a || AKTE_FELDER.every(([f]) => !String(a[f] || '').trim());
@@ -4513,7 +4523,7 @@ function zsEverStaefa(d) {
 }
 // Zusätzlich aufgenommen = immer in der Liste: von Hand erfasst, mit Trainingstagen, oder nie für Stäfa gespielt
 // (dann wurde die Akte bewusst über «Spieler hinzufügen» angelegt). Ehemalige ohne Trainingstage → «ohne aktuellen Einsatz».
-const zsZusatz = (d, a) => !!a && (Number(a.player_id) < 0 || zsTrains(a) || !zsEverStaefa(d).has(String(a.player_id)));
+const zsZusatz = (d, a) => !!a && !zsRaus().has(String(a.player_id)) && (Number(a.player_id) < 0 || zsTrains(a) || !zsEverStaefa(d).has(String(a.player_id)));
 const zsYearFromNote = (a) => { const m = /Jahrgang\s*:?\s*(\d{4})/i.exec((a && a.notizen) || ''); return m ? Number(m[1]) : 0; };
 // Statistik dieser Spieler aus allen Teams der aktuellen Saison
 function zsExtras(d, ids) {
@@ -4536,7 +4546,7 @@ function zsExtraPlayer(d, a, ext) {
 function zsRows(d) {
   const z = state.zs, f = z.f, { players } = staefaPlayers(d), toks = norm(f.q).split(/\s+/).filter(Boolean), seen = new Set();
   let list = players.map((p) => { seen.add(String(p.id)); return { ...p, akte: z.akten[p.id] || null, aktiv: true }; });
-  const rest = Object.values(z.akten).filter((a) => !seen.has(String(a.player_id)) && (zsZusatz(d, a) || f.archive)), ext = zsExtras(d, rest.map((a) => a.player_id));
+  const rest = Object.values(z.akten).filter((a) => !seen.has(String(a.player_id)) && !zsRaus().has(String(a.player_id)) && (zsZusatz(d, a) || f.archive)), ext = zsExtras(d, rest.map((a) => a.player_id));
   for (const a of rest) list.push(zsExtraPlayer(d, a, ext.get(String(a.player_id))));
   const tc = trCtx(d); for (const p of list) p.tage = trTage(tc, p.id, p.akte);
   if (toks.length) list = list.filter((p) => { const hay = norm(p.name) + ' ' + norm(fullName(p.name)); return toks.every((x) => hay.includes(x)); });
@@ -4586,12 +4596,12 @@ function renderStaefa() {
     if (p.G.games) zahlen.push('Torhüter: ' + (p.G.shots ? Math.round((p.G.saves / p.G.shots) * 100) + '% Paraden' : 'Paraden nicht erfasst (Liveticker lite)'));
     const lg = [...p.ligas].sort(ligaSort).join(', ');
     const zLabel = p.aktiv ? '' : p.zusatz ? (p.trainiert ? 'trainiert bei uns' : 'zusätzlich aufgenommen') + (p.team ? ', spielt für ' + p.team : p.manuell ? ', von Hand erfasst' : ', keine Spiele in dieser Saison') : 'ohne aktuellen Einsatz';
-    h += '<tr data-zid="' + p.id + '" tabindex="0"' + (p.aktiv || p.zusatz ? '' : ' class="dim"') + '><td class="name"><button class="namebtn" data-zopen="' + p.id + '"><b>' + esc(s.sur) + '</b> ' + esc(s.first) + '</button>' + (zLabel ? '<span class="team' + (p.zusatz ? ' zusatz' : '') + '">' + esc(zLabel) + '</span>' : '') + ((b) => (b ? '<span class="team" style="margin-left:0">' + b + '</span>' : ''))(auBadge(aus.get(Number(p.id)))) + '</td><td>' + (p.year || '–') + '</td><td class="left">' + esc(lg || '–') + '</td><td>' + (p.games || '–') + '</td><td class="left">' + esc(zahlen.join(', ') || '–') + '</td>' +
+    h += '<tr data-zid="' + p.id + '" tabindex="0"' + (p.aktiv || p.zusatz ? '' : ' class="dim"') + '><td class="name">' + (z.rm ? '<input type="checkbox" class="rmc" aria-label="' + esc(fullName(p.name)) + ' anhaken"' + (z.rm.has(String(p.id)) ? ' checked' : '') + '>' : '') + '<button class="namebtn" data-zopen="' + p.id + '"><b>' + esc(s.sur) + '</b> ' + esc(s.first) + '</button>' + (zLabel ? '<span class="team' + (p.zusatz ? ' zusatz' : '') + '">' + esc(zLabel) + '</span>' : '') + ((b) => (b ? '<span class="team" style="margin-left:0">' + b + '</span>' : ''))(auBadge(aus.get(Number(p.id)))) + '</td><td>' + (p.year || '–') + '</td><td class="left">' + esc(lg || '–') + '</td><td>' + (p.games || '–') + '</td><td class="left">' + esc(zahlen.join(', ') || '–') + '</td>' +
       '<td class="left">' + esc((a && a.position) || '') + (!(a && a.position) && p.pos ? '<span class="muted small">' + esc(p.pos) + ' (handball.ch)</span>' : '') + '</td><td class="left">' + (a && a.talent_card ? '<span class="tc tc-' + esc(a.talent_card) + '">' + esc(TC_LABEL[a.talent_card] || a.talent_card) + '</span>' : '') + '</td><td class="left">' + esc((a && a.schule_lehre) || '') + '</td><td class="left"' + (p.tage.zeiten ? ' title="' + esc(p.tage.zeiten) + '"' : '') + '>' + esc(p.tage.tage) + '</td>' +
       '<td class="left small">' + (a ? esc(fmtDT(a.geaendert_am)) + '<br><span class="muted">' + esc(a.geaendert_von || '') + '</span>' : '<span class="muted">noch keine Akte</span>') + '</td></tr>';
   }
   if (!list.length) h += '<tr><td class="left" colspan="10" style="padding:22px;white-space:normal">Keine Spieler gefunden. Prüfe die Filter oder ob die Daten von Handball Stäfa geladen sind.</td></tr>';
-  $('#zsTbl').innerHTML = h + '</tbody>'; $('#zsCount').textContent = list.length + ' Spieler';
+  $('#zsTbl').innerHTML = h + '</tbody>'; $('#zsCount').textContent = list.length + ' Spieler'; renderRaus();
 }
 
 // ---- Akte eines Spielers ----
@@ -4618,9 +4628,9 @@ function zsAddSearch() {
     .sort((a, b) => (b.cur - a.cur) || fullName(a.name).localeCompare(fullName(b.name), 'de'));
   if (!hits.length) { box.innerHTML = '<p class="small muted" style="margin:6px 0 0">Kein Spieler mit diesem Namen in den geladenen Daten. Erfasse ihn unten von Hand.</p>'; return; }
   box.innerHTML = '<div style="overflow-x:auto;margin-top:8px"><table class="dtable"><tbody>' + hits.slice(0, 15).map((p) => {
-    const s = splitName(p.name), year = (d.players[p.id] || {}).year, schon = inList.has(String(p.id)) || z.akten[p.id];
+    const s = splitName(p.name), year = (d.players[p.id] || {}).year, weg = zsRaus().has(String(p.id)), schon = inList.has(String(p.id)) || z.akten[p.id];
     return '<tr><td class="left"><b>' + esc(s.sur) + '</b> ' + esc(s.first) + (year ? ' <span class="muted">' + year + '</span>' : '') + '</td><td class="left small">' + esc(p.team) + (p.cur ? '' : ' <span class="muted">(frühere Saison)</span>') + '<br><span class="muted">' + esc([...p.ligas].join(', ')) + '</span></td>' +
-      '<td>' + (schon ? '<button class="btn secondary" data-zopenx="' + p.id + '">Schon dabei, Akte öffnen</button>' : '<button class="btn" data-zadd="' + p.id + '">Hinzufügen</button>') + '</td></tr>';
+      '<td>' + (weg ? '<button class="btn" data-rausz2="' + p.id + '">Zurückholen</button>' : schon ? '<button class="btn secondary" data-zopenx="' + p.id + '">Schon dabei, Akte öffnen</button>' : '<button class="btn" data-zadd="' + p.id + '">Hinzufügen</button>') + '</td></tr>';
   }).join('') + '</tbody></table></div>' + (hits.length > 15 ? '<p class="small muted">' + hits.length + ' Treffer, die ersten 15 angezeigt. Gib mehr vom Namen ein.</p>' : '');
 }
 // neu: { name, year, manuell } für einen Spieler, der über «Spieler hinzufügen» dazukommt
@@ -4652,7 +4662,8 @@ function renderAkte() {
     '<div id="akAus"></div><div id="akFields"></div>' +
     '<div class="row" style="margin:12px 0 4px"><button class="btn" id="akSave" disabled>Speichern</button><button class="btn secondary" id="akReset" disabled>Verwerfen</button><span class="msg" id="akMsg" aria-live="polite"></span></div>' +
     '<h3 style="margin-top:22px">Techniktests</h3><div id="akTests"></div>' +
-    '<details style="margin-top:20px" id="akVerlaufBox"><summary style="cursor:pointer;font-weight:700">Änderungsverlauf</summary><div id="akVerlauf" class="small" style="margin-top:8px"></div></details>';
+    '<details style="margin-top:20px" id="akVerlaufBox"><summary style="cursor:pointer;font-weight:700">Änderungsverlauf</summary><div id="akVerlauf" class="small" style="margin-top:8px"></div></details>' +
+    '<div style="margin-top:22px;border-top:1px solid var(--line);padding-top:14px">' + (zsRaus().has(String(o.pid)) ? '<p class="small muted">Dieser Spieler ist aus der Spielerübersicht entfernt.</p><button class="btn secondary" data-akraus="zurueck">Zurückholen</button>' : '<button class="btn secondary" data-akraus="weg">Aus der Spielerübersicht entfernen</button><p class="small muted" style="margin:8px 0 0">Die Akte bleibt gespeichert, du kannst ihn jederzeit zurückholen.</p>') + '</div>';
   renderAkAus(); renderAkteFields(); renderAkteTests(); renderAkteVerlauf();
 }
 function renderAkteFields() {
@@ -4801,9 +4812,9 @@ function buildXlsx(sheets) {
   return zipStore(files);
 }
 async function zsExportData() {
-  const d = data(), z = state.zs, store = zsStore(), { players } = staefaPlayers(d), verl = await store.verlaufAll(), byId = new Map(players.map((p) => [String(p.id), p]));
+  const d = data(), z = state.zs, store = zsStore(), { players } = staefaPlayers(d), verl = await store.verlaufAll(), byId = new Map(staefaPlayers(d).alle.map((p) => [String(p.id), p])), raus = zsRaus();
   const nameOf = (pid) => { const p = byId.get(String(pid)); return p ? fullName(p.name) : (z.akten[pid] && z.akten[pid].name ? fullName(z.akten[pid].name) : 'Spieler ' + pid); };
-  const alle = [...players.map((p) => ({ p, a: z.akten[p.id] || null })), ...Object.values(z.akten).filter((a) => !byId.has(String(a.player_id))).map((a) => ({ p: { id: a.player_id, name: a.name || 'Spieler ' + a.player_id, ligas: new Set(), year: (d.players[a.player_id] || {}).year || 0, games: 0, F: { games: 0, goals: 0 }, G: { games: 0 } }, a }))].sort((x, y) => fullName(x.p.name).localeCompare(fullName(y.p.name), 'de'));
+  const alle = [...players.map((p) => ({ p, a: z.akten[p.id] || null })), ...Object.values(z.akten).filter((a) => !byId.has(String(a.player_id)) && !raus.has(String(a.player_id))).map((a) => ({ p: { id: a.player_id, name: a.name || 'Spieler ' + a.player_id, ligas: new Set(), year: (d.players[a.player_id] || {}).year || 0, games: 0, F: { games: 0, goals: 0 }, G: { games: 0 } }, a }))].sort((x, y) => fullName(x.p.name).localeCompare(fullName(y.p.name), 'de'));
   const spieler = [['Spieler', 'Jahrgang', 'Ligen', 'Spiele', 'Position', 'Talent-Card-Status', 'Schule oder Lehre', 'Trainingstage', 'Ziele aus dem Karrieregespräch', 'Freie Notizen', 'Zuletzt geändert von', 'Zuletzt geändert am', 'Spielernummer']];
   for (const { p, a } of alle) spieler.push([fullName(p.name), p.year || '', [...p.ligas].sort(ligaSort).join(', '), p.games || 0, (a && a.position) || p.pos || '', a ? TC_LABEL[a.talent_card] || a.talent_card : '', a ? a.schule_lehre : '', ((t) => t.zeiten || t.tage)(trTage(trCtx(d), p.id, a)), a ? a.ziele : '', a ? a.notizen : '', a ? a.geaendert_von || '' : '', a ? fmtDT(a.geaendert_am) : '', p.id]);
   const tests = [['Spieler', 'Datum', 'Test', 'Ergebnis', 'Bemerkung', 'Erfasst von', 'Erfasst am']];
@@ -5141,7 +5152,7 @@ $('#zsAddBtn').onclick = () => { const p = $('#zsAdd'); p.hidden = !p.hidden; if
 $('#zsAddClose').onclick = () => { $('#zsAdd').hidden = true; };
 $('#zsAddQ').oninput = zsAddSearch;
 $('#zsAddRes').addEventListener('click', (e) => {
-  const add = e.target.closest('[data-zadd]'), open = e.target.closest('[data-zopenx]');
+  const add = e.target.closest('[data-zadd]'), open = e.target.closest('[data-zopenx]'); const zu = e.target.closest('[data-rausz2]'); if (zu) { zu.disabled = true; rausZurueck(zu.dataset.rausz2).then(() => { renderStaefa(); zsAddSearch(); }); return; }
   if (add) { const pid = Number(add.dataset.zadd), p = zsAllPlayers(data()).get(pid); openAkte(pid, { name: p ? p.name : '' }); }
   else if (open) openAkte(Number(open.dataset.zopenx));
 });
@@ -5882,6 +5893,7 @@ async function exFlush(quiet) {
 }
 // Neu zeichnen, aber nie jemandem das Eingabefeld unter den Fingern wegnehmen
 function exShow(force) {
+  rausC = null;
   const a = document.activeElement, tippt = !force && a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   document.querySelectorAll('[data-exnote]').forEach((e) => { e.innerHTML = exNote(); }); if (tippt) return;
   prPunkt(); if (state.view === 'merk') renderPr();
@@ -6058,8 +6070,8 @@ function kaSort(a, b) { const s = state.ka.sort, i = (p) => { const k = KA_POS.f
 function kaPos(s) { s = norm(s || ''); const L = /link/.test(s), R = /recht/.test(s); return /torh|goal|keeper|torwart/.test(s) ? 'Torhüter' : /kreis|pivot/.test(s) ? 'Kreis' : /flugel|aussen/.test(s) ? (L ? 'Flügel links' : R ? 'Flügel rechts' : '') : /mitte|spielmacher/.test(s) ? 'Rückraum mitte' : /ruckraum|aufbau|halb/.test(s) ? (L ? 'Rückraum links' : R ? 'Rückraum rechts' : '') : ''; }
 function kaData(d, off = state.ka.off) {
   const ka = state.ka, y0 = parseInt(curSeason(d), 10) || new Date(refNow()).getFullYear(), y = y0 + off, saison = y + '/' + String(y + 1).slice(-2), passt = (j) => !!j && natCat(j, saison) === ka.cat;
-  const raus = exRows('kaderweg').filter((r) => !r.daten.team || (r.daten.team === ka.cat && r.daten.saison === saison)), weg = new Set(raus.map((r) => String(r.player_id))); // ohne Team = ganz aus dem Kaderplaner, sonst nur aus diesem Team in dieser Saison
-  const placed = exRows('kader').filter((r) => r.daten.saison === saison && r.daten.team === ka.cat && !weg.has(String(r.player_id))), drin = new Set(placed.map((r) => String(r.player_id))); // nur dieses Team: ein Spieler darf in mehreren Teams stehen
+  const raus = exRows('kaderweg').filter((r) => !zsRaus().has(String(r.player_id))).filter((r) => !r.daten.team || (r.daten.team === ka.cat && r.daten.saison === saison)), weg = new Set(raus.map((r) => String(r.player_id))); // ohne Team = ganz aus dem Kaderplaner, sonst nur aus diesem Team in dieser Saison
+  const placed = exRows('kader').filter((r) => r.daten.saison === saison && r.daten.team === ka.cat && !weg.has(String(r.player_id)) && !zsRaus().has(String(r.player_id))), drin = new Set(placed.map((r) => String(r.player_id))); // nur dieses Team: ein Spieler darf in mehreren Teams stehen
   const auch = new Map(); for (const r of exRows('kader')) if (r.daten.saison === saison && r.daten.team !== ka.cat) { const k = String(r.player_id), L = auch.get(k) || []; if (!L.includes(r.daten.team)) auch.set(k, [...L, r.daten.team].sort((a, b) => a - b)); }
   const ext = Object.values(state.zs.akten).filter((a) => zsZusatz(d, a)), own = [...staefaPlayers(d).players.map((p) => ({ id: p.id, name: p.name, year: p.year, tw: p.G.games > p.F.games, pos: kaPos((state.zs.akten[p.id] || {}).position || p.pos) })), ...ext.map((a) => ({ id: a.player_id, name: a.name || 'Spieler ' + a.player_id, year: (d.players[a.player_id] || {}).year || zsYearFromNote(a), pos: kaPos(a.position || (d.players[a.player_id] || {}).position) }))].filter((p, i, A) => A.findIndex((q) => q.id === p.id) === i);
   for (const p of own) { if (!p.pos && p.tw) p.pos = 'Torhüter'; const u = upSummary(d, p.id); p.hoch = !passt(p.year) && !!u && natCat(p.year, saison) < ka.cat && u.cat >= ka.cat; }
@@ -6133,7 +6145,7 @@ $('#zsKader').addEventListener('click', async (e) => {
 /* ---------- Entwicklungsplan: Ziele, Gespräche, Tests, Bewertungen und Spiele auf einer Zeitachse ---------- */
 const PL_BER = ['Technik', 'Taktik', 'Athletik', 'Persönlichkeit', 'Schule und Beruf'], PL_STAND = [['offen', 'offen'], ['dran', 'in Arbeit'], ['erreicht', 'erreicht']];
 // Umschalter bei jedem Spieler von Handball Stäfa: Statistik, Akte und Entwicklungsplan sind von überall einen Klick entfernt
-function wegOurs(d, pid) { return !!state.zs.akten[pid] || staefaPlayers(d).players.some((p) => p.id === pid); }
+function wegOurs(d, pid) { if (zsRaus().has(String(pid))) return false; return !!state.zs.akten[pid] || staefaPlayers(d).players.some((p) => p.id === pid); }
 function wegRole(d, pid) { const p = staefaPlayers(d).players.find((x) => x.id === pid); return p ? (p.G.games > p.F.games ? 'G' : 'F') : allPlayers('F').has(pid) ? 'F' : allPlayers('G').has(pid) ? 'G' : ''; }
 function wegBar(pid, hier) {
   const d = data(); if (!wegOurs(d, pid)) return '';
@@ -6501,7 +6513,7 @@ const anStart = (d) => (parseInt(curSeason(d), 10) || new Date(refNow()).getFull
 function anZahlen(x, team, ab) {
   const m = new Map(), L = [...x.B.values()].map((r) => r.daten).filter((b) => !b.aus && Array.isArray(b.soll) && b.datum >= ab && (!team || String(b.team) === String(team))).sort((a, b) => (a.datum + a.von).localeCompare(b.datum + b.von));
   for (const b of L) for (const id of b.soll) { if (!m.has(id)) m.set(id, { id, name: x.P.get(id) || (b.namen || {})[id] || 'Spieler ' + id, n: 0, da: 0, G: new Map(), V: [] }); const o = m.get(id), g = (b.ab || {})[id]; o.n++; if (g == null) o.da++; else o.G.set(g, (o.G.get(g) || 0) + 1); o.V.push([b.datum, g]); }
-  return { L, P: [...m.values()] };
+  return { L, P: [...m.values()].filter((p) => !zsRaus().has(String(p.id))) };
 }
 const anGruende = (o) => [...o.G].sort((a, b) => b[1] - a[1]).map(([g, n]) => n + '× ' + anGrund(g)).join(', ');
 function renderAnw() {
@@ -6560,6 +6572,38 @@ $('#zsAnw').addEventListener('change', async (e) => {
   if (t.dataset.anbis && t.value && t.value >= s.ds) { // länger weg: wird zum Ausfall in der Akte und gilt damit für alle Trainings
     const id = Number(t.dataset.anbis), x = anCtx(data()), p = anListe(x, s).find((q) => q.id === id); await exPut('ausfall', id, { grund: p.g, von: s.ds, bis: t.value }); if (p.e && !p.gast && !x.B.has(an.key)) await exDel(p.e.id);
   }
+});
+
+/* ---------- Spieler ganz aus der Spielerübersicht entfernen («raus»): gilt für Übersicht, Anwesenheit, Training und Kaderplaner. Akte und Statistik bleiben gespeichert. ---------- */
+state.zs.rm = null; // Auswahlmodus: Menge der angehakten Spieler
+const rausName = (d, id) => { const p = staefaPlayers(d).alle.find((x) => String(x.id) === String(id)), a = state.zs.akten[id]; return { name: (p && p.name) || (a && a.name) || (zsAllPlayers(d).get(Number(id)) || {}).name || 'Spieler ' + id, year: (p && p.year) || (d.players[id] || {}).year || zsYearFromNote(a) || 0 }; };
+async function rausTun(ids) { const d = data(), schon = zsRaus(), L = ids.filter((id) => !schon.has(String(id))).map((id) => [Number(id), rausName(d, id)]); for (const [id, n] of L) await exPut('raus', id, n); }
+async function rausZurueck(id) { for (const r of exRows('raus')) if (String(r.player_id) === String(id)) await exDel(r.id); }
+function renderRaus() {
+  const z = state.zs, n = z.rm ? z.rm.size : 0, L = exRows('raus').sort((a, b) => fullName(a.daten.name).localeCompare(fullName(b.daten.name), 'de')), mehr = (k) => (k === 1 ? '1 Spieler' : k + ' Spieler');
+  $('#zsRm').className = z.rm ? 'notice rmbar' : ''; $('#zsRm').innerHTML = !z.rm ? '<button class="btn secondary" data-rm="an">Spieler entfernen …</button>' : '<p style="margin:0 0 10px"><b>Hake alle an, die nicht zu euch gehören.</b> Suche und Filter kannst du dabei weiter benutzen.</p><div class="row"><button class="btn" data-rm="weg"' + (n ? '' : ' disabled') + '>' + (n ? mehr(n) + ' entfernen' : 'Noch niemand angehakt') + '</button><button class="btn secondary" data-rm="alle">Alle in der Liste anhaken</button>' + (n ? '<button class="btn secondary" data-rm="leer">Haken löschen</button>' : '') + '<button class="linkbtn" data-rm="aus">Abbrechen</button></div>';
+  $('#zsRausBox').hidden = !L.length; $('#zsRausBox summary').textContent = 'Entfernte Spieler (' + L.length + ')';
+  $('#zsRausL').innerHTML = L.map((r) => '<div class="kap"><span>' + wegName(r.player_id, r.daten.name) + ' <small class="muted">' + esc([r.daten.year, r.erstellt_von ? 'entfernt von ' + r.erstellt_von : ''].filter(Boolean).join(', ')) + '</small></span><button class="btn secondary" data-rausz="' + r.player_id + '">Zurückholen</button></div>').join('');
+}
+$('#zsUeb').addEventListener('click', async (e) => {
+  const z = state.zs, y = e.target.closest('[data-rausz]'); if (y) { y.disabled = true; return rausZurueck(y.dataset.rausz); }
+  const b = e.target.closest('[data-rm]'); if (!b) return; const k = b.dataset.rm;
+  if (k === 'weg') {
+    if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Wirklich ' + z.rm.size + ' entfernen?'; setTimeout(() => { if (document.contains(b)) renderRaus(); }, 4000); return; }
+    const ids = [...z.rm]; z.rm = null; await rausTun(ids); return renderStaefa();
+  }
+  if (k === 'alle') for (const p of zsRows(data())) z.rm.add(String(p.id)); else z.rm = k === 'aus' ? null : new Set();
+  renderStaefa(); const f = $('#zsRm button:not([disabled])'); if (f) f.focus({ preventScroll: true });
+});
+function rausHaken(e) {
+  const z = state.zs, tr = z.rm && e.target.closest && e.target.closest('tr[data-zid]'); if (!tr || (e.type === 'keydown' && (e.key !== 'Enter' || e.target !== tr))) return;
+  e.stopPropagation(); const c = tr.querySelector('.rmc'), id = tr.dataset.zid; if (e.target !== c) c.checked = !c.checked; if (c.checked) z.rm.add(id); else z.rm.delete(id); renderRaus();
+}
+$('#zsTbl').addEventListener('click', rausHaken, true); $('#zsTbl').addEventListener('keydown', rausHaken, true);
+$('#akteDrawer').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-akraus]'); if (!b) return; const id = state.zs.open.pid; if (b.dataset.akraus === 'zurueck') { await rausZurueck(id); return renderAkte(); }
+  if (!b.dataset.arm) { b.dataset.arm = '1'; const t = b.textContent; b.textContent = 'Wirklich entfernen?'; setTimeout(() => { if (document.contains(b)) { delete b.dataset.arm; b.textContent = t; } }, 4000); return; }
+  closeAkte(); if (!state.zs.open) await rausTun([id]);
 });
 
 /* ---------- Start ---------- */
