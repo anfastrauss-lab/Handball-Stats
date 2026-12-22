@@ -148,6 +148,7 @@ ul.verlauf { list-style: none; margin: 0; padding: 0; } ul.verlauf li { padding:
 @media (max-width: 860px) { .cmphead { grid-template-columns: minmax(0, 1fr); } }
 .teampick { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(220px, 2fr); gap: 12px 16px; margin-bottom: 16px; }
 .linkbtn { border: 0; background: none; color: var(--court); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; text-align: left; }
+.wat { margin: 16px 0 2px; font-size: 13px; font-weight: 600; color: var(--ink-2); } h3 + .wat { margin-top: 6px; } .wa { margin: 0; } .wa > div { display: grid; grid-template-columns: minmax(90px, 30%) minmax(0, 1fr); gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); align-items: baseline; } .wa > div:first-child { border-top: 0; } .wa dt { color: var(--ink-2); } .wa dt:empty + dd { border: 0; } .wa dd { margin: 0; display: grid; grid-template-columns: minmax(96px, 48%) minmax(0, 1fr); gap: 10px; align-items: baseline; } .wa dd b { font-size: 17px; font-variant-numeric: tabular-nums; } .wal dd b { font-size: inherit; } .wa dd span { color: var(--ink-2); font-size: 14px; } .wa dd .wam { display: inline-block; white-space: nowrap; } .wa dd .up { color: var(--good); } .wa dd .down { color: var(--bad); } .waq { margin-top: 12px; } .waq summary { cursor: pointer; }
 ul.insights { margin: 6px 0 0; padding-left: 20px; } ul.insights li { margin: 5px 0; }
 .form span { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 5px; font-weight: 700; font-size: 13px; margin-right: 4px; }
 .form .s { background: var(--good); color: #fff; } .form .n { background: var(--bad); color: #fff; } .form .u { background: var(--ink-2); color: var(--bg); }
@@ -2891,29 +2892,33 @@ function ligaEff(d, liga) {
   }
   return (d._ligaEff.m[liga] = a >= 200 ? g / a : null);
 }
+// «Worauf achten» in Stichworten: Zeilen [Bezeichnung, Wert, Zusatz], in drei Blöcken
 function teamInsights(d, td) {
-  const out = [], T = buildTalent(d), avg = ligaAverages(d)[td.liga], pn = (p) => fullName(p.name);
-  if (td.n) out.push('<b>Angriff und Abwehr:</b> ' + nf(td.gf / td.n, 1) + ' Tore und ' + nf(td.ga / td.n, 1) + ' Gegentore pro Spiel' + (avg ? ' (Ø der Liga: ' + nf(avg, 1) + ' Tore pro Team und Spiel)' : '') + '.');
-  const ef = teamEff(d, td.id), le = ligaEff(d, td.liga), pc = (v) => Math.round(v * 100) + ' %';
-  if (ef.att != null) out.push('<b>Angriffseffizienz:</b> ' + pc(ef.att) + ' (' + ef.own.g + ' Tore aus etwa ' + (ef.own.s + ef.own.tf) + ' Angriffen, ' + nf(ef.perGame, 0) + ' pro Spiel)' + (le != null ? ', Ø der Liga ' + pc(le) + (ef.att - le >= 0.03 ? ', also <span class="up">effizienter als üblich</span>' : le - ef.att >= 0.03 ? ', also <span class="down">weniger effizient als üblich</span>' : ', also im Schnitt') : '') + '. ' +
-    (ef.def != null ? 'Die Gegner kommen gegen dieses Team auf ' + pc(ef.def) + (le != null ? (le - ef.def >= 0.03 ? ' (<span class="up">starke Abwehr</span>)' : ef.def - le >= 0.03 ? ' (<span class="down">anfällige Abwehr</span>)' : '') : '') + '. ' : '') +
-    '<span class="small muted">Angriffe geschätzt als Würfe plus technische Fehler, aus ' + ef.n + (ef.n === 1 ? ' Spiel' : ' Spielen') + ' mit voller Statistik.</span>');
+  const T = buildTalent(d), avg = ligaAverages(d)[td.liga], pn = (p) => esc(fullName(p.name)), pc = (v) => Math.round(v * 100) + ' %', liga = (t) => 'Liga ' + t;
+  const mark = (t, gut) => ' <span class="wam ' + (gut ? 'up' : 'down') + '">' + t + '</span>';
+  const spiel = [], tempo = [], leute = [];
+  if (td.n) { spiel.push(['Tore', nf(td.gf / td.n, 1), avg ? liga(nf(avg, 1)) : '']); spiel.push(['Gegentore', nf(td.ga / td.n, 1), avg ? liga(nf(avg, 1)) : '']); }
+  const ef = teamEff(d, td.id), le = ligaEff(d, td.liga);
+  if (ef.att != null) spiel.push(['Angriff', pc(ef.att), (le != null ? liga(pc(le)) + (ef.att - le >= 0.03 ? mark('stark', true) : le - ef.att >= 0.03 ? mark('schwach', false) : '') : '')]);
+  if (ef.att != null && ef.def != null) spiel.push(['Abwehr', pc(ef.def), (le != null ? liga(pc(le)) + (le - ef.def >= 0.03 ? mark('stark', true) : ef.def - le >= 0.03 ? mark('anfällig', false) : '') : '')]);
   const H = td.res.filter((r) => r.home), A = td.res.filter((r) => !r.home), per = (L, k) => nf(L.reduce((s, r) => s + r[k], 0) / L.length, 1);
-  if (H.length >= 2 && A.length >= 2) out.push('<b>Heim und auswärts:</b> zu Hause ' + per(H, 'gf') + ':' + per(H, 'ga') + ', auswärts ' + per(A, 'gf') + ':' + per(A, 'ga') + ' (Tore:Gegentore pro Spiel).');
+  if (H.length >= 2 && A.length >= 2) { tempo.push(['Zu Hause', per(H, 'gf') + ' : ' + per(H, 'ga'), '']); tempo.push(['Auswärts', per(A, 'gf') + ' : ' + per(A, 'ga'), '']); }
   const F = td.F.slice().sort((a, b) => b.goals - a.goals), total = F.reduce((s, p) => s + p.goals, 0);
+  const rowsT = rows(d).filter((r) => String(r.teamId) === td.id && d.games[r.gameId] && inSeason(d, d.games[r.gameId], '')), sg = new Set(rowsT.map((r) => r.gameId)).size;
+  const tf = F.reduce((s, p) => s + p.tf, 0), min2 = F.reduce((s, p) => s + p.min2, 0); if (sg && tf >= 5) tempo.push(['Techn. Fehler', nf(tf / sg, 1), 'pro Spiel']);
+  if (sg && min2 >= 3) tempo.push(['Zeitstrafen', nf(min2 / sg, 1), 'pro Spiel']);
   if (F.length >= 3 && total >= 20) {
     const top3 = F.slice(0, 3), share = Math.round((top3.reduce((s, p) => s + p.goals, 0) / total) * 100);
-    out.push('<b>Torgefahr:</b> ' + top3.map((p) => pn(p) + ' (' + p.goals + ')').join(', ') + '. Die drei besten Werfer erzielen ' + share + ' % der Tore mit Statistik' + (share >= 60 ? ', der Angriff hängt stark an wenigen Spielern' : share <= 40 ? ', der Angriff ist breit verteilt' : '') + '.');
+    top3.forEach((p, i) => leute.push([i ? '' : 'Top-Werfer', pn(p), p.goals + ' Tore'])); leute.push(['', 'Alle drei', share + ' % der Tore' + (share >= 60 ? ', wenige Schultern' : share <= 40 ? ', breit verteilt' : '')]);
   }
-  const sev = F.filter((p) => p.shots7 >= 3).sort((a, b) => b.shots7 - a.shots7)[0];
-  if (sev) out.push('<b>7-Meter:</b> ' + pn(sev) + ' wirft die meisten (' + sev.goals7 + '/' + sev.shots7 + ').');
-  const rowsT = rows(d).filter((r) => String(r.teamId) === td.id && d.games[r.gameId] && inSeason(d, d.games[r.gameId], '')), sg = new Set(rowsT.map((r) => r.gameId)).size;
-  const min2 = F.reduce((s, p) => s + p.min2, 0), pen = F.slice().sort((a, b) => b.min2 - a.min2)[0];
-  if (sg && min2 >= 3) out.push('<b>Strafen:</b> ' + nf(min2 / sg, 1) + ' Zeitstrafen pro Spiel, die meisten für ' + pn(pen) + ' (' + pen.min2 + ').');
-  const tf = F.reduce((s, p) => s + p.tf, 0); if (sg && tf >= 5) out.push('<b>Technische Fehler:</b> ' + nf(tf / sg, 1) + ' pro Spiel.');
+  const sev = F.filter((p) => p.shots7 >= 3).sort((a, b) => b.shots7 - a.shots7)[0]; if (sev) leute.push(['7-Meter', pn(sev), sev.goals7 + ' von ' + sev.shots7]);
+  const pen = F.slice().sort((a, b) => b.min2 - a.min2)[0]; if (sg && min2 >= 3) leute.push(['Meiste Strafen', pn(pen), pen.min2 + ' × 2 Minuten']);
   const gk = td.G.slice().sort((a, b) => b.sg - a.sg)[0], L = T.leagues.G[td.liga];
-  if (gk && gk.sg >= 20) { const q = Math.round((gk.sv / gk.sg) * 100); out.push('<b>Torhüter:</b> ' + pn(gk) + ' hält ' + q + ' % (' + gk.sv + ' von ' + gk.sg + ')' + (L && !L.thin ? ', Liga Ø ' + Math.round(L.muS * 100) + ' %' + (q >= L.muS * 100 + 4 ? ', überdurchschnittlich' : q <= L.muS * 100 - 4 ? ', unterdurchschnittlich' : '') : '') + '.'); }
-  return out;
+  if (gk && gk.sg >= 20) { const q = Math.round((gk.sv / gk.sg) * 100), lm = L && !L.thin ? L.muS * 100 : null; leute.push(['Torhüter', pn(gk), q + ' %' + (lm != null ? ', ' + liga(Math.round(lm) + ' %') + (q >= lm + 4 ? mark('stark', true) : q <= lm - 4 ? mark('schwach', false) : '') : '')]); }
+  const B = [['Pro Spiel und Quote', spiel, ''], ['Heim, auswärts und Fehler', tempo, ''], ['Auf diese Spieler achten', leute, ' wal']].filter((b) => b[1].length);
+  if (!B.length) return '';
+  return B.map(([t, R, c]) => '<h4 class="wat">' + t + '</h4><dl class="wa' + c + '">' + R.map(([l, v, x]) => '<div><dt>' + l + '</dt><dd><b>' + v + '</b><span>' + x + '</span></dd></div>').join('') + '</dl>').join('') +
+    (ef.att != null ? '<details class="waq small muted"><summary>Wie wird das gerechnet?</summary>Angriff: Anteil der Angriffe, die mit einem Tor enden. Abwehr: dasselbe für die Gegner, tiefer ist besser. Zu Hause und auswärts: Tore : Gegentore pro Spiel. Torhüter: Anteil gehaltener Würfe. Angriffe sind geschätzt (Würfe plus technische Fehler), aus ' + ef.n + (ef.n === 1 ? ' Spiel' : ' Spielen') + ' mit voller Statistik.</details>' : '');
 }
 function renderTeam() {
   if (state.view === 'teams') hashSave();
@@ -2940,8 +2945,8 @@ function renderTeam() {
   const ins = teamInsights(d, td);
   const last = td.res.slice(-8).reverse().map((r) => { const c = r.gf > r.ga ? 's' : r.gf < r.ga ? 'n' : 'u', lg = ligaKey(d.groups[r.g.groupId] || { name: '' });
     return '<tr class="gamerow" data-tgame="' + r.g.gameId + '" tabindex="0"><td>' + esc(fmtDate(r.g.date)) + '</td><td class="left">' + esc(lg) + '</td><td class="left">' + (r.home ? '' : '@ ') + esc(r.opp) + '</td><td><span class="res-' + c + '">' + c.toUpperCase() + '</span> ' + r.gf + ':' + r.ga + '</td></tr>'; }).join('');
-  h += '<div class="teamgrid"><div class="card"><h3>Worauf achten</h3>' + (ins.length ? '<ul class="insights">' + ins.map((x) => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="small muted">Für dieses Team gibt es noch zu wenige Spiele mit Statistik.</p>') +
-    '<p class="small muted" style="margin-bottom:0">Alles stammt aus den geladenen Spielen. Je mehr Spiele, desto verlässlicher.</p></div>' +
+  h += '<div class="teamgrid"><div class="card"><h3>Worauf achten</h3>' + (ins || '<p class="small muted">Für dieses Team gibt es noch zu wenige Spiele mit Statistik.</p>') +
+    '</div>' +
     '<div class="card"><h3>Letzte Spiele</h3><p class="small muted" style="margin:0 0 6px">Ein Klick öffnet die Statistik des Spiels.</p><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="left">Datum</th><th class="left">Liga</th><th class="left">Gegner</th><th>Resultat</th></tr></thead><tbody>' + (last || '<tr><td colspan="4">Keine Spiele</td></tr>') + '</tbody></table></div></div></div>';
   const fl = td.F.slice().sort((a, b) => b.goals - a.goals || b.shots - a.shots), gl = td.G.slice().sort((a, b) => b.shotsGK - a.shotsGK);
   const pbtn = (p) => { const s = splitName(p.name); return '<button class="namebtn" data-player="' + p.id + '" data-role="' + p.role + '"><b>' + esc(s.sur) + '</b> ' + esc(s.first) + '</button>'; };
