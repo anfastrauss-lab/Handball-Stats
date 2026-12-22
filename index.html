@@ -22,13 +22,13 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]) { --hastern: #FFDC1C;
     color-scheme: dark;
     --bg: #121211; --surface: #1D1D1B; --surface-2: #2B2B28; --ink: #F3F3EF; --ink-2: #ABABA4; --line: #363632; --court: #FFDC1C; --court-ink: #161616; --signal: #FFDC1C; --bar: #57500F; --lake: #24404F;
   --sel: #353214; --segon: #4A4A43; --tabic: #161616; --heat: #D9A800; --star: #FFDC1C; --good: #5CC38A; --bad: #E88572;
   }
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"] { --hastern: #FFDC1C;
   color-scheme: dark;
   --bg: #121211; --surface: #1D1D1B; --surface-2: #2B2B28; --ink: #F3F3EF; --ink-2: #ABABA4; --line: #363632; --court: #FFDC1C; --court-ink: #161616; --signal: #FFDC1C; --bar: #57500F; --lake: #24404F;
   --sel: #353214; --segon: #4A4A43; --tabic: #161616; --heat: #D9A800; --star: #FFDC1C; --good: #5CC38A; --bad: #E88572;
@@ -86,25 +86,28 @@ textarea { min-height: 90px; resize: vertical; }
 .mapwrap { position: relative; }
 #map { width: 100%; height: auto; display: block; max-height: 540px; }
 #map.pick { cursor: crosshair; }
-.canton { fill: var(--surface); stroke: var(--line); stroke-width: .6; cursor: pointer; }
+#map { --z: 1; touch-action: pan-y; } #map.zoomed { touch-action: none; cursor: grab; } #map.dragging, #map.dragging * { cursor: grabbing !important; }
+.mapwrap { overflow: hidden; border-radius: 12px; } .mapzoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 6px; z-index: 4; } .mapzoom button { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; } .mapzoom button:hover { background: var(--surface-2); } .mapzoom button:disabled { opacity: .4; cursor: default; }
+.mappick { position: absolute; z-index: 6; width: 250px; max-width: calc(100% - 16px); max-height: calc(100% - 16px); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .28); padding: 10px; } .mappick p { margin: 0 0 6px; font-weight: 700; font-size: 14px; } .mappick button { display: block; width: 100%; text-align: left; border: 0; border-radius: 9px; background: transparent; color: var(--ink); padding: 9px; cursor: pointer; } .mappick button:hover, .mappick button:focus-visible { background: var(--surface-2); } .mappick small { display: block; color: var(--ink-2); }
+.canton { fill: var(--surface); stroke: var(--line); stroke-width: calc(.6px * var(--z, 1)); cursor: pointer; }
 .canton:hover { fill: var(--surface-2); }
 .canton.sel { fill: var(--bar); stroke: var(--court); stroke-width: .9; }
 .lake { fill: var(--lake); pointer-events: none; }
-.clabel { font: 600 6px var(--font-body); fill: var(--ink-2); opacity: .55; text-anchor: middle; pointer-events: none; }
-.dot { cursor: pointer; stroke: var(--surface); stroke-width: .6; }
+.clabel { font: 600 calc(6px * var(--z, 1)) var(--font-body); fill: var(--ink-2); opacity: .55; text-anchor: middle; pointer-events: none; }
+.dot { cursor: pointer; stroke: var(--surface); stroke-width: calc(.6px * var(--z, 1)); }
 .dot.on { fill: var(--court); fill-opacity: .78; }
 .dot.off { fill: var(--ink-2); opacity: .35; }
-.dot.zero { fill: none; stroke: var(--ink-2); stroke-width: .5; opacity: .45; }
+.dot.zero { fill: none; stroke: var(--ink-2); stroke-width: calc(.5px * var(--z, 1)); opacity: .45; }
 .dot:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1.2; }
 .clubmap svg { width: 100%; height: auto; display: block; max-height: 300px; }
 .canton.mini { cursor: default; } .canton.mini:hover { fill: var(--surface); } .canton.mini.sel, .canton.mini.sel:hover { fill: var(--bar); }
 .clubmark { fill: var(--signal); stroke: var(--ink); stroke-width: 1; }
-.clubring { fill: none; stroke: var(--signal); stroke-width: 1.6; pointer-events: none; animation: clubpulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.clubring { fill: none; stroke: var(--signal); stroke-width: calc(1.6px * var(--z, 1)); pointer-events: none; animation: clubpulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
  clubpulse { 0% { opacity: 1; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.6); } }
  (prefers-reduced-motion: reduce) { .clubring { animation: none; } }
 .clubother { fill: var(--ink-2); opacity: .7; }
-.clubname { font: 700 9px var(--font-body); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; pointer-events: none; }
-.radius { fill: var(--court); fill-opacity: .08; stroke: var(--court); stroke-width: .9; stroke-dasharray: 3 2; pointer-events: none; }
+.clubname { font: 700 calc(9px * var(--z, 1)) var(--font-body); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: calc(3px * var(--z, 1)); pointer-events: none; }
+.radius { fill: var(--court); fill-opacity: .08; stroke: var(--court); stroke-width: calc(.9px * var(--z, 1)); stroke-dasharray: calc(3px * var(--z, 1)) calc(2px * var(--z, 1)); pointer-events: none; }
 .centermark { fill: var(--signal); stroke: var(--ink); stroke-width: .9; pointer-events: none; }
 .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); padding: 6px 10px; border-radius: 6px; font-size: 13px; line-height: 1.35; z-index: 5; max-width: 240px; }
 .tip b { font-weight: 700; }
@@ -586,6 +589,11 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 .bl { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: var(--surface-2); } .bl1 { background: var(--signal); color: #161616; } .bl2 { background: var(--bad); color: #fff; }
 @media (max-width: 860px) { .askex button:nth-child(n+3) { display: none; } }
 .weg { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 460px; margin: 12px 0; } .weg button { padding: 10px 8px; }
+#zsTrain input[type="time"], #zsTrain input[type="date"], .pladd input[type="date"] { font: inherit; font-size: 15px; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); } #zsTrain input:disabled { opacity: .45; }
+.trr input, .trp input { box-sizing: border-box; } #zsTrain .trr input[type="time"] { padding: 8px 6px; }
+.trr { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) 26px; gap: 6px 8px; align-items: center; } .trr input { min-width: 0; width: 100%; } .trr [name=ort] { grid-column: 2 / 4; display: none; } .trr.an [name=ort] { display: block; } .trr .linkbtn { text-decoration: none; font-size: 20px; min-height: 36px; }
+#trWoche { display: grid; gap: 8px; max-width: 640px; } .trp { display: grid; grid-template-columns: 30px minmax(0, 1fr) 118px 10px 118px; gap: 8px; align-items: center; } .trp input, .trp select { min-width: 0; width: 100%; } .trp.neu > b { background: var(--signal); color: #161616; border-radius: 6px; text-align: center; padding: 2px 0; } .trh { margin: 20px 0 8px; font-size: 16px; } .trnur { margin-top: 16px; } .trnur summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+@media (max-width: 640px) { .trp { grid-template-columns: 30px minmax(0, 1fr) 10px minmax(0, 1fr); padding-bottom: 8px; border-bottom: 1px solid var(--line); } .trp select { grid-column: 2 / -1; } .trp [name=von] { grid-column: 2; } }
 /* Training, Kaderplaner, Entwicklungsplan, Hallen-Scouting */
 #zsSub { grid-template-columns: repeat(3, 1fr); max-width: 620px; margin: 0 0 14px; } #zsSub button { padding: 10px 8px; } #zsTrain .card, #zsKader .card { margin-bottom: 14px; }
 .trteams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; } .trteam { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; } .trteam h4, .kapos h4 { margin: 0 0 6px; font-size: 16px; } .trteam ul, .trlist { list-style: none; margin: 0; padding: 0; } .trteam li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; } .trteam li .linkbtn { margin-left: auto; } .trteam summary, .pladd summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
@@ -600,6 +608,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 .haform { display: grid; gap: 14px; max-width: 640px; } .haavg { text-align: center; line-height: 1.1; } .haavg b { font-size: 30px; display: block; } .haavg span { font-size: 12px; color: var(--ink-2); }
 .hak { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; } .hak span { display: block; } .hab { display: grid; grid-template-columns: repeat(4, 58px); gap: 6px; } .hab button { min-height: 52px; border: 0; border-radius: 12px; background: var(--surface-2); font-size: 20px; font-weight: 700; cursor: pointer; color: var(--ink); touch-action: manipulation; } .hab button[aria-pressed="true"] { background: var(--signal); color: #161616; }
 .hateams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; } .hapl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 7px; } .hapl button { display: flex; align-items: center; gap: 10px; min-height: 52px; border: 0; border-radius: 12px; background: var(--surface-2); padding: 6px 10px; text-align: left; cursor: pointer; color: var(--ink); min-width: 0; } .hapl i { font-style: normal; font-weight: 700; width: 26px; text-align: center; flex: none; } .hapl span { min-width: 0; overflow-wrap: anywhere; } .hapl small, .hal summary small { display: block; color: var(--ink-2); } .hapl em { margin-left: auto; font-style: normal; font-weight: 700; } .hapl .done { background: var(--sel); }
+.hastern { color: var(--hastern, #7A5C00); } .hapl .merk { box-shadow: inset 0 0 0 2px var(--signal); }
 .hafrei { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; margin-top: 12px; } .hafrei input { min-width: 0; width: 100%; }
 .hal { margin-bottom: 8px; padding: 0 16px; } .hal[open] { padding-bottom: 14px; } .hal summary { display: grid; grid-template-columns: 1fr auto 40px; gap: 12px; align-items: center; padding: 12px 0; cursor: pointer; list-style: none; } .hal summary > b { font-size: 20px; text-align: right; }
 @media (max-width: 860px) { .hateams { grid-template-columns: 1fr; } .hak { grid-template-columns: 1fr; gap: 6px; } .hab { grid-template-columns: repeat(4, 1fr); } .trweek { grid-template-columns: 1fr; } .trweek > div { grid-template-columns: 34px 1fr; align-items: center; } .trweek > div > :not(b) { grid-column: 2; } .tab { font-size: 9.8px; } }
@@ -707,7 +716,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
         </div>
         <p class="small muted" id="mapNoGeo" hidden>Für die Karte fehlen die Vereinsstandorte. Sie kommen mit dem nächsten Update, siehe Reiter «Daten».</p>
         <div id="mapBody">
-          <div class="mapwrap"><svg id="map" role="img" aria-label="Karte der Schweiz mit den Standorten der Vereine"></svg><div class="tip" id="mapTip" hidden></div></div>
+          <div class="mapwrap"><svg id="map" role="img" aria-label="Karte der Schweiz mit den Standorten der Vereine"></svg><div class="mapzoom" role="group" aria-label="Karte vergrössern"><button type="button" data-mz="1" aria-label="Vergrössern" title="Vergrössern">+</button><button type="button" data-mz="-1" aria-label="Verkleinern" title="Verkleinern">−</button><button type="button" data-mz="0" aria-label="Ganze Schweiz zeigen" title="Ganze Schweiz zeigen">⤢</button></div><div class="tip" id="mapTip" hidden></div><div class="mappick" id="mapPick" hidden></div></div>
           <p class="small muted" id="mapHint" style="margin:8px 0 0"></p>
         </div>
       </section>
@@ -1901,7 +1910,7 @@ function renderMap() {
   svg.querySelectorAll('.canton').forEach((el) => el.classList.toggle('sel', f.cantons.has(el.dataset.c)));
   const parts = []; if (f.center) parts.push('Umkreis ' + f.radius + ' km um ' + f.center.label); if (f.cantons.size) parts.push('Kantone ' + [...f.cantons].sort().join(', '));
   $('#mapInfo').textContent = parts.length ? parts.join(', ') + ': ' + state.list.length + (state.list.length === 1 ? ' Spieler' : ' Spieler') : 'Kein Gebietsfilter aktiv. Klicke auf einen Verein oder einen Kanton.';
-  $('#mapHint').textContent = state.pick ? 'Klicke jetzt auf die Karte, um den Mittelpunkt zu setzen. Mit Esc brichst du ab.' : 'Grosse Punkte bedeuten viele Spieler. Klicke auf einen Verein, um den Umkreis darum zu legen, oder auf einen Kanton, um die Region einzugrenzen. Der Standort ist der Vereinssitz, nicht der Wohnort der Spieler.';
+  $('#mapHint').textContent = state.pick ? 'Klicke jetzt auf die Karte, um den Mittelpunkt zu setzen. Mit Esc brichst du ab.' : 'Grosse Punkte bedeuten viele Spieler. Vergrössere mit den Knöpfen, dem Mausrad oder zwei Fingern und ziehe die Karte zum Verschieben. Klicke auf einen Verein, um den Umkreis darum zu legen, oder auf einen Kanton, um die Region einzugrenzen. Der Standort ist der Vereinssitz, nicht der Wohnort der Spieler.';
   svg.classList.toggle('pick', state.pick);
   if (!state.mapOpen) return;
   const counts = new Map(); for (const p of state.listBase) if (p.club) counts.set(p.club.clubId, (counts.get(p.club.clubId) || 0) + 1);
@@ -1916,8 +1925,47 @@ function renderMap() {
   }
   if (f.center) { const [x, y] = projXY(f.center.lat, f.center.lon); s += '<path class="centermark" d="M' + x.toFixed(1) + ' ' + (y - 4.5).toFixed(1) + 'L' + (x + 3.5).toFixed(1) + ' ' + y.toFixed(1) + 'L' + x.toFixed(1) + ' ' + (y + 4.5).toFixed(1) + 'L' + (x - 3.5).toFixed(1) + ' ' + y.toFixed(1) + 'Z"></path>'; }
   const fc = state.mapFocus && d.clubs[state.mapFocus];
-  if (fc && Number.isFinite(+fc.lat) && +fc.lat) { const [x, y] = projXY(+fc.lat, +fc.lon); s += '<circle class="clubring" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="9"></circle><text class="clubname" x="' + (x + 9).toFixed(1) + '" y="' + (y - 7).toFixed(1) + '">' + esc(fc.name) + '</text>'; }
-  $('#mDyn').innerHTML = s;
+  if (fc && Number.isFinite(+fc.lat) && +fc.lat) { const [x, y] = projXY(+fc.lat, +fc.lon); s += '<circle class="clubring" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="9"></circle><text class="clubname" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" data-dx="9" data-dy="-7">' + esc(fc.name) + '</text>'; }
+  $('#mDyn').innerHTML = s; $('#mDyn').querySelectorAll('circle:not(.radius)').forEach((c) => { c.dataset.r = c.getAttribute('r'); }); mapPickHide(); mapZoomShow();
+}
+/* Karte vergrössern: Knöpfe, Mausrad, zwei Finger; ziehen verschiebt. Punkte wachsen langsamer als die Karte, damit sie auseinandergehen. */
+const MZ = { k: 1, x: 0, y: 0, max: 14 };
+function mapZoomShow() {
+  const svg = $('#map'), w = MAP.W / MZ.k, h = MAP.H / MZ.k, z = Math.pow(MZ.k, -0.72);
+  MZ.x = Math.min(Math.max(0, MZ.x), MAP.W - w); MZ.y = Math.min(Math.max(0, MZ.y), MAP.H - h);
+  svg.setAttribute('viewBox', [MZ.x, MZ.y, w, h].map((v) => v.toFixed(2)).join(' ')); svg.style.setProperty('--z', z.toFixed(4)); svg.classList.toggle('zoomed', MZ.k > 1);
+  svg.querySelectorAll('#mDyn [data-r]').forEach((c) => c.setAttribute('r', (c.dataset.r * z).toFixed(2)));
+  svg.querySelectorAll('#mDyn [data-dx]').forEach((t) => { t.setAttribute('dx', (t.dataset.dx * z).toFixed(2)); t.setAttribute('dy', (t.dataset.dy * z).toFixed(2)); });
+  $('[data-mz="1"]').disabled = MZ.k >= MZ.max; $('[data-mz="-1"]').disabled = $('[data-mz="0"]').disabled = MZ.k <= 1;
+}
+const mapPt = (cx, cy) => { const m = $('#map').getScreenCTM().inverse(); return [cx * m.a + m.e, cy * m.d + m.f]; };
+function mapZoomAt(k, cx, cy) { const [px, py] = mapPt(cx, cy), n = Math.min(MZ.max, Math.max(1, k)), q = MZ.k / n; MZ.x = px - (px - MZ.x) * q; MZ.y = py - (py - MZ.y) * q; MZ.k = n; hideTip(); mapPickHide(); mapZoomShow(); }
+const mapPickHide = () => { $('#mapPick').hidden = true; };
+// Liegen mehrere Vereine unter dem Finger, erscheint eine kleine Auswahl
+function mapPick(L, cx, cy) {
+  const d = data(), box = $('#mapPick'), w = box.parentElement.getBoundingClientRect(), n = (c) => (state.mapCounts && state.mapCounts.get(c.clubId)) || 0;
+  box.innerHTML = '<p>Welchen Verein meinst du?</p>' + L.map((c) => '<button type="button" data-mpick="' + esc(c.clubId) + '">' + esc(c.name) + '<small>' + esc(c.city || '') + ', ' + n(c) + ' Spieler</small></button>').join('');
+  hideTip(); box.hidden = false; box.style.left = Math.max(8, Math.min(cx - w.left + 8, w.width - box.offsetWidth - 8)) + 'px'; box.style.top = Math.max(8, Math.min(cy - w.top + 8, w.height - box.offsetHeight - 8)) + 'px'; box.querySelector('button').focus({ preventScroll: true });
+}
+const mapClub = (c) => setCenter({ lat: c.lat, lon: c.lon, label: c.name, clubId: c.clubId });
+function initMapZoom() {
+  const svg = $('#map'), P = new Map(); let start = null, moved = false, zuletzt = 0;
+  document.querySelector('.mapzoom').addEventListener('click', (e) => { const b = e.target.closest('[data-mz]'); if (!b) return; const r = svg.getBoundingClientRect(), v = Number(b.dataset.mz); mapZoomAt(v ? MZ.k * (v > 0 ? 1.8 : 1 / 1.8) : 1, r.left + r.width / 2, r.top + r.height / 2); });
+  $('#mapPick').addEventListener('click', (e) => { const b = e.target.closest('[data-mpick]'), c = b && data().clubs[b.dataset.mpick]; if (c) { mapPickHide(); mapClub(c); } });
+  // Wer gerade die Seite scrollt und dabei über die Karte kommt, scrollt weiter
+  window.addEventListener('wheel', (e) => { if (!svg.contains(e.target)) zuletzt = e.timeStamp; }, { passive: true });
+  svg.addEventListener('wheel', (e) => { if (!e.ctrlKey && (e.timeStamp - zuletzt < 350 || (MZ.k <= 1 && e.deltaY > 0))) { zuletzt = e.timeStamp; return; } e.preventDefault(); mapZoomAt(MZ.k * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0022)), e.clientX, e.clientY); }, { passive: false });
+  const mitte = () => { const a = [...P.values()]; return { x: a.reduce((s, p) => s + p.x, 0) / a.length, y: a.reduce((s, p) => s + p.y, 0) / a.length, d: a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; };
+  const neu = () => { start = P.size ? { ...mitte(), k: MZ.k, m: P.size } : null; };
+  svg.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button) return; if (!P.size) moved = false; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); neu(); });
+  svg.addEventListener('pointermove', (e) => {
+    if (!P.has(e.pointerId) || !start) return; const vor = mitte(); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); const m = mitte();
+    if (!moved) { if (Math.hypot(m.x - start.x, m.y - start.y) < 6 && Math.abs(m.d - start.d) < 6) return; if (P.size < 2 && MZ.k <= 1) return; moved = true; for (const id of P.keys()) { try { svg.setPointerCapture(id); } catch (x) { /* schon weg */ } } svg.classList.add('dragging'); }
+    const [ax, ay] = mapPt(vor.x, vor.y); if (P.size > 1 && vor.d) MZ.k = Math.min(MZ.max, Math.max(1, (MZ.k * m.d) / vor.d)); mapZoomShow(); const [bx, by] = mapPt(m.x, m.y); MZ.x += ax - bx; MZ.y += ay - by; hideTip(); mapPickHide(); mapZoomShow();
+  });
+  const weg = (e) => { P.delete(e.pointerId); neu(); if (!P.size) svg.classList.remove('dragging'); };
+  svg.addEventListener('pointerup', weg); svg.addEventListener('pointercancel', weg); svg.addEventListener('pointerleave', (e) => { if (!moved) weg(e); });
+  svg.addEventListener('click', (e) => { if (moved) { moved = false; e.stopImmediatePropagation(); } }, true); // Ziehen ist kein Klick
 }
 function showTip(el, ev) {
   const d = data(), c = d.clubs[el.dataset.club], tip = $('#mapTip'); if (!c) return;
@@ -1932,11 +1980,14 @@ const hideTip = () => { $('#mapTip').hidden = true; };
 function mapClick(e) {
   const d = data();
   if (state.pick) {
-    const r = $('#map').getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * MAP.W, y = ((e.clientY - r.top) / r.height) * MAP.H;
+    const [x, y] = mapPt(e.clientX, e.clientY);
     return setCenter({ lat: MAP.LAT1 - y / MAP.KY, lon: x / MAP.KX + MAP.LON0, label: 'Eigener Punkt' });
   }
-  const dot = e.target.closest('.dot');
-  if (dot) { const c = d.clubs[dot.dataset.club]; if (c) setCenter({ lat: c.lat, lon: c.lon, label: c.name, clubId: c.clubId }); return; }
+  const dot = e.target.closest('.dot'), offen = !$('#mapPick').hidden; mapPickHide();
+  if (e.type === 'click') { // auch knapp daneben zählt, mit dem Finger grosszügiger
+    const R = e.pointerType === 'touch' || matchMedia('(pointer: coarse)').matches ? 18 : 8, L = [...document.querySelectorAll('#mDyn .dot')].map((el) => { const b = el.getBoundingClientRect(); return { el, d: Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY) }; }).filter((o) => o.d <= R || o.el === dot).sort((a, b) => a.d - b.d).map((o) => d.clubs[o.el.dataset.club]).filter(Boolean);
+    if (L.length > 1) return mapPick(L.slice(0, 12), e.clientX, e.clientY); if (L.length) return mapClub(L[0]); if (offen) return;
+  } else if (dot) { const c = d.clubs[dot.dataset.club]; if (c) mapClub(c); return; }
   const cz = e.target.closest('.canton'); if (cz) toggleCanton(cz.dataset.c);
 }
 function renderStatus() {
@@ -5213,7 +5264,7 @@ $('#fRegion').onchange = (e) => { const v = e.target.value; state.f.cantons = ne
 $('#cantonChips').addEventListener('click', (e) => { const b = e.target.closest('[data-cdel]'); if (b) toggleCanton(b.dataset.cdel); });
 $('#areaReset').onclick = () => { state.f.cantons = new Set(); state.f.center = null; state.pick = false; state.sort = state.sort.filter((s) => s.key !== 'dist'); if (!state.sort.length) { state.sort = defaultSort(state.f.role); state.sortDefault = true; } renderTable(); fillAreaControls(); };
 $('#mapToggle').onclick = () => { state.mapOpen = !state.mapOpen; lsSet('scouting.karte', state.mapOpen); renderMap(); };
-$('#map').addEventListener('click', mapClick);
+initMapZoom(); $('#map').addEventListener('click', mapClick);
 $('#map').addEventListener('mouseover', (e) => { const dot = e.target.closest('.dot'); if (dot) showTip(dot, e); });
 $('#map').addEventListener('mouseout', (e) => { if (e.target.closest('.dot')) hideTip(); });
 $('#map').addEventListener('focusin', (e) => { const dot = e.target.closest('.dot'); if (dot) showTip(dot, e); });
@@ -5830,53 +5881,96 @@ function trDay(c, pid, t) {
 const trMinuten = (s) => { const p = (x) => { const m = /^(\d+):(\d+)/.exec(x || ''); return m ? +m[1] * 60 + +m[2] : 0; }; return Math.max(0, p(s.bis) - p(s.von)); };
 const trMontag = () => { const t = new Date(refNow()); t.setHours(12, 0, 0, 0); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return t.getTime(); };
 const trWeek = (c, pid, mo) => TAGE.map((tag, i) => { const t = mo + i * 864e5; return { tag, t, L: trDay(c, pid, t) }; });
-state.tr = { pid: null, modus: 'statt', tag: 'Mo', gilt: 'immer' };
+state.tr = { pid: null, modus: 'statt' };
 function trPeople(d) { const P = staefaPlayers(d).players.map((p) => ({ id: p.id, name: p.name })), seen = new Set(P.map((p) => String(p.id))); for (const a of Object.values(state.zs.akten)) if (!seen.has(String(a.player_id)) && zsZusatz(d, a)) P.push({ id: a.player_id, name: a.name || 'Spieler ' + a.player_id }); return P.sort((a, b) => fullName(a.name).localeCompare(fullName(b.name), 'de')); }
+const trZeit = (s) => String(s || '').slice(0, 5);
+const trOf = (c, team, tag) => c.T.filter((x) => String(x.daten.team) === String(team) && x.daten.tag === tag).sort((a, b) => String(a.daten.von).localeCompare(String(b.daten.von)));
+// Team: eine Zeile pro Wochentag (bei zwei Trainings am selben Tag mehrere)
+const trTeamRow = (tag, x) => { const a = x ? x.daten : {}; return '<div class="trr' + (x ? ' an' : '') + '" data-tag="' + tag + '" data-id="' + (x ? x.id : '') + '"><b>' + tag + '</b><input type="time" name="von" value="' + esc(trZeit(a.von)) + '" aria-label="' + tag + ' von"><input type="time" name="bis" value="' + esc(trZeit(a.bis)) + '" aria-label="' + tag + ' bis"><button type="button" class="linkbtn" data-trplus title="Zweites Training am ' + tag + '" aria-label="Zweites Training am ' + tag + '">+</button><input type="text" name="ort" value="' + esc(a.ort || '') + '" placeholder="Halle (freiwillig)" aria-label="' + tag + ' Halle" autocomplete="off"></div>'; };
+// Spieler: welche wöchentliche Anpassung steht in der Zeile dieses Tages?
+const trAdj = (c, pid, tag) => { const L = c.A.filter((a) => a.player_id === pid && a.daten.modus !== 'stamm' && !a.daten.datum && a.daten.tag === tag); return L.filter((a) => a.daten.modus !== 'zusatz').pop() || L[0] || null; };
+function trRow(c, pid, tag, T) {
+  const x = trAdj(c, pid, tag), base = trBase(c, pid), a = x ? x.daten : null, team = a ? a.team : base, z = a && a.von ? a : a && a.modus === 'frei' ? {} : ((trOf(c, team, tag)[0] || {}).daten || {}), sel = !a ? '' : a.modus === 'frei' ? 'frei' : a.modus + '|' + (a.team || ''), o = (v, l) => '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(l) + '</option>', von = trZeit(z.von), bis = trZeit(z.bis);
+  return '<div class="trp' + (a ? ' neu' : '') + '" data-tag="' + tag + '" data-id="' + (x ? x.id : '') + '" data-alt="' + esc([sel, von, bis].join('#')) + '"><b>' + tag + '</b><select name="wie" aria-label="' + tag + ': mit wem">' + o('', base ? 'mit dem eigenen Team' : 'kein Team') + o('frei', 'kein Training') + '<optgroup label="Stattdessen">' + T.map((t) => o('statt|' + t.id, 'mit ' + t.label)).join('') + o('statt|', 'eigenes Training') + '</optgroup><optgroup label="Zusätzlich zum eigenen Team">' + T.filter((t) => t.id !== base).map((t) => o('zusatz|' + t.id, 'auch mit ' + t.label)).join('') + o('zusatz|', 'auch eigenes Training') + '</optgroup></select><input type="time" name="von" value="' + esc(von) + '" aria-label="' + tag + ' von"' + (sel === 'frei' ? ' disabled' : '') + '><span>–</span><input type="time" name="bis" value="' + esc(bis) + '" aria-label="' + tag + ' bis"' + (sel === 'frei' ? ' disabled' : '') + '></div>';
+}
 function renderTrain() {
   const d = data(), c = trCtx(d), T = trTeams(d), lab = new Map(T.map((t) => [t.id, t.label])), tr = state.tr, P = trPeople(d);
-  let h = '<div class="card"><h3>Trainingszeiten der Teams</h3><p class="small muted" style="margin:0 0 10px">Einmal eintragen, dann gelten sie für alle Spieler des Teams. Zum Ändern löschst du eine Zeit und trägst sie neu ein.</p><div class="trteams">' + T.map((t) => {
-    const L = c.T.filter((x) => String(x.daten.team) === t.id).sort((a, b) => TAGE.indexOf(a.daten.tag) - TAGE.indexOf(b.daten.tag) || String(a.daten.von).localeCompare(b.daten.von));
-    return '<div class="trteam"><h4>' + esc(t.label) + '</h4>' + (L.length ? '<ul>' + L.map((x) => '<li><b>' + esc(x.daten.tag) + '</b> ' + esc(x.daten.von) + '–' + esc(x.daten.bis) + (x.daten.ort ? ' <span class="small muted">' + esc(x.daten.ort) + '</span>' : '') + '<button class="linkbtn small" data-exdel="' + x.id + '">Löschen</button></li>').join('') + '</ul>' : '<p class="small muted">Noch keine Zeiten.</p>') +
-      '<details' + (L.length ? '' : ' open') + '><summary>Zeit hinzufügen</summary><form data-tradd="' + esc(t.id) + '"><div class="days" role="group" aria-label="Trainingstage">' + TAGE.map((g) => '<label class="day"><input type="checkbox" name="tag" value="' + g + '"><span>' + g + '</span></label>').join('') + '</div><div class="trzeit"><label>Von <input type="time" name="von" value="18:00" required></label><label>Bis <input type="time" name="bis" value="19:30" required></label></div><input type="text" name="ort" placeholder="Halle (freiwillig)" aria-label="Halle" autocomplete="off"><button class="btn" type="submit">Eintragen</button><span class="msg" aria-live="polite"></span></form></details></div>';
+  let h = '<div class="card"><h3>Trainingszeiten der Teams</h3><p class="small muted" style="margin:0 0 10px">Einmal eintragen, dann gelten sie für alle Spieler des Teams. Jeder Tag kann andere Zeiten haben.</p><div class="trteams">' + T.map((t) => {
+    const L = TAGE.flatMap((g) => trOf(c, t.id, g));
+    return '<div class="trteam"><h4>' + esc(t.label) + '</h4>' + (L.length ? '<ul>' + L.map((x) => '<li><b>' + esc(x.daten.tag) + '</b> ' + esc(x.daten.von) + '–' + esc(x.daten.bis) + (x.daten.ort ? ' <span class="small muted">' + esc(x.daten.ort) + '</span>' : '') + '</li>').join('') + '</ul>' : '<p class="small muted">Noch keine Zeiten.</p>') +
+      '<details' + (L.length ? '' : ' open') + '><summary>' + (L.length ? 'Zeiten ändern' : 'Zeiten eintragen') + '</summary><form data-tradd="' + esc(t.id) + '" data-key="t' + esc(t.id) + '">' + TAGE.map((g) => { const X = trOf(c, t.id, g); return X.length ? X.map((x) => trTeamRow(g, x)).join('') : trTeamRow(g); }).join('') + '<p class="small muted" style="margin:0">Tage ohne Training leer lassen. Mit «+» fügst du ein zweites Training am selben Tag hinzu.</p><button class="btn" type="submit">Speichern</button><span class="msg" aria-live="polite"></span></form></details></div>';
   }).join('') + '</div>' + (T.length ? '' : '<p>In den Daten ist kein Team von Handball Stäfa.</p>') + '</div>';
   const pid = tr.pid, p = P.find((x) => x.id === pid);
-  h += '<div class="card" id="trEin"><h3>Einzelnen Spieler anpassen</h3><p class="small muted" style="margin:0 0 10px">Zum Beispiel, wenn jemand am Mittwoch mit der U17 statt mit der U15 trainiert.</p><div class="field" style="max-width:360px"><label for="trP">Spieler</label><select id="trP">' + opts([['', 'Spieler wählen …'], ...P.map((x) => [x.id, fullName(x.name)])], pid) + '</select></div>';
+  h += '<div class="card" id="trEin"><h3>Trainingsplan eines Spielers</h3><p class="small muted" style="margin:0 0 10px">Er übernimmt die Zeiten seines Teams. Du kannst jeden Tag einzeln ändern, zum Beispiel andere Zeiten oder am Mittwoch mit der U17 statt mit der U15.</p><div class="field" style="max-width:360px"><label for="trP">Spieler</label><select id="trP">' + opts([['', 'Spieler wählen …'], ...P.map((x) => [x.id, fullName(x.name)])], pid) + '</select></div>';
   if (p) {
-    const W = trWeek(c, pid, trMontag()), all = W.flatMap((x) => x.L), A = c.A.filter((a) => a.player_id === pid && a.daten.modus !== 'stamm'), base = trBase(c, pid), MT = { statt: 'statt dem eigenen Team mit', zusatz: 'zusätzlich mit', frei: 'kein Training' };
-    h += wegBar(pid, '') + '<p style="margin:12px 0 6px"><b>Diese Woche:</b> ' + all.length + (all.length === 1 ? ' Training' : ' Trainings') + ', ' + nf(all.reduce((s, x) => s + trMinuten(x), 0) / 60, 1) + ' Stunden</p><div class="trweek">' + W.map((x) => '<div><b>' + x.tag + '</b>' + (x.L.length ? x.L.map((s) => '<span class="' + (s.neu ? 'neu' : '') + '">' + esc(s.von) + '–' + esc(s.bis) + '<br>' + esc(lab.get(String(s.team)) || 'eigenes Training') + '</span>').join('') : '<i>frei</i>') + '</div>').join('') + '</div>' +
-      '<div class="field" style="max-width:360px;margin-top:12px"><label for="trStamm">Trainiert normalerweise mit</label><select id="trStamm">' + opts([['', 'keinem Team'], ...T.map((t) => [t.id, t.label])], base) + '</select></div>' +
-      '<form id="trAdj" class="talfilters" style="margin-top:12px"><div class="field"><label for="trGilt">Gilt</label><select id="trGilt">' + opts([['immer', 'jede Woche'], ['datum', 'nur an einem Datum']], tr.gilt) + '</select></div>' + (tr.gilt === 'datum' ? '<div class="field"><label for="trDatum">Datum</label><input type="date" id="trDatum" value="' + esc(tr.datum || isoTag(refNow())) + '"></div>' : '<div class="field"><label for="trTag">Tag</label><select id="trTag">' + opts(TAGE.map((x) => [x, x]), tr.tag) + '</select></div>') +
+    const W = trWeek(c, pid, trMontag()), all = W.flatMap((x) => x.L), inZeile = new Set(TAGE.map((g) => (trAdj(c, pid, g) || {}).id)), A = c.A.filter((a) => a.player_id === pid && a.daten.modus !== 'stamm' && !inZeile.has(a.id)), base = trBase(c, pid), MT = { statt: 'statt dem eigenen Team mit', zusatz: 'zusätzlich mit', frei: 'kein Training' };
+    h += wegBar(pid, '') + '<div class="field" style="max-width:360px;margin-top:12px"><label for="trStamm">Trainiert normalerweise mit</label><select id="trStamm">' + opts([['', 'keinem Team'], ...T.map((t) => [t.id, t.label])], base) + '</select></div>' +
+      '<h4 class="trh">Jede Woche</h4><form id="trWoche" data-key="w' + pid + '">' + TAGE.map((g) => trRow(c, pid, g, T)).join('') + '<div class="row" style="margin-top:4px"><button class="btn" type="submit">Wochenplan speichern</button><span class="msg" aria-live="polite"></span></div></form>' +
+      '<h4 class="trh">Diese Woche</h4><p class="small muted" style="margin:0 0 6px">' + all.length + (all.length === 1 ? ' Training' : ' Trainings') + ', ' + nf(all.reduce((s, x) => s + trMinuten(x), 0) / 60, 1) + ' Stunden. Gelb ist, was von seinem Team abweicht.</p><div class="trweek">' + W.map((x) => '<div><b>' + x.tag + '</b>' + (x.L.length ? x.L.map((s) => '<span class="' + (s.neu ? 'neu' : '') + '">' + esc(s.von) + '–' + esc(s.bis) + '<br>' + esc(lab.get(String(s.team)) || 'eigenes Training') + '</span>').join('') : '<i>frei</i>') + '</div>').join('') + '</div>' +
+      '<details class="trnur"' + (tr.nur ? ' open' : '') + '><summary>Ausnahme an einem einzelnen Datum</summary><form id="trAdj" class="talfilters" style="margin-top:8px"><div class="field"><label for="trDatum">Datum</label><input type="date" id="trDatum" value="' + esc(tr.datum || isoTag(refNow())) + '"></div>' +
       '<div class="field"><label for="trModus">Was ändert sich?</label><select id="trModus">' + opts([['statt', 'Trainiert stattdessen mit …'], ['zusatz', 'Trainiert zusätzlich mit …'], ['frei', 'Hat frei']], tr.modus) + '</select></div>' + (tr.modus === 'frei' ? '' : '<div class="field"><label for="trTeam">Team</label><select id="trTeam">' + opts([...T.map((t) => [t.id, t.label]), ['', 'eigenes Training']], tr.team == null ? (T.find((t) => t.id !== base) || {}).id : tr.team) + '</select></div><div class="field"><label for="trVon">Von (freiwillig)</label><input type="time" id="trVon"></div><div class="field"><label for="trBis">Bis (freiwillig)</label><input type="time" id="trBis"></div>') +
-      '<div style="align-self:end"><button class="btn" type="submit">Anpassung speichern</button></div></form><p class="msg" id="trMsg" aria-live="polite"></p>' + (tr.modus === 'frei' ? '' : '<p class="small muted" style="margin:0">Ohne eigene Zeiten gelten die Zeiten des gewählten Teams an diesem Tag.</p>') +
+      '<div style="align-self:end"><button class="btn" type="submit">Ausnahme speichern</button></div></form><p class="msg" id="trMsg" aria-live="polite"></p>' + (tr.modus === 'frei' ? '' : '<p class="small muted" style="margin:0">Ohne eigene Zeiten gelten die Zeiten des gewählten Teams an diesem Tag.</p>') + '</details>' +
       (A.length ? '<ul class="trlist">' + A.map((a) => '<li><b>' + esc(a.daten.datum ? fmtDate(a.daten.datum + 'T12:00:00') : 'Jeden ' + a.daten.tag) + '</b> ' + MT[a.daten.modus] + (a.daten.modus === 'frei' ? '' : ' ' + esc(lab.get(String(a.daten.team)) || 'eigenes Training')) + (a.daten.von ? ', ' + esc(a.daten.von) + '–' + esc(a.daten.bis) : '') + ' <button class="linkbtn small" data-exdel="' + a.id + '">Löschen</button></li>').join('') + '</ul>' : '');
   }
-  $('#trBody').innerHTML = h + '</div>'; renderBl();
+  // Angefangene Eingaben überstehen das Neuzeichnen (z. B. wenn im Hintergrund neue Daten kommen)
+  const box = $('#trBody'), offen = [...box.querySelectorAll('form[data-dirty]')], fokus = document.activeElement; box.innerHTML = h + '</div>';
+  for (const f of offen) { const n = box.querySelector('form[data-key="' + f.dataset.key + '"]'); if (n) { n.replaceWith(f); const de = f.closest('details'); if (de) de.open = true; } }
+  if (fokus && fokus !== document.activeElement && box.contains(fokus)) fokus.focus(); renderBl();
 }
+const trFehler = (f, t) => { const m = f.querySelector('.msg'); m.className = 'msg err'; m.textContent = t; };
 $('#zsTrain').addEventListener('click', (e) => {
   const x = e.target.closest('[data-exdel]'); if (x && exArm(x)) return exDel(x.dataset.exdel);
+  const p = e.target.closest('[data-trplus]'); if (p) { const r = p.closest('.trr'); r.insertAdjacentHTML('afterend', trTeamRow(r.dataset.tag)); r.closest('form').dataset.dirty = '1'; r.nextElementSibling.querySelector('input').focus(); }
+});
+$('#zsTrain').addEventListener('toggle', (e) => { if (e.target.classList.contains('trnur')) state.tr.nur = e.target.open; }, true);
+$('#zsTrain').addEventListener('input', (e) => {
+  const f = e.target.closest('form[data-key]'); if (!f) return; f.dataset.dirty = '1';
+  const r = e.target.closest('.trr'); if (r) r.classList.toggle('an', !!(r.querySelector('[name=von]').value || r.querySelector('[name=bis]').value));
 });
 $('#zsTrain').addEventListener('change', (e) => {
-  const t = e.target, tr = state.tr; if (t.id === 'trP') { tr.pid = t.value ? Number(t.value) : null; tr.team = null; } else if (t.id === 'trGilt') tr.gilt = t.value; else if (t.id === 'trModus') tr.modus = t.value; else if (t.id === 'trTag') { tr.tag = t.value; return; } else if (t.id === 'trTeam') { tr.team = t.value; return; } else if (t.id === 'trDatum') { tr.datum = t.value; return; }
-  else if (t.id === 'trStamm') { const alt = exRows('tspieler').find((a) => a.player_id === tr.pid && a.daten.modus === 'stamm'); return exPut('tspieler', tr.pid, { modus: 'stamm', team: t.value }, alt && alt.id); } else return;
+  const t = e.target, tr = state.tr;
+  if (t.name === 'wie') { // Zeiten des gewählten Teams vorschlagen
+    const r = t.closest('.trp'), c = trCtx(data()), team = t.value === '' ? trBase(c, tr.pid) : t.value.split('|')[1], z = t.value === 'frei' ? {} : ((trOf(c, team, r.dataset.tag)[0] || {}).daten || {});
+    for (const k of ['von', 'bis']) { const i = r.querySelector('[name=' + k + ']'); i.disabled = t.value === 'frei'; i.value = trZeit(z[k]); } return;
+  }
+  if (t.id === 'trP') { tr.pid = t.value ? Number(t.value) : null; tr.team = null; } else if (t.id === 'trModus') tr.modus = t.value; else if (t.id === 'trTeam') { tr.team = t.value; return; } else if (t.id === 'trDatum') { tr.datum = t.value; return; }
+  else if (t.id === 'trStamm') { const alt = exRows('tspieler').find((a) => a.player_id === tr.pid && a.daten.modus === 'stamm'), w = $('#trWoche'); if (w) delete w.dataset.dirty; return exPut('tspieler', tr.pid, { modus: 'stamm', team: t.value }, alt && alt.id); } else return;
   renderTrain(); const n = $('#' + t.id); if (n) n.focus();
 });
 $('#zsTrain').addEventListener('submit', async (e) => {
-  e.preventDefault(); const f = e.target;
+  e.preventDefault(); const f = e.target, tun = [], c = trCtx(data()), v = (r, n) => r.querySelector('[name=' + n + ']').value;
+  const fertig = async () => { delete f.dataset.dirty; const key = f.dataset.key; for (const t of tun) await t(); renderTrain(); const n = document.querySelector('form[data-key="' + key + '"] .msg'); if (n) { n.className = 'msg ok'; n.textContent = tun.length ? 'Gespeichert.' : 'Keine Änderung.'; } };
   if (f.dataset.tradd) {
-    const tage = [...f.querySelectorAll('[name=tag]:checked')].map((x) => x.value), von = f.von.value, bis = f.bis.value, m = f.querySelector('.msg'); m.className = 'msg err';
-    if (!tage.length) { m.textContent = 'Wähle mindestens einen Tag.'; return; } if (!von || !bis || bis <= von) { m.textContent = '«Bis» muss nach «Von» liegen.'; return; }
-    const ort = f.ort.value.trim(), team = f.dataset.tradd; for (const tag of tage) await exPut('training', null, { team, tag, von, bis, ort }); return;
+    for (const r of f.querySelectorAll('.trr')) {
+      const tag = r.dataset.tag, id = r.dataset.id, von = v(r, 'von'), bis = v(r, 'bis'), ort = v(r, 'ort').trim(), alt = id && (c.T.find((x) => x.id === id) || {}).daten;
+      if (!von && !bis) { if (id) tun.push(() => exDel(id)); continue; }
+      if (!von || !bis || bis <= von) return trFehler(f, tag + ': «Bis» muss nach «Von» liegen.');
+      if (!alt || trZeit(alt.von) !== von || trZeit(alt.bis) !== bis || (alt.ort || '') !== ort) tun.push(() => exPut('training', null, { team: f.dataset.tradd, tag, von, bis, ort }, id || undefined));
+    }
+    const de = f.closest('details'); await fertig(); if (de) { const n = document.querySelector('form[data-key="' + f.dataset.key + '"]'); if (n) n.closest('details').open = true; } return;
+  }
+  if (f.id === 'trWoche') {
+    const pid = state.tr.pid, base = trBase(c, pid);
+    for (const r of f.querySelectorAll('.trp')) {
+      const tag = r.dataset.tag, id = r.dataset.id, wie = v(r, 'wie'), von = wie === 'frei' ? '' : v(r, 'von'), bis = wie === 'frei' ? '' : v(r, 'bis'); if ([wie, von, bis].join('#') === r.dataset.alt) continue;
+      let [modus, team] = wie === '' ? ['', base] : wie === 'frei' ? ['frei', ''] : wie.split('|'); const z = ((trOf(c, team, tag)[0] || {}).daten || {}), gleich = trZeit(z.von) === von && trZeit(z.bis) === bis;
+      if ((von || bis) && !(von && bis > von)) return trFehler(f, tag + ': «Bis» muss nach «Von» liegen.');
+      if (modus && modus !== 'frei' && !von) return trFehler(f, tag + ': Trage Von und Bis ein.');
+      if (modus === '') { if (gleich) { if (id) tun.push(() => exDel(id)); continue; } modus = von ? 'statt' : 'frei'; } // eigene Zeiten beim eigenen Team, leer = kein Training
+      const a = modus === 'frei' ? { modus, tag } : { modus, tag, team, von: gleich ? '' : von, bis: gleich ? '' : bis }; tun.push(() => exPut('tspieler', pid, a, id || undefined));
+    }
+    return fertig();
   }
   if (f.id === 'trAdj') {
-    const tr = state.tr, v = (id) => ($('#' + id) || {}).value || '', m = $('#trMsg'), a = { modus: tr.modus }; m.className = 'msg err';
-    if (tr.gilt === 'datum') { a.datum = v('trDatum'); if (!a.datum) { m.textContent = 'Wähle ein Datum.'; return; } a.tag = wTag(a.datum + 'T12:00:00'); } else a.tag = v('trTag');
+    const tr = state.tr, w = (id) => ($('#' + id) || {}).value || '', m = $('#trMsg'), a = { modus: tr.modus, datum: w('trDatum') }; m.className = 'msg err';
+    if (!a.datum) { m.textContent = 'Wähle ein Datum.'; return; } a.tag = wTag(a.datum + 'T12:00:00');
     if (tr.modus !== 'frei') {
-      a.team = v('trTeam'); a.von = v('trVon'); a.bis = v('trBis');
+      a.team = w('trTeam'); a.von = w('trVon'); a.bis = w('trBis');
       if ((a.von || a.bis) && !(a.von && a.bis > a.von)) { m.textContent = '«Bis» muss nach «Von» liegen.'; return; }
-      if (!a.von && !exRows('training').some((x) => String(x.daten.team) === a.team && x.daten.tag === a.tag)) { m.textContent = 'Dieses Team trainiert am ' + a.tag + ' nicht. Trage eigene Zeiten ein oder wähle einen anderen Tag.'; return; }
+      if (!a.von && !trOf(c, a.team, a.tag).length) { m.textContent = 'Dieses Team trainiert am ' + a.tag + ' nicht. Trage eigene Zeiten ein oder wähle einen anderen Tag.'; return; }
     }
-    // Eine neue Anpassung für denselben Tag ersetzt die alte, ausser es sind zusätzliche Trainings
-    if (a.modus !== 'zusatz') for (const o of exRows('tspieler')) if (o.player_id === tr.pid && o.daten.modus !== 'stamm' && (a.datum ? o.daten.datum === a.datum : !o.daten.datum && o.daten.tag === a.tag)) await exDel(o.id);
+    // Eine neue Ausnahme für dasselbe Datum ersetzt die alte, ausser es sind zusätzliche Trainings
+    if (a.modus !== 'zusatz') for (const o of exRows('tspieler')) if (o.player_id === tr.pid && o.daten.datum === a.datum) await exDel(o.id);
     await exPut('tspieler', tr.pid, a);
   }
 });
@@ -6010,10 +6104,11 @@ const haGame = (d, id) => (d.fixtures || {})[id] || d.games[id] || null;
 function haGames(d) {
   const q = norm(state.ha.q).split(/\s+/).filter(Boolean), now = refNow(), W = tpWatch(d), alle = [...Object.values(d.fixtures || {}), ...Object.values(d.games)], im = (tage) => alle.filter((g) => { const t = new Date(g.date).getTime(), hay = norm(g.homeName + ' ' + g.awayName + ' ' + ligaKey(d.groups[g.groupId] || { name: '' })); return q.length ? q.every((x) => hay.includes(x)) && Math.abs(t - now) < 120 * 864e5 : t > now - 7 * 864e5 && t < now + tage * 864e5; });
   let L = im(10); if (!L.length && !q.length) L = im(60); // Pause: die nächsten Spiele überhaupt
-  const seen = new Set(), heute = isoTag(now); return L.filter((g) => !seen.has(g.gameId) && seen.add(g.gameId)).map((g) => ({ g, n: (W.get(String(g.homeTeamId)) || 0) + (W.get(String(g.awayTeamId)) || 0), h: isoTag(g.date) === heute ? 0 : 1, a: Math.abs(new Date(g.date) - now) })).sort((a, b) => a.h - b.h || (q.length ? 0 : (b.n > 0) - (a.n > 0)) || a.a - b.a).slice(0, 14);
+  const seen = new Set(), heute = isoTag(now); return L.filter((g) => !seen.has(g.gameId) && seen.add(g.gameId)).map((g) => ({ g, M: haMerk(W, g), h: isoTag(g.date) === heute ? 0 : 1, a: Math.abs(new Date(g.date) - now) })).sort((a, b) => a.h - b.h || (q.length ? 0 : (b.M.length > 0) - (a.M.length > 0)) || a.a - b.a).slice(0, 14);
 }
 // Wie viele Spieler der Merkliste spielen in welchem Team?
-function tpWatch(d) { const m = new Map(); for (const e of state.merk) { const x = /^(\d+):/.exec(String(e)); if (x) for (const t of playerTeams(d, Number(x[1]))) m.set(t, (m.get(t) || 0) + 1); } return m; }
+function tpWatch(d) { const m = new Map(); for (const e of state.merk) { const x = /^(\d+):([FG])/.exec(String(e)), p = x && allPlayers(x[2]).get(Number(x[1])); if (p) for (const t of playerTeams(d, p.id)) { if (!m.has(t)) m.set(t, new Map()); m.get(t).set(p.id, { id: p.id, role: x[2], name: p.name }); } } return m; }
+const haMerk = (W, g) => [...new Map([...(W.get(String(g.homeTeamId)) || []), ...(W.get(String(g.awayTeamId)) || [])]).values()].sort((a, b) => a.name.localeCompare(b.name, 'de'));
 function haNeu(o) {
   const d = data(), ha = state.ha, g = ha.game && ha.game !== 'ohne' && !o.solo ? haGame(d, ha.game) : null, p = o.id == null ? null : allPlayers(o.rolle || 'F').get(o.id) || zsAllPlayers(d).get(o.id), pl = d.players[o.id] || {};
   const mit = g && (!o.team || o.team === g.homeName || o.team === g.awayName) && (o.team || (p && [g.homeName, g.awayName].includes(p.team))) ? g : null, alt = o.edit || (mit && o.id != null ? exRows('beobachtung').find((r) => r.player_id === o.id && r.daten.game_id === mit.gameId && haMein(r)) : null);
@@ -6033,12 +6128,12 @@ function haPlayers(d, g) {
   const done = new Map(exRows('beobachtung').filter((r) => r.daten.game_id === g.gameId && haMein(r)).map((r) => [r.player_id == null ? r.daten.name : r.player_id, r]));
   return '<div class="hateams">' + [[g.homeTeamId, g.homeName], [g.awayTeamId, g.awayName]].map(([tid, name]) => {
     const seen = new Set(), L = [...wsRoster(d, tid, 'G').map((p) => ({ ...p, r: 'G' })), ...wsRoster(d, tid, 'F').map((p) => ({ ...p, r: 'F' }))].filter((p) => !seen.has(p.id) && seen.add(p.id)), frei = [...done.values()].filter((r) => r.player_id == null && r.daten.team === name);
-    return '<div class="card"><h3>' + esc(name) + '</h3><div class="hapl">' + L.map((p) => { const x = done.get(p.id), y = (d.players[p.id] || {}).year; return '<button data-hap="' + p.id + '" data-r="' + p.r + '" data-nr="' + (p.nr || '') + '" data-t="' + esc(name) + '"' + (x ? ' class="done"' : '') + '><i>' + (p.nr || '–') + '</i><span>' + (state.merk.has(mk(p.id, p.r)) ? '★ ' : '') + nameHtml(p.name) + '<small>' + esc([p.r === 'G' ? 'Torhüter' : '', y || ''].filter(Boolean).join(', ')) + '</small></span>' + (x ? '<em>' + haAvgTxt(x.daten) + '</em>' : '') + '</button>'; }).join('') + frei.map((r) => '<button data-haed="' + r.id + '" class="done"><i>' + esc(r.daten.nr || '–') + '</i><span>' + nameHtml(r.daten.name) + '</span><em>' + haAvgTxt(r.daten) + '</em></button>').join('') + '</div>' + (L.length ? '' : '<p class="small muted">Von diesem Team gibt es noch keine Spieler in den Daten.</p>') +
+    return '<div class="card"><h3>' + esc(name) + '</h3><div class="hapl">' + L.map((p) => { const x = done.get(p.id), y = (d.players[p.id] || {}).year; return '<button data-hap="' + p.id + '" data-r="' + p.r + '" data-nr="' + (p.nr || '') + '" data-t="' + esc(name) + '"' + ' class="' + (x ? 'done ' : '') + (state.merk.has(mk(p.id, p.r)) ? 'merk' : '') + '"><i>' + (p.nr || '–') + '</i><span>' + (state.merk.has(mk(p.id, p.r)) ? '<span class="hastern" title="Auf deiner Merkliste">★</span> ' : '') + nameHtml(p.name) + '<small>' + esc([p.r === 'G' ? 'Torhüter' : '', y || ''].filter(Boolean).join(', ')) + '</small></span>' + (x ? '<em>' + haAvgTxt(x.daten) + '</em>' : '') + '</button>'; }).join('') + frei.map((r) => '<button data-haed="' + r.id + '" class="done"><i>' + esc(r.daten.nr || '–') + '</i><span>' + nameHtml(r.daten.name) + '</span><em>' + haAvgTxt(r.daten) + '</em></button>').join('') + '</div>' + (L.length ? '' : '<p class="small muted">Von diesem Team gibt es noch keine Spieler in den Daten.</p>') +
       '<form class="hafrei" data-t="' + esc(name) + '"><input type="number" name="nr" inputmode="numeric" placeholder="Nr." aria-label="Nummer"><input type="text" name="name" placeholder="Spieler nicht dabei? Name" aria-label="Name" autocomplete="off"><button class="btn secondary">Bewerten</button></form></div>';
   }).join('') + '</div>';
 }
 function haSuche(d) { const q = norm(state.ha.pq || '').split(/\s+/).filter(Boolean); if (!q.length) return ''; const L = [...zsAllPlayers(d).values()].filter((p) => p.cur && q.every((x) => (norm(p.name) + ' ' + norm(fullName(p.name))).includes(x))).slice(0, 12); return L.length ? '<div class="hapl">' + L.map((p) => '<button data-hap="' + p.id + '" data-solo="1" data-r="' + (allPlayers('F').has(p.id) ? 'F' : 'G') + '"><i>+</i><span>' + nameHtml(p.name) + '<small>' + esc(p.team) + '</small></span></button>').join('') + '</div>' : '<p class="small muted">Niemand gefunden.</p>'; }
-const haGameList = (d) => { const L = haGames(d); return L.length ? L.map(({ g, n }) => { const h = hallOf(d, g); return '<button class="gbitem" data-hag="' + g.gameId + '"><span class="small muted">' + esc(fmtWhen(g.date)) + ' · ' + esc(ligaKey(d.groups[g.groupId] || { name: '' })) + '</span><b>' + esc(g.homeName) + ' – ' + esc(g.awayName) + '</b><span class="small">' + esc(h ? (h.exakt ? h.name : h.city) : '') + (n ? (h ? ' · ' : '') + '★ ' + n + ' von der Merkliste' : '') + '</span></button>'; }).join('') : '<p class="small muted">Kein Spiel gefunden. Suche nach einem Team oder bewerte ohne Spiel.</p>'; };
+const haGameList = (d) => { const L = haGames(d); return L.length ? L.map(({ g, M }) => { const h = hallOf(d, g); return '<button class="gbitem" data-hag="' + g.gameId + '"><span class="small muted">' + esc(fmtWhen(g.date)) + ' · ' + esc(ligaKey(d.groups[g.groupId] || { name: '' })) + '</span><b>' + esc(g.homeName) + ' – ' + esc(g.awayName) + '</b><span class="small">' + esc(h ? (h.exakt ? h.name : h.city) : '') + '</span>' + (M.length ? '<span class="small hastern">★ ' + M.slice(0, 4).map((p) => esc(fullName(p.name))).join(', ') + (M.length > 4 ? ' und ' + (M.length - 4) + ' weitere' : '') + '</span>' : '') + '</button>'; }).join('') : '<p class="small muted">Kein Spiel gefunden. Suche nach einem Team oder bewerte ohne Spiel.</p>'; };
 function haListe(d) {
   const by = new Map(), q = norm(state.ha.lq).split(/\s+/).filter(Boolean); for (const r of exRows('beobachtung')) { const k = r.player_id == null ? 'n:' + norm(r.daten.name + r.daten.team) : r.player_id; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
   const L = [...by.values()].map((B) => { B.sort((a, b) => String(b.daten.datum).localeCompare(String(a.daten.datum))); return { B, x: B[0].daten, pid: B[0].player_id, v: haMean(B.map((r) => haAvg(r.daten))) }; }).filter((o) => q.every((w) => norm(o.x.name + ' ' + fullName(o.x.name) + ' ' + o.x.team).includes(w))).sort((a, b) => (b.v || 0) - (a.v || 0));
@@ -6049,7 +6144,7 @@ function renderHalle() {
   let h = '<div class="toolbar"><h2 style="margin:0">Hallen-Scouting</h2><div class="seg modeseg" role="group" aria-label="Ansicht"><button data-hasub="bewerten" aria-pressed="' + (ha.sub === 'bewerten') + '">Bewerten</button><button data-hasub="liste" aria-pressed="' + (ha.sub === 'liste') + '">Alle Bewertungen' + (n ? ' (' + n + ')' : '') + '</button></div></div><div data-exnote>' + exNote() + '</div>';
   if (ha.sub === 'liste') h += '<div class="field" style="max-width:360px;margin-bottom:12px"><label for="haLq">Suchen</label><input type="search" id="haLq" value="' + esc(ha.lq) + '" placeholder="Name oder Team" autocomplete="off"></div><div id="haL">' + haListe(d) + '</div>';
   else if (ha.form) h += haForm();
-  else if (g) { const hl = hallOf(d, g); h += '<div class="card"><p class="small muted" style="margin:0">' + esc(fmtWhen(g.date)) + (hl ? ' · ' + esc(hallTxt(hl)) : '') + '</p><h3 style="margin:2px 0 10px">' + esc(g.homeName) + ' – ' + esc(g.awayName) + '</h3><button class="btn secondary" data-hag="">Anderes Spiel wählen</button></div>' + haPlayers(d, g); }
+  else if (g) { const hl = hallOf(d, g); h += '<div class="card"><p class="small muted" style="margin:0">' + esc(fmtWhen(g.date)) + (hl ? ' · ' + esc(hallTxt(hl)) : '') + '</p><h3 style="margin:2px 0 10px">' + esc(g.homeName) + ' – ' + esc(g.awayName) + '</h3>' + ((M) => (M.length ? '<p style="margin:0 0 12px"><b class="hastern">★ Von deiner Merkliste:</b> ' + M.map((p) => '<button class="linkbtn" data-hamerk="' + p.id + '">' + nameHtml(p.name) + '</button>').join(', ') + '</p>' : ''))(haMerk(tpWatch(d), g)) + '<button class="btn secondary" data-hag="">Anderes Spiel wählen</button></div>' + haPlayers(d, g); }
   else if (ha.game === 'ohne') h += '<div class="card"><h3>Spieler suchen</h3><div class="field" style="max-width:420px"><label for="haPq">Name</label><input type="search" id="haPq" value="' + esc(ha.pq || '') + '" autocomplete="off"></div><div id="haP">' + haSuche(d) + '</div><form class="hafrei" data-t=""><input type="number" name="nr" inputmode="numeric" placeholder="Nr." aria-label="Nummer"><input type="text" name="name" placeholder="Nicht gefunden? Name eintragen" aria-label="Name" autocomplete="off"><button class="btn secondary">Bewerten</button></form><p style="margin:12px 0 0"><button class="btn secondary" data-hag="">Zurück zur Spielauswahl</button></p></div>';
   else h += '<div class="card"><h3>Welches Spiel schaust du?</h3><div class="row" style="align-items:end;margin-bottom:12px"><div class="field" style="flex:1 1 220px"><label for="haQ">Team oder Liga suchen</label><input type="search" id="haQ" value="' + esc(ha.q) + '" autocomplete="off"></div><button class="btn secondary" data-hag="ohne">Ohne Spiel bewerten</button></div><div class="gblist" id="haG">' + haGameList(d) + '</div></div>';
   $('#haBody').innerHTML = h; if (!state.ex.loaded && (zsMode() === 'demo' || zsMode() === 'verbunden') && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
@@ -6060,6 +6155,7 @@ $('#haBody').addEventListener('click', async (e) => {
   const c = (s) => e.target.closest(s), ha = state.ha; let b;
   if ((b = c('[data-hasub]'))) { ha.sub = b.dataset.hasub; return renderHalle(); }
   if ((b = c('[data-hag]'))) { ha.game = b.dataset.hag; renderHalle(); return window.scrollTo(0, 0); }
+  if ((b = c('[data-hamerk]'))) { const k = $('#haBody [data-hap="' + b.dataset.hamerk + '"]'); if (k) k.click(); return; } // direkt zur Bewertung
   if ((b = c('[data-hap]'))) { haNeu({ id: Number(b.dataset.hap), rolle: b.dataset.r, nr: b.dataset.nr, team: b.dataset.t, solo: b.dataset.solo }); renderHalle(); return window.scrollTo(0, 0); }
   if ((b = c('[data-haed]'))) { const r = exRows('beobachtung').find((x) => x.id === b.dataset.haed); if (r) { haNeu({ id: r.player_id, edit: r }); renderHalle(); window.scrollTo(0, 0); } return; }
   if ((b = c('[data-hav]'))) { const [k, n] = b.dataset.hav.split('|'), f = ha.form.b; f[k] = f[k] === Number(n) ? null : Number(n); haDraft(); const s = '[data-hav="' + b.dataset.hav + '"]'; renderHalle(); $(s).focus({ preventScroll: true }); return; }
