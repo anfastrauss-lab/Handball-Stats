@@ -5903,11 +5903,11 @@ Object.assign(MEM, {
     T.forEach((t, i) => [['Mo', 'Mi', 'Fr'], ['Di', 'Mi', 'Do', 'Fr']][i % 2].forEach((tag) => add('training', null, { team: t.id, tag, von: i % 2 ? '19:30' : '18:00', bis: i % 2 ? '21:15' : '19:30', ort: 'Demo-Halle Frohberg' })));
     const jung = P.filter((p) => T[0] && main.get(p.id) === T[0].id); if (T[1]) { if (jung[0]) add('tspieler', jung[0].id, { modus: 'statt', tag: 'Mi', team: T[1].id }); if (jung[1]) { add('tspieler', jung[1].id, { modus: 'zusatz', tag: 'Di', team: T[1].id }); add('tspieler', jung[1].id, { modus: 'zusatz', tag: 'Do', team: T[1].id }); } }
     const g = Object.values(d.games).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 2); let k = 0;
-    for (const x of g) for (const p of wsRoster(d, x.homeTeamId, 'F').slice(0, 3)) { k++; add('beobachtung', p.id, { name: p.name, rolle: 'F', year: (d.players[p.id] || {}).year || 0, team: x.homeName, spiel: x.homeName + ' – ' + x.awayName, game_id: x.gameId, datum: String(x.date).slice(0, 10), tech: 2 + (k % 3), takt: 1 + (k % 4), gr: 2 + (k % 2), br: 3, alter: 2 + (k % 3), notiz: k % 2 ? 'Gutes Auge für den Kreis, arbeitet in der Abwehr mit.' : '' }, k % 2 ? '' : 'Demo-Nutzer'); }
+    for (const x of g) for (const p of wsRoster(d, x.homeTeamId, 'F').slice(0, 3)) { k++; add('beobachtung', p.id, { name: p.name, rolle: 'F', year: (d.players[p.id] || {}).year || 0, team: x.homeName, spiel: x.homeName + ' – ' + x.awayName, game_id: x.gameId, datum: String(x.date).slice(0, 10), tech: 2 + (k % 3), takt: 1 + (k % 4), alter: 2 + (k % 3), notiz: k % 2 ? 'Gutes Auge für den Kreis, arbeitet in der Abwehr mit.' : '' }, k % 2 ? '' : 'Demo-Nutzer'); }
     if (P[0]) { add('ziel', P[0].id, { bereich: 'Technik', ziel: 'Sprungwurf aus dem Rückraum verbessern', weg: 'Zweimal pro Woche 20 Würfe nach dem Training', messung: 'Wurfquote über 50 %', bis: '2027-02-28', stand: 'dran' }); add('ziel', P[0].id, { bereich: 'Athletik', ziel: 'Rumpfkraft aufbauen', weg: 'Kraftplan, dreimal pro Woche', messung: 'Test im Frühling', bis: '2027-04-30', stand: 'offen' }); add('gespraech', P[0].id, { datum: '2026-10-20', dabei: 'Spieler, Eltern, Trainer', gut: 'Einsatz und Lernwille', arbeit: 'Ruhe im Abschluss', braucht: 'Rückmeldung nach jedem Spiel', naechstes: '2027-01-20' }); }
     if (T[0]) { const K = P.filter((p) => main.get(p.id) === T[0].id), namen = Object.fromEntries(K.map((p) => [p.id, p.name])); let q = 0; for (let n = 24; n > 0; n--) { const ds = isoTag(refNow() - n * 864e5); if (!['Mo', 'Mi', 'Fr'].includes(wTag(ds + 'T12:00:00')) || n === 2) continue; q++; const ab = {}; K.forEach((p, i) => { if ((i * 7 + q * 5) % 11 === 0) ab[p.id] = ['krank', 'schule', '', 'unent'][(i + q) % 4]; }); add('trainingda', null, { team: T[0].id, datum: ds, von: '18:00', bis: '19:30', soll: K.map((p) => p.id), ab, namen }); } }
     // Für Zeitachse, Ausfälle und Probetraining: ein Spieler mit Verlauf, zwei Ausfälle, vier Kandidaten
-    const tg = (n) => isoTag(refNow() + n * 864e5); if (P[0]) { [[-75, 2, 1], [-40, 2, 2], [-12, 3, 3]].forEach(([n, a, b]) => add('beobachtung', P[0].id, { name: P[0].name, rolle: 'F', year: P[0].year || 0, team: 'Handball Stäfa', spiel: '', datum: tg(n), tech: a, takt: b, gr: 3, br: 2, alter: 3, notiz: '' })); add('ausfall', P[0].id, { grund: 'verletzt', von: tg(-34), bis: tg(-20) }); }
+    const tg = (n) => isoTag(refNow() + n * 864e5); if (P[0]) { [[-75, 2, 1], [-40, 2, 2], [-12, 3, 3]].forEach(([n, a, b]) => add('beobachtung', P[0].id, { name: P[0].name, rolle: 'F', year: P[0].year || 0, team: 'Handball Stäfa', spiel: '', datum: tg(n), tech: a, takt: b, alter: 3, notiz: '' })); add('ausfall', P[0].id, { grund: 'verletzt', von: tg(-34), bis: tg(-20) }); }
     if (P[1]) add('ausfall', P[1].id, { grund: 'verletzt', von: tg(-6), bis: tg(21) }); if (P[2]) add('ausfall', P[2].id, { grund: 'ferien', von: tg(-1), bis: tg(5) });
     const own = new Set(P.map((p) => p.id)), fremd = [...zsAllPlayers(d).values()].filter((p) => !own.has(p.id) && allPlayers('F').has(p.id)).slice(0, 5);
     [{ stufe: 'interesse', seit: tg(-200) }, { stufe: 'kontakt', seit: tg(-20) }, { stufe: 'eingeladen', team: (T[0] || {}).id || '', datum: tg(6), von: '18:00', bis: '19:30', seit: tg(-3) }, { stufe: 'war', datum: tg(-4), eindruck: 'Schnell im Kopf, wurde vom Team gut aufgenommen.', seit: tg(-4) }, { stufe: 'entscheid', entscheid: 'spaeter', wieder: tg(-1), seit: tg(-120) }].forEach((x, i) => { const p = fremd[i]; if (p) add('probe', p.id, { name: p.name, rolle: 'F', year: (d.players[p.id] || {}).year || 0, verein: p.team, wer: 'Trainer A', team: '', datum: '', von: '', bis: '', eindruck: '', entscheid: '', wieder: '', ...x }); });
@@ -6256,17 +6256,17 @@ $('#drawer').addEventListener('click', (e) => {
 });
 
 /* ---------- Hallen-Scouting: Spieler während des Spiels auf dem Handy bewerten (1 bis 4, 4 ist die beste Note) ---------- */
-const HA_K = [['tech', 'Technik', 'Wurf, Pass, Ballführung'], ['takt', 'Taktik', 'Entscheidungen, Zusammenspiel, Abwehr'], ['gr', 'Körper: Grösse', ''], ['br', 'Körper: Breite', ''], ['alter', 'Alter', 'Spielt er hoch für sein Alter?']];
+const HA_K = [['tech', 'Technik', 'Wurf, Pass, Ballführung'], ['takt', 'Taktik', 'Entscheidungen, Zusammenspiel, Abwehr'], ['alter', 'Alter', 'Spielt er hoch für sein Alter?']];
 const HA_W = { 1: 'schwach', 2: 'genügend', 3: 'gut', 4: 'sehr gut' };
 state.ha = { sub: 'bewerten', game: '', q: '', lq: '', form: lsGet('scouting.haform', null) };
 const haMean = (L) => { L = L.filter((x) => x > 0); return L.length ? L.reduce((s, x) => s + x, 0) / L.length : null; };
-const haWerte = (b) => ({ tech: b.tech || null, takt: b.takt || null, koerper: haMean([b.gr, b.br]), alter: b.alter || null }); // Grösse und Breite zählen zusammen als eine Note
+const haWerte = (b) => ({ tech: b.tech || null, takt: b.takt || null, alter: b.alter || null }); // früher erfasste Noten für den Körper (gr, br) bleiben gespeichert, zählen aber nicht
 const haAvg = (b) => haMean(Object.values(haWerte(b)));
 const haAvgTxt = (b) => { const v = haAvg(b); return v == null ? '–' : nf(v, 1); };
 const haOf = (pid) => exRows('beobachtung').filter((r) => String(r.player_id) === String(pid)).sort((a, b) => String(b.daten.datum).localeCompare(String(a.daten.datum)));
 const haMein = (r) => (r.erstellt_email || '').toLowerCase() === exMail();
 function haBars(B) {
-  const W = B.map((r) => haWerte(r.daten)), Z = [['Technik', 'tech'], ['Taktik', 'takt'], ['Körperbau', 'koerper'], ['Alter', 'alter']].map(([l, k]) => [l, haMean(W.map((w) => w[k]))]), ges = haMean(B.map((r) => haAvg(r.daten)));
+  const W = B.map((r) => haWerte(r.daten)), Z = [['Technik', 'tech'], ['Taktik', 'takt'], ['Alter', 'alter']].map(([l, k]) => [l, haMean(W.map((w) => w[k]))]), ges = haMean(B.map((r) => haAvg(r.daten)));
   return '<div class="habars">' + Z.map(([l, v]) => '<div><span>' + l + '</span><i><em style="width:' + (v == null ? 0 : v * 25) + '%"></em></i><b>' + (v == null ? '–' : nf(v, 1)) + '</b></div>').join('') + '</div><p class="small muted" style="margin:6px 0 0">Gesamt ' + (ges == null ? '–' : nf(ges, 1)) + ' von 4, aus ' + B.length + (B.length === 1 ? ' Bewertung' : ' Bewertungen') + '.</p>';
 }
 function haProfil(id) {
@@ -6344,7 +6344,7 @@ $('#haBody').addEventListener('click', async (e) => {
   if ((b = c('[data-exdel]'))) { if (exArm(b)) exDel(b.dataset.exdel); return; }
   if ((b = c('[data-player]'))) return openDetail(Number(b.dataset.player), b.dataset.role);
   if (c('#haCancel')) { ha.form = null; haDraft(); return renderHalle(); }
-  if (c('#haSave')) { const f = ha.form; f.b.notiz = $('#haNotiz').value.trim(); if (![f.b.tech, f.b.takt, f.b.gr, f.b.br].some(Boolean) && !f.b.notiz) { $('#haMsg').textContent = 'Gib mindestens eine Note oder schreib eine Notiz.'; return; } ha.form = null; haDraft(); await exPut('beobachtung', f.pid, f.b, f.key || undefined); if (f.b.probe && exRows('probe').some((r) => r.id === f.b.probe)) { setView('merk'); prOpen(f.b.probe); } window.scrollTo(0, 0); }
+  if (c('#haSave')) { const f = ha.form; f.b.notiz = $('#haNotiz').value.trim(); if (![f.b.tech, f.b.takt].some(Boolean) && !f.b.notiz) { $('#haMsg').textContent = 'Gib mindestens eine Note oder schreib eine Notiz.'; return; } ha.form = null; haDraft(); await exPut('beobachtung', f.pid, f.b, f.key || undefined); if (f.b.probe && exRows('probe').some((r) => r.id === f.b.probe)) { setView('merk'); prOpen(f.b.probe); } window.scrollTo(0, 0); }
 });
 // Offline starten: Der Browser behält die Website, damit sie auch in einer Halle ohne Empfang aufgeht
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) navigator.serviceWorker.register('sw.js').catch(() => {});
