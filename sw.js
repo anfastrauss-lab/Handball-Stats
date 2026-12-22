@@ -13,8 +13,9 @@ self.addEventListener('fetch', (e) => {
   let name = u.pathname.slice(basis.length); if (name === 'index.html') name = ''; if (!DATEIEN.includes(name || './')) return;
   const schluessel = new URL(name || './', self.location).href;
   e.respondWith((async () => {
-    const c = await caches.open(LAGER), netz = fetch(e.request).then((r) => { if (r.ok) c.put(schluessel, r.clone()); return r; });
-    const warte = new Promise((r) => setTimeout(r, 5000)); // schlechter Empfang: nach 5 Sekunden die gespeicherte Fassung
+    const c = await caches.open(LAGER); if (self.navigator.onLine === false) { const a = await c.match(schluessel); if (a) return a; } // Flugmodus: sofort die gespeicherte Fassung
+    const netz = fetch(e.request).then((r) => { if (r.ok) c.put(schluessel, r.clone()); return r; });
+    const warte = new Promise((r) => setTimeout(r, 3000)); // schlechter Empfang: nach 3 Sekunden die gespeicherte Fassung
     try { const r = await Promise.race([netz, warte]); if (r) return r; } catch (x) { /* kein Netz */ }
     netz.catch(() => {}); return (await c.match(schluessel)) || netz;
   })());

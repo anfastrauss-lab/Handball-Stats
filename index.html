@@ -3329,7 +3329,7 @@ const TAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const POSITIONEN = ['Torhüter', 'Flügel links', 'Rückraum links', 'Rückraum mitte', 'Rückraum rechts', 'Flügel rechts', 'Kreis', 'Abwehr'];
 const AKTE_FELDER = [['position', 'Position'], ['talent_card', 'Talent-Card-Status'], ['schule_lehre', 'Schule oder Lehre'], ['trainingstage', 'Trainingstage'], ['ziele', 'Ziele aus dem Karrieregespräch'], ['notizen', 'Freie Notizen']];
 const feldName = Object.fromEntries(AKTE_FELDER);
-state.zs = { cfg: null, session: lsGet('scouting.sb', null), email: lsGet('scouting.sbmail', ''), me: null, akten: {}, tests: [], loaded: false, loading: false, error: '', lastSync: null, open: null, mem: null,
+state.zs = { cfg: lsGet('scouting.cfg', null), session: lsGet('scouting.sb', null), email: lsGet('scouting.sbmail', ''), me: null, akten: {}, tests: [], loaded: false, loading: false, error: '', lastSync: null, open: null, mem: null,
   sort: { key: 'name', dir: 1 }, f: { q: '', liga: '', yf: 0, yt: 0, tc: '', incomplete: false, archive: false } };
 const fmtDT = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('de-CH', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }); };
 async function sbJson(res) {
@@ -3353,7 +3353,12 @@ const SB = {
   async login(email, pw) { const j = await SB.auth('password', { email: email.trim(), password: pw }); state.zs.email = email.trim().toLowerCase(); lsSet('scouting.sbmail', state.zs.email); SB.setSession(j); },
   refresh() {
     const s = state.zs.session; if (!s) return Promise.reject(new Error('nicht angemeldet'));
-    if (!SB._rp) SB._rp = SB.auth('refresh_token', { refresh_token: s.refresh_token }).then((j) => { SB.setSession(j); }).finally(() => { SB._rp = null; });
+    // App und Browser teilen sich auf Android die Anmeldung: hat das andere Fenster sie schon erneuert, diese übernehmen
+    const andere = () => { const n = lsGet('scouting.sb', null), a = state.zs.session; if (!n || !a || n.email !== a.email || n.refresh_token === a.refresh_token) return false; state.zs.session = n; return n.expires_at - Date.now() / 1000 > 60; };
+    if (!SB._rp && andere()) return Promise.resolve();
+    if (!SB._rp) SB._rp = SB.auth('refresh_token', { refresh_token: state.zs.session.refresh_token }).then((j) => { SB.setSession(j); }).catch((e) => {
+      if (andere()) return; if ([400, 401, 403].includes(e.status)) throw e; throw new Error('Keine Verbindung zum Zentralspeicher.'); // nur eine echte Ablehnung meldet ab, keine Störung
+    }).finally(() => { SB._rp = null; });
     return SB._rp;
   },
   async req(path, opts = {}, retry = true) {
@@ -4490,11 +4495,11 @@ $('#wsBody').addEventListener('change', (e) => {
 // Betriebsart: demo, einrichten (keine Konfiguration), anmelden oder verbunden
 function zsMode() { if (state.demo) return 'demo'; if (!state.zs.cfg) return 'einrichten'; if (!state.zs.session) return 'anmelden'; return 'verbunden'; }
 async function loadAppConfig() {
-  const z = state.zs; z.cfg = null; z.cfgError = '';
+  const z = state.zs; z.cfgError = ''; // ohne Netz gilt die zuletzt gespeicherte Adresse, sonst wirkt die App wie abgemeldet
   try {
     if (!/^https?:$/.test(location.protocol)) throw new Error('keine Website');
     const res = await fetch('app-config.json?t=' + Date.now(), { cache: 'no-store' }); if (!res.ok) throw new Error('nicht gefunden');
-    const c = await res.json(), raw = String(c.supabaseUrl || '').trim(), key = String(c.supabaseAnonKey || '').trim();
+    const c = await res.json(), raw = String(c.supabaseUrl || '').trim(), key = String(c.supabaseAnonKey || '').trim(); z.cfg = null;
     if (!raw && !key) return;
     let url = '';
     try {
@@ -4506,18 +4511,18 @@ async function loadAppConfig() {
     let rolle = ''; try { rolle = JSON.parse(atob(key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role || ''; } catch (e) { /* kein JWT */ }
     if (/^sb_secret_/.test(key) || rolle === 'service_role') { z.cfgError = 'ACHTUNG: In app-config.json steht der GEHEIME Schlüssel (service_role oder secret). Er darf nie in einer öffentlichen Datei stehen. Trage stattdessen den öffentlichen Schlüssel «anon» oder «Publishable key» ein und ersetze den geheimen Schlüssel in Supabase (Project Settings, API Keys).'; return; }
     if (!z.cfgError && key.length <= 20) z.cfgError = 'Der Schlüssel in app-config.json fehlt oder ist zu kurz. Gebraucht wird der öffentliche Schlüssel «anon» oder «Publishable key».';
-    if (url && key.length > 20 && !z.cfgError) z.cfg = { url, key };
-  } catch (e) { z.cfg = null; }
+    if (url && key.length > 20 && !z.cfgError) { z.cfg = { url, key }; lsSet('scouting.cfg', z.cfg); }
+  } catch (e) { /* kein Netz: gespeicherte Adresse behalten */ }
 }
 function zsLogout(abgelaufen) {
   exReset(); smOff(); vorratWeg(); state.zs.vorrat = false; state.zs.ohneNetz = false; // Merkliste wieder aus diesem Browser
-  state.zs.session = null; lsSet('scouting.sb', null); state.ws.loaded = false; if (state.view === 'wurf') wsLoad(); state.zs.me = null; state.zs.akten = {}; state.zs.tests = []; state.zs.loaded = false; state.zs.open = null; zsStopPoll();
+  const neu = lsGet('scouting.sb', null), alt = state.zs.session; state.zs.session = null; if (!abgelaufen || !neu || !alt || neu.refresh_token === alt.refresh_token) lsSet('scouting.sb', null); state.ws.loaded = false; if (state.view === 'wurf') wsLoad(); state.zs.me = null; state.zs.akten = {}; state.zs.tests = []; state.zs.loaded = false; state.zs.open = null; zsStopPoll();
   $('#akteDrawer').hidden = true; if (!abgelaufen || state.view === 'staefa') { renderStaefa(); if (abgelaufen) { $('#zsLoginMsg').className = 'msg err'; $('#zsLoginMsg').textContent = 'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.'; } }
 }
 async function zsLoad(silent) {
   const z = state.zs, mode = (z.mode = zsMode()); if (mode !== 'demo' && mode !== 'verbunden') return;
   if (z.loading) return; z.loading = true; if (!silent) { z.error = ''; renderStaefa(); }
-  const langsam = mode === 'verbunden' && !z.loaded ? setTimeout(vorratNehmen, 4000) : 0; // schlechter Empfang: nach 4 Sekunden mit dem Vorrat weiter
+  const langsam = mode === 'verbunden' && !z.loaded ? setTimeout(vorratNehmen, navigator.onLine === false ? 0 : 2500) : 0; // schlechter Empfang: nach kurzer Zeit mit dem Vorrat weiter
   try {
     const store = zsStore(), me = await store.me();
     const r = await store.loadAll(); clearTimeout(langsam); if (zsMode() !== mode) { z.loading = false; return; } z.me = me; z.vorrat = false; z.ohneNetz = false; z.akten = r.akten; z.tests = r.tests; z.loaded = true; z.lastSync = new Date(); z.error = ''; smLoad(); exLoad(); if (z.nach) { const n = z.nach; z.nach = null; setTimeout(() => wegGo(n.ziel, n.pid), 0); } // gemeinsame Merkliste mitladen
@@ -6707,7 +6712,7 @@ function stZahl() { return state.demo ? 0 : state.ex.queue.length + state.ws.que
 function renderStart() {
   const d = data(), z = state.zs, mode = zsMode(), box = $('#viewStart'), heute = isoTag(refNow()), da = (mode === 'demo' || mode === 'verbunden') && z.loaded && state.ex.loaded, n = stZahl(), netz = navigator.onLine !== false && !z.vorrat && !z.ohneNetz;
   if (!rows(d).length) { box.innerHTML = '<div class="card"><h2>Handball Scouting</h2><p>Hier sind noch keine Daten. Öffne sie einmal mit dem Passwort, solange du Internet hast.</p><button class="btn" data-st="spieler">Passwort eingeben</button></div>'; return; }
-  if (mode === 'demo' && !z.loaded && !z.loading) zsLoad(true);
+  if ((mode === 'demo' || (mode === 'verbunden' && !z.error)) && !z.loaded && !z.loading) zsLoad(true);
   let tr = '', trKnopf = 'Anwesenheit öffnen';
   if (da) {
     const x = anCtx(d), T = trTeams(d), am = (ds) => T.flatMap((t) => anTrainings(x, t.id, ds).map((s) => ({ t, s, b: x.B.get(anKey(s)) }))).filter((o) => !(o.b && o.b.daten.aus)).sort((a, b) => a.s.von.localeCompare(b.s.von));
