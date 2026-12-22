@@ -1,5 +1,7 @@
 # Merklisten im Zentralspeicher einrichten
 
+> **Wichtig:** Wenn der Trainer-Zugang schon eingerichtet ist, führe nach diesem SQL auch das SQL aus `ANLEITUNG-TRAINER.md` noch einmal aus. Sonst gelten wieder die alten Regeln, und alle sehen alles.
+
 Damit gibt es für alle, die sich in der «Spielerübersicht Stäfa» anmelden:
 
 - **Meine Merkliste (privat):** Jede Person hat automatisch eine eigene Liste, die nur sie sieht, auf jedem Gerät gleich.

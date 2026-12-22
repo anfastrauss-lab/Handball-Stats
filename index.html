@@ -596,6 +596,13 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 .trwoche { display: grid; gap: 8px; max-width: 640px; } .trp { display: grid; grid-template-columns: 30px minmax(0, 1fr) 118px 10px 118px; gap: 8px; align-items: center; } .trp input, .trp select { min-width: 0; width: 100%; } .trp.neu > b { background: var(--signal); color: #161616; border-radius: 6px; text-align: center; padding: 2px 0; } .trh { margin: 20px 0 8px; font-size: 16px; } .trnur { margin-top: 16px; } .trnur summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 @media (max-width: 640px) { .trp { grid-template-columns: 30px minmax(0, 1fr) 10px minmax(0, 1fr); padding-bottom: 8px; border-bottom: 1px solid var(--line); } .trp select { grid-column: 2 / -1; } .trp [name=von] { grid-column: 2; } }
 .rmc { width: 20px; height: 20px; margin: 0 10px 0 0; vertical-align: middle; accent-color: var(--ink); } .rmbar { position: sticky; top: 8px; z-index: 6; } @media (max-width: 860px) { .rmbar { top: 66px; padding: 10px 12px; } .rmbar .row { gap: 8px; } .rmbar .btn { padding: 9px 11px; font-size: 14px; } .rmbar [data-rm="leer"] { display: none; } }
+/* Zugänge */
+.zgdemo { display: inline-flex; gap: 8px; align-items: center; margin-left: 8px; font-weight: 600; } .zgdemo select { width: auto; }
+.zgweg { display: none; } .zgp { border-top: 1px solid var(--line); padding: 14px 0; display: grid; grid-template-columns: minmax(180px, 1fr) minmax(170px, 220px) minmax(220px, 2fr) auto; gap: 10px 16px; align-items: center; } .zgp:first-of-type { border-top: 0; }
+.zgp > div { min-width: 0; overflow-wrap: anywhere; } .zgp .days { margin: 0; } .zgp .msg { display: block; }
+.inzug #zsAus { display: none; } .zgp .msg:empty { display: none; } .zgt[hidden] { display: block; visibility: hidden; } #zsSub:has([data-zsub="zugang"]:not([hidden])) { grid-template-columns: repeat(5, 1fr); max-width: 860px; }
+@media (max-width: 1100px) { .zgp { grid-template-columns: 1fr; } .zgt[hidden] { display: none; } }
+@media (max-width: 860px) { #zsSub [data-zsub="zugang"] { grid-column: 1 / -1; } }
 /* Feinschliff nach dem Rundgang: Abstände, Lesbarkeit, Tippflächen */
 .chips:empty { display: none; } .rating button:not(.on) { color: var(--ink-2); opacity: .6; }
 @media screen and (min-width: 861px) { .filters > .field { max-width: 300px; } .filters > .fyear { flex-basis: 112px; max-width: 150px; } .morefiltbody .check { min-height: 42px; display: flex; align-items: center; } }
@@ -878,10 +885,10 @@ body.vorrat #zsSub, body.vorrat #zsAddBtn, body.vorrat #zsAdd, body.vorrat #zsEx
 <section id="viewStaefa" role="tabpanel" aria-labelledby="tabStaefa" hidden>
   <div class="toolbar">
     <div><h2 style="margin:0">Spielerübersicht Stäfa</h2>
-      <p class="small muted" style="margin:4px 0 0;max-width:800px">Alle Spieler, die in einem Team von Handball Stäfa zum Einsatz kommen, über alle geladenen Ligen hinweg. Die Einträge werden zentral gespeichert: Alle berechtigten Personen sehen dieselben Daten und können sie ergänzen. Bei jedem Eintrag steht, wer ihn wann gemacht hat.</p></div>
+      <p class="small muted" style="margin:4px 0 0;max-width:800px">Alle Spieler, die in einem Team von Handball Stäfa zum Einsatz kommen, über alle geladenen Ligen hinweg. Die Einträge werden zentral gespeichert. Die Leitung sieht alles, Trainer sehen die Akten ihrer eigenen Spieler. Bei jedem Eintrag steht, wer ihn wann gemacht hat.</p></div>
     <div class="row" id="zsTools" hidden><button class="btn" id="zsAddBtn">+ Spieler hinzufügen</button><span class="small" id="zsUser"></span><span class="small muted" id="zsSync"></span><button class="btn secondary" id="zsRefresh">Aktualisieren</button><button class="btn secondary" id="zsExport">Excel exportieren</button><button class="btn secondary" id="zsLogout">Abmelden</button><span class="msg" id="zsMsg" aria-live="polite"></span></div>
   </div>
-  <div class="notice warn" id="zsDemoNote" hidden><b>Demo:</b> Die Einträge bleiben nur in diesem Fenster und werden nirgends gespeichert. Im echten Betrieb werden sie zentral gespeichert und stehen allen berechtigten Personen zur Verfügung.</div>
+  <div class="notice warn" id="zsDemoNote" hidden><b>Demo:</b> Die Einträge bleiben nur in diesem Fenster und werden nirgends gespeichert. Im echten Betrieb werden sie zentral gespeichert und stehen den berechtigten Personen zur Verfügung. <label class="zgdemo">Ansehen als <select id="zgDemo"></select></label></div>
   <div class="card empty" id="zsNoData" hidden><h2>Noch keine Spielerdaten</h2><p class="muted">Lade zuerst die Daten im Reiter «Daten». Danach erscheinen hier alle Spieler von Handball Stäfa.</p></div>
   <div class="card" id="zsSetup" hidden>
     <h2>Der Zentralspeicher ist noch nicht eingerichtet</h2>
@@ -913,12 +920,13 @@ body.vorrat #zsSub, body.vorrat #zsAddBtn, body.vorrat #zsAdd, body.vorrat #zsEx
       </div>
       <div class="notice" id="zsVorrat" style="margin-bottom:14px" hidden><b>Kein Netz.</b> Die Anwesenheit geht trotzdem: Deine Einträge bleiben auf diesem Gerät und werden später von selbst übertragen. Akten, Training und Kaderplaner sind wieder da, sobald du Internet hast.</div>
       <div class="tiles" id="zsTiles"></div>
-      <div class="seg" id="zsSub" role="group" aria-label="Bereich"><button data-zsub="uebersicht">Übersicht</button><button data-zsub="anwesend">Anwesenheit</button><button data-zsub="training">Training und Belastung</button><button data-zsub="kader">Kaderplaner</button></div>
+      <div class="seg" id="zsSub" role="group" aria-label="Bereich"><button data-zsub="uebersicht">Übersicht</button><button data-zsub="anwesend">Anwesenheit</button><button data-zsub="training">Training und Belastung</button><button data-zsub="kader">Kaderplaner</button><button data-zsub="zugang" hidden>Zugänge</button></div>
       <div id="zsExNote" data-exnote></div>
       <div id="zsTrain" hidden><div id="trBody"></div><div class="card" id="blBox"><h3 id="blSum">Belastung im Blick</h3><div id="blBody"></div></div></div>
       <div class="notice" id="zsAus" hidden></div>
       <div id="zsAnw" hidden></div>
       <div id="zsKader" hidden></div>
+      <div id="zsZug" hidden></div>
       <div id="zsUeb">
       <div class="card talfilters">
         <div class="field"><label for="zsQ">Name</label><input type="search" id="zsQ" placeholder="Name suchen" autocomplete="off"></div>
@@ -3456,7 +3464,7 @@ const SB = {
 const MEM = {
   init() { if (!state.zs.mem) state.zs.mem = { akten: {}, tests: [], verlauf: [], nextTest: 1, nextV: 1 }; return state.zs.mem; },
   async me() { return { name: 'Demo-Nutzer', email: 'demo@example.ch', rolle: 'Demo' }; },
-  async loadAll() { const m = MEM.init(); return { akten: JSON.parse(JSON.stringify(m.akten)), tests: m.tests.filter((t) => !t.geloescht).map((t) => ({ ...t })) }; },
+  async loadAll() { const m = MEM.init(), g = zgDemo(), da = (id) => !g || g.spieler.includes(Number(id)); return { akten: Object.fromEntries(Object.entries(JSON.parse(JSON.stringify(m.akten))).filter(([id]) => da(id))), tests: m.tests.filter((t) => !t.geloescht && da(t.player_id)).map((t) => ({ ...t })) }; },
   async save(pid, name, version, felder) {
     const m = MEM.init(), cur = m.akten[pid], wer = 'Demo-Nutzer', jetzt = new Date().toISOString(), erlaubt = AKTE_FELDER.map((f) => f[0]);
     if (!cur) {
@@ -4534,7 +4542,7 @@ async function loadAppConfig() {
 }
 function zsLogout(abgelaufen) {
   exReset(); smOff(); vorratWeg(); state.zs.vorrat = false; state.zs.ohneNetz = false; // Merkliste wieder aus diesem Browser
-  const neu = lsGet('scouting.sb', null), alt = state.zs.session; state.zs.session = null; if (!abgelaufen || !neu || !alt || neu.refresh_token === alt.refresh_token) lsSet('scouting.sb', null); state.ws.loaded = false; if (state.view === 'wurf') wsLoad(); state.zs.me = null; state.zs.akten = {}; state.zs.tests = []; state.zs.loaded = false; state.zs.open = null; zsStopPoll();
+  const neu = lsGet('scouting.sb', null), alt = state.zs.session; state.zs.session = null; if (!abgelaufen || !neu || !alt || neu.refresh_token === alt.refresh_token) lsSet('scouting.sb', null); state.ws.loaded = false; if (state.view === 'wurf') wsLoad(); state.zs.me = null; zgSetze(null); state.zs.zgl = null; state.zs.akten = {}; state.zs.tests = []; state.zs.loaded = false; state.zs.open = null; zsStopPoll();
   $('#akteDrawer').hidden = true; if (!abgelaufen || state.view === 'staefa') { renderStaefa(); if (abgelaufen) { $('#zsLoginMsg').className = 'msg err'; $('#zsLoginMsg').textContent = 'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.'; } }
 }
 async function zsLoad(silent) {
@@ -4543,7 +4551,7 @@ async function zsLoad(silent) {
   const langsam = mode === 'verbunden' && !z.loaded ? setTimeout(vorratNehmen, navigator.onLine === false ? 0 : 2500) : 0; // schlechter Empfang: nach kurzer Zeit mit dem Vorrat weiter
   try {
     const store = zsStore(), me = await store.me();
-    const r = await store.loadAll(); clearTimeout(langsam); if (zsMode() !== mode) { z.loading = false; return; } z.me = me; z.vorrat = false; z.ohneNetz = false; z.akten = r.akten; z.tests = r.tests; z.loaded = true; z.lastSync = new Date(); z.error = ''; smLoad(); exLoad(); if (z.nach) { const n = z.nach; z.nach = null; setTimeout(() => wegGo(n.ziel, n.pid), 0); } // gemeinsame Merkliste mitladen
+    const [r, zg] = await Promise.all([store.loadAll(), store.zugang()]); clearTimeout(langsam); if (zsMode() !== mode) { z.loading = false; return; } z.me = me; zgSetze(zg); z.vorrat = false; z.ohneNetz = false; z.akten = r.akten; z.tests = r.tests; z.loaded = true; z.lastSync = new Date(); z.error = ''; smLoad(); exLoad(); if (z.nach) { const n = z.nach; z.nach = null; setTimeout(() => wegGo(n.ziel, n.pid), 0); } // gemeinsame Merkliste mitladen
     if (z.open && !z.open.dirty) {
       const a = z.akten[z.open.pid] || null, bv = z.open.base ? z.open.base.version : 0, nv = a ? a.version : 0;
       if (nv !== bv) { z.open.base = a; z.open.form = akteForm(a); z.open.info = 'Aktualisiert: ' + (a && a.geaendert_von ? a.geaendert_von : 'jemand') + ' hat diese Akte inzwischen geändert.'; renderAkteFields(); }
@@ -4624,7 +4632,7 @@ function zsExtraPlayer(d, a, ext) {
   return { id: pid, name: a.name || e.name || 'Spieler ' + pid, ligas: e.ligas, F: e.F, G: e.G, last: e.last, team: e.team, year: (d.players[pid] || {}).year || zsYearFromNote(a), pos: (d.players[pid] || {}).position || '', games: e.F.games + e.G.games, akte: a, aktiv: false, zusatz: zsZusatz(d, a), trainiert: zsTrains(a), manuell: pid < 0 };
 }
 function zsRows(d) {
-  const z = state.zs, f = z.f, { players } = staefaPlayers(d), toks = norm(f.q).split(/\s+/).filter(Boolean), seen = new Set();
+  const z = state.zs, f = z.f, players = zgPlayers(d), toks = norm(f.q).split(/\s+/).filter(Boolean), seen = new Set();
   let list = players.map((p) => { seen.add(String(p.id)); return { ...p, akte: z.akten[p.id] || null, aktiv: true }; });
   const rest = Object.values(z.akten).filter((a) => !seen.has(String(a.player_id)) && !zsRaus().has(String(a.player_id)) && (zsZusatz(d, a) || f.archive)), ext = zsExtras(d, rest.map((a) => a.player_id));
   for (const a of rest) list.push(zsExtraPlayer(d, a, ext.get(String(a.player_id))));
@@ -4642,12 +4650,12 @@ function zsRows(d) {
   return list;
 }
 function zsTiles(d, list) {
-  const z = state.zs, { players } = staefaPlayers(d), mit = players.filter((p) => z.akten[p.id] && !leer(z.akten[p.id])).length;
+  const z = state.zs, players = zgPlayers(d), mit = players.filter((p) => z.akten[p.id] && !leer(z.akten[p.id])).length;
   const tc = { national: 0, regional: 0, lokal: 0, beantragt: 0 }; for (const p of players) { const k = z.akten[p.id] && z.akten[p.id].talent_card; if (k in tc) tc[k]++; }
   const relevant = tc.national + tc.regional, last = Object.values(z.akten).sort((a, b) => String(b.geaendert_am).localeCompare(String(a.geaendert_am)))[0];
   const tile = (big, label, extra) => '<div class="tile"><b>' + esc(big) + '</b><span>' + esc(label) + '</span>' + (extra ? '<em>' + extra + '</em>' : '') + '</div>';
   return tile(String(players.length), 'Spieler im Einsatz (' + [...new Set(players.flatMap((p) => [...p.ligas]))].length + ' Ligen)') +
-    tile(relevant + ' von 8', 'Talent Cards regional oder national', relevant >= 8 ? '<i class="up">Mindestzahl erreicht</i>' : '<i class="down">Mindestens 8 nötig</i>') +
+    (zgT() ? tile(String(relevant), 'Talent Cards regional oder national') : tile(relevant + ' von 8', 'Talent Cards regional oder national', relevant >= 8 ? '<i class="up">Mindestzahl erreicht</i>' : '<i class="down">Mindestens 8 nötig</i>')) +
     tile(String(tc.lokal + tc.beantragt), 'lokal oder beantragt', 'national ' + tc.national + ', regional ' + tc.regional) +
     tile(mit + ' von ' + players.length, 'Akten mit Einträgen') +
     tile(last ? fmtDT(last.geaendert_am) : '–', 'Letzte Änderung', last ? 'von ' + esc(last.geaendert_von || '') : '');
@@ -4659,13 +4667,13 @@ function renderStaefa() {
   if (!hasData) return;
   if (mode === 'anmelden') { if (!$('#zsEmail').value) $('#zsEmail').value = z.email || ''; return; }
   if (mode === 'einrichten') return;
-  $('#zsUser').textContent = z.me ? 'Angemeldet: ' + z.me.name + (z.me.rolle && z.me.rolle !== 'Trainer' ? ' (' + z.me.rolle + ')' : '') : '';
+  zgKopf(d); $('#zsUser').textContent = z.me ? 'Angemeldet: ' + z.me.name + zgRolleTxt(d) : '';
   document.body.classList.toggle('vorrat', !!z.vorrat); $('#zsVorrat').hidden = !z.vorrat;
   $('#zsSync').textContent = z.ohneNetz || z.vorrat ? 'Ohne Netz' : z.loading ? 'Lädt …' : z.error ? '' : z.lastSync ? 'Stand ' + z.lastSync.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) : '';
   $('#zsErr').hidden = !z.error; $('#zsErr').textContent = z.error;
   if (!z.loaded) { $('#zsBody').hidden = true; if (!z.loading && !z.error) zsLoad(); return; }
   $('#zsBody').hidden = false;
-  const { players, teams } = staefaPlayers(d), list = zsRows(d), ligas = [...new Set(players.flatMap((p) => [...p.ligas]))].sort(ligaSort);
+  const { teams } = staefaPlayers(d), players = zgPlayers(d), list = zsRows(d), ligas = [...new Set(players.flatMap((p) => [...p.ligas]))].sort(ligaSort);
   $('#zsTiles').innerHTML = zsTiles(d, list); renderZsSub(); renderAus(); const aus = auMap();
   $('#zsLiga').innerHTML = '<option value="">Alle Ligen</option>' + ligas.map((l) => '<option value="' + esc(l) + '">' + esc(l) + '</option>').join(''); $('#zsLiga').value = ligas.includes(z.f.liga) ? z.f.liga : (z.f.liga = '');
   $('#zsTeamInfo').textContent = teams.names.length ? 'Berücksichtigte Teams: ' + [...new Set(teams.names)].sort((a, b) => a.localeCompare(b, 'de')).join(', ') + '.' : '';
@@ -4717,6 +4725,7 @@ function zsAddSearch() {
 // neu: { name, year, manuell } für einen Spieler, der über «Spieler hinzufügen» dazukommt
 function openAkte(pid, neu) {
   if (state.zs.vorrat) { if (state.view !== 'staefa') setView('staefa'); return window.scrollTo(0, 0); } // ohne Netz sind die Akten nicht da
+  if (!zgMein(pid)) return; // Trainer: nur eigene Spieler
   const d = data(), z = state.zs, a = z.akten[pid] || null;
   const p = staefaPlayers(d).players.find((x) => x.id === pid) || zsExtraPlayer(d, a || { player_id: pid, name: neu ? neu.name : '' }, zsExtras(d, [pid]).get(String(pid)));
   if (neu && neu.year && !p.year) p.year = neu.year;
@@ -4745,7 +4754,7 @@ function renderAkte() {
     '<div class="row" style="margin:12px 0 4px"><button class="btn" id="akSave" disabled>Speichern</button><button class="btn secondary" id="akReset" disabled>Verwerfen</button><span class="msg" id="akMsg" aria-live="polite"></span></div>' +
     '<h3 style="margin-top:22px">Techniktests</h3><div id="akTests"></div>' +
     '<details style="margin-top:20px" id="akVerlaufBox"><summary style="cursor:pointer;font-weight:700">Änderungsverlauf</summary><div id="akVerlauf" class="small" style="margin-top:8px"></div></details>' +
-    '<div style="margin-top:22px;border-top:1px solid var(--line);padding-top:14px">' + (zsRaus().has(String(o.pid)) ? '<p class="small muted">Dieser Spieler ist aus der Spielerübersicht entfernt.</p><button class="btn secondary" data-akraus="zurueck">Zurückholen</button>' : '<button class="btn secondary" data-akraus="weg">Aus der Spielerübersicht entfernen</button><p class="small muted" style="margin:8px 0 0">Die Akte bleibt gespeichert, du kannst ihn jederzeit zurückholen.</p>') + '</div>';
+    '<div style="margin-top:22px;border-top:1px solid var(--line);padding-top:14px"' + (zgT() ? ' hidden' : '') + '>' + (zsRaus().has(String(o.pid)) ? '<p class="small muted">Dieser Spieler ist aus der Spielerübersicht entfernt.</p><button class="btn secondary" data-akraus="zurueck">Zurückholen</button>' : '<button class="btn secondary" data-akraus="weg">Aus der Spielerübersicht entfernen</button><p class="small muted" style="margin:8px 0 0">Die Akte bleibt gespeichert, du kannst ihn jederzeit zurückholen.</p>') + '</div>';
   renderAkAus(); renderAkteFields(); renderAkteTests(); renderAkteVerlauf();
 }
 function renderAkteFields() {
@@ -5447,7 +5456,7 @@ $('#copyTable').onclick = async () => {
 /* ---------- Einführung für neue Nutzer ----------
    Erscheint einmal, sobald Daten geladen sind (gemerkt im Browser), und jederzeit über den Knopf «?» oben. */
 // v = Reiter, der für den Schritt aufgeht; neu = zeigen wir einmal auch denen, die die Einführung schon kennen
-const TOUR_NEU = 4, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
+const TOUR_NEU = 5, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
 const TOUR = [
   { neu: 1, sel: () => '#askForm', t: 'Suche per Satz', x: 'Schreib einfach, wen du suchst, zum Beispiel «Linkshänder ab Jahrgang 2009, maximal 40 km entfernt». Die Filter stellen sich dann von selbst ein.' },
   { sel: () => (matchMedia('(max-width: 860px)').matches ? '#filterToggle' : '#filterPanel'), t: 'Filter', x: 'Hier stellst du ein, wen du suchst: Liga und Gruppe (mehrere auf einmal möglich), Team, Jahrgang, Gebiet und mehr. Aktive Filter erscheinen oben über der Liste und lassen sich mit ✕ einzeln entfernen.' },
@@ -5463,6 +5472,7 @@ const TOUR = [
   { neu: 1, v: 'merk', sel: () => '#tpBox', t: 'Tourenplaner', x: 'Er schlägt dir die besten Tage vor, um viele interessante Spieler mit wenig Fahrt zu sehen. Eine Tour kannst du in den Kalender übernehmen oder als Route in Google Maps öffnen.' },
   { neu: 3, v: 'staefa', pre: tourSub('anwesend'), sel: () => '#zsSub [data-zsub="anwesend"]', t: 'Anwesenheit', x: 'Hier meldest du Spieler von einem Training ab. Alle gelten als dabei, du tippst nur auf «Fehlt». Wer in der Akte als verletzt oder abwesend steht, ist automatisch abgemeldet. Nach dem Training bestätigst du einmal, dann zählt es in der Übersicht.' },
   { neu: 1, v: 'staefa', pre: tourSub('training'), sel: () => '#zsSub [data-zsub="training"]', t: 'Training und Belastung', x: 'Nach der Anmeldung trägst du hier die Trainingszeiten der Teams ein. Trainiert jemand an einem Tag mit einem anderen Team, passt du das beim Spieler an. Darunter siehst du, wer viele Spiele und wenig freie Tage hat.' },
+  { neu: 5, v: 'staefa', sel: () => '#zsSub', t: 'Jeder sieht sein Team', x: 'Trainer sehen hier die Akten, die Anwesenheit und den Kaderplaner ihrer eigenen Teams. Die Leitung sieht alles und vergibt im Bereich «Zugänge», wer welches Team betreut.' },
   { neu: 2, v: 'merk', sel: () => '#prBox', t: 'Probetraining', x: 'Nach der Anmeldung begleitest du hier Spieler vom ersten Interesse bis zum Entscheid. Wählst du ein Team, schlägt die Website seine nächsten Trainings vor. Bei einer Zusage legt sie direkt die Akte an.' },
   { neu: 2, v: 'staefa', sel: () => (lsGet('scouting.zsub', '') && $('#zsAus') && !$('#zsAus').hidden ? '#zsAus' : '#zsSub'), t: 'Verletzt oder abwesend', x: 'In der Akte trägst du ein, wer bis wann fehlt. Danach siehst du es hier oben, in der Spielerliste, im Kaderplaner und bei der Belastung.' },
   { neu: 1, v: 'staefa', pre: tourSub('kader'), sel: () => '#zsSub [data-zsub="kader"]', t: 'Kaderplaner', x: 'Teile die Spieler für diese und die nächsten Saisons auf die Positionen ein. Du siehst sofort, wo jemand fehlt und wer von deiner Merkliste passen würde.' },
@@ -5878,7 +5888,7 @@ $('#askEx').addEventListener('click', (e) => { const b = e.target.closest('butto
 /* ---------- Belastung: wie viele Spiele hatten die eigenen Spieler kurz hintereinander? ---------- */
 const nx7 = (d, team) => (team ? nextGames(d, new Set([team]), 8) : []);
 function blData(d) { const aus = auMap();
-  const c = trCtx(d), mo = trMontag(), { players } = staefaPlayers(d), ids = new Set(players.map((p) => p.id)), now = refNow(), G = new Map(), lim = lsGet('scouting.belastung', 3), idx = index(d);
+  const c = trCtx(d), mo = trMontag(), players = zgPlayers(d), ids = new Set(players.map((p) => p.id)), now = refNow(), G = new Map(), lim = lsGet('scouting.belastung', 3), idx = index(d);
   for (const r of rows(d)) { if (r.skipF || !ids.has(r.playerId)) continue; const g = d.games[r.gameId]; if (!g || !inSeason(d, g, '')) continue; if (!G.has(r.playerId)) G.set(r.playerId, new Map()); G.get(r.playerId).set(g.gameId, { t: new Date(g.date).getTime(), team: String(r.teamId), liga: ligaKey(d.groups[g.groupId] || { name: '' }) }); }
   return players.map((p) => {
     const all = [...(G.get(p.id) || new Map()).values()].sort((a, b) => a.t - b.t), L = all.filter((x) => x.t > now - 28 * 864e5 && x.t <= now), teams = new Set(all.map((x) => x.team));
@@ -5931,7 +5941,7 @@ Object.assign(MEM, {
     [{ stufe: 'interesse', seit: tg(-200) }, { stufe: 'kontakt', seit: tg(-20) }, { stufe: 'eingeladen', team: (T[0] || {}).id || '', datum: tg(6), von: '18:00', bis: '19:30', seit: tg(-3) }, { stufe: 'war', datum: tg(-4), eindruck: 'Schnell im Kopf, wurde vom Team gut aufgenommen.', seit: tg(-4) }, { stufe: 'entscheid', entscheid: 'spaeter', wieder: tg(-1), seit: tg(-120) }].forEach((x, i) => { const p = fremd[i]; if (p) add('probe', p.id, { name: p.name, rolle: 'F', year: (d.players[p.id] || {}).year || 0, verein: p.team, wer: 'Trainer A', team: '', datum: '', von: '', bis: '', eindruck: '', entscheid: '', wieder: '', ...x }); });
     return m.ex;
   },
-  async exAll() { return [...MEM.exStore().values()].map((r) => JSON.parse(JSON.stringify(r))); },
+  async exAll() { return [...MEM.exStore().values()].filter(zgDemoSieht).map((r) => JSON.parse(JSON.stringify(r))); },
   async exPut(row) { const X = MEM.exStore(), o = X.get(row.id), t = new Date().toISOString(), r = { ...(o || { erstellt_von: 'Demo-Nutzer', erstellt_email: 'demo@example.ch', erstellt_am: t }), ...JSON.parse(JSON.stringify(row)), geaendert_von: 'Demo-Nutzer', geaendert_am: t }; X.set(r.id, r); return { ...r }; },
   async exDel(id) { MEM.exStore().delete(id); },
 });
@@ -5947,7 +5957,7 @@ function exRows(art) {
 async function exLoad() {
   const x = state.ex, mode = zsMode(); if (mode !== 'demo' && mode !== 'verbunden') return;
   if (mode === 'verbunden') await exFlush(true);
-  try { const L = await zsStore().exAll(); if (zsMode() !== mode) return; x.rows = new Map(L.map((r) => [r.id, r])); x.loaded = true; if (!x.queue.length || x.note === 'offline' || x.note === 'fehlt') x.note = ''; vorratSichern(); }
+  try { const L = await zsStore().exAll(); if (zsMode() !== mode) return; x.rows = new Map(L.map((r) => [r.id, r])); x.loaded = true; if (!x.queue.length || x.note === 'offline' || x.note === 'fehlt') x.note = ''; vorratSichern(); zgAbgleich(); }
   catch (e) { if (e.status === 401) return; x.note = exFehler(e); x.loaded = true; }
   exShow();
 }
@@ -5968,7 +5978,7 @@ async function exFlush(quiet) {
       for (const q of x.queue.slice()) {
         if (q.mail && q.mail !== me) continue; // gehört einer anderen Person, die sich auf diesem Gerät angemeldet hatte
         try { if (q.op === 'put') { const r = await SB.exPut(q.row); x.rows.set(r.id, r); } else { await SB.exDel(q.id); x.rows.delete(q.id); } x.queue = x.queue.filter((y) => y !== q); exSaveQ(); x.note = ''; }
-        catch (e) { x.note = e.status === 401 ? '' : exFehler(e); if (!e.status || e.status === 401 || x.note === 'fehlt') { x.again = false; break; } }
+        catch (e) { x.note = e.status === 401 ? '' : exFehler(e); if (e.status === 403) { q.nein = true; exSaveQ(); } if (!e.status || e.status === 401 || x.note === 'fehlt') { x.again = false; break; } }
       }
     } while (x.again);
   } finally { x.busy = false; }
@@ -5990,6 +6000,7 @@ function exNote() {
   if (x.note === 'fehlt') return '<div class="notice warn"><b>Der Speicher muss einmal erweitert werden.</b> Die Anleitung steht in der Datei ANLEITUNG-AUSBAU.md.' + (n ? ' ' + w + ' solange auf diesem Gerät.' : '') + '</div>';
   if (mode !== 'verbunden') return '<div class="notice">' + (n ? w + ' auf diesem Gerät. Melde dich im Reiter «Stäfa» an, dann werden sie übertragen.' : 'Du bist nicht angemeldet. Bewertungen bleiben auf diesem Gerät, bis du dich im Reiter «Stäfa» anmeldest.') + '</div>';
   if (x.note === 'offline' || (n && navigator.onLine === false)) return '<div class="notice">Kein Netz.' + (n ? ' ' + w + ' auf diesem Gerät und ' + (n === 1 ? 'wird' : 'werden') + ' später automatisch übertragen.' : '') + '</div>';
+  const N = x.queue.filter((q) => q.nein && (!q.mail || q.mail === exMail())).length; if (N) return '<div class="notice err">Nicht gespeichert: Für ' + (N === 1 ? 'einen Eintrag' : N + ' Einträge') + ' fehlt dir der Zugang. Frag die Leitung oder verwirf ' + (N === 1 ? 'ihn' : 'sie') + '. <button class="linkbtn" data-exverwirf>Verwerfen</button></div>';
   if (x.note) return '<div class="notice err">Nicht gespeichert: ' + esc(x.note.slice(7)) + (n ? ' ' + w + ' auf diesem Gerät.' : '') + '</div>';
   return n ? '<div class="notice">Wird übertragen …</div>' : '';
 }
@@ -6068,8 +6079,8 @@ function trRow(c, pid, tag, T) {
   return '<div class="trp' + (a ? ' neu' : '') + '" data-tag="' + tag + '" data-id="' + (x ? x.id : '') + '" data-alt="' + esc([sel, von, bis].join('#')) + '"><b>' + tag + '</b><select name="wie" aria-label="' + tag + ': mit wem">' + o('', base ? 'mit dem eigenen Team' : 'kein Team') + o('frei', 'kein Training') + '<optgroup label="Stattdessen">' + T.map((t) => o('statt|' + t.id, 'mit ' + t.label)).join('') + o('statt|', 'eigenes Training') + '</optgroup><optgroup label="Zusätzlich zum eigenen Team">' + T.filter((t) => t.id !== base).map((t) => o('zusatz|' + t.id, 'auch mit ' + t.label)).join('') + o('zusatz|', 'auch eigenes Training') + '</optgroup></select><input type="time" name="von" value="' + esc(von) + '" aria-label="' + tag + ' von"' + (sel === 'frei' ? ' disabled' : '') + '><span>–</span><input type="time" name="bis" value="' + esc(bis) + '" aria-label="' + tag + ' bis"' + (sel === 'frei' ? ' disabled' : '') + '></div>';
 }
 function renderTrain() {
-  const d = data(), c = trCtx(d), T = trTeams(d), lab = new Map(T.map((t) => [t.id, t.label])), tr = state.tr, P = trPeople(d);
-  let h = '<div class="card"><h3>Trainingszeiten der Teams</h3><p class="small muted" style="margin:0 0 10px">Einmal eintragen, dann gelten sie für alle Spieler des Teams. Jeder Tag kann andere Zeiten haben.</p><div class="trteams">' + T.map((t) => {
+  const d = data(), c = trCtx(d), T = trTeams(d), lab = new Map(T.map((t) => [t.id, t.label])), tr = state.tr, P = trPeople(d).filter((x) => zgMein(x.id));
+  let h = '<div class="card"><h3>Trainingszeiten der Teams</h3><p class="small muted" style="margin:0 0 10px">Einmal eintragen, dann gelten sie für alle Spieler des Teams. Jeder Tag kann andere Zeiten haben.</p><div class="trteams">' + zgTeams(d).map((t) => {
     const L = TAGE.flatMap((g) => trOf(c, t.id, g));
     return '<div class="trteam"><h4>' + esc(t.label) + '</h4>' + (L.length ? '<ul>' + L.map((x) => '<li><b>' + esc(x.daten.tag) + '</b> ' + esc(x.daten.von) + '–' + esc(x.daten.bis) + (x.daten.ort ? ' <span class="small muted">' + esc(x.daten.ort) + '</span>' : '') + '</li>').join('') + '</ul>' : '<p class="small muted">Noch keine Zeiten.</p>') +
       '<details' + (L.length ? '' : ' open') + '><summary>' + (L.length ? 'Zeiten ändern' : 'Zeiten eintragen') + '</summary><form data-tradd="' + esc(t.id) + '" data-key="t' + esc(t.id) + '">' + TAGE.map((g) => { const X = trOf(c, t.id, g); return X.length ? X.map((x) => trTeamRow(g, x)).join('') : trTeamRow(g); }).join('') + '<p class="small muted" style="margin:0">Tage ohne Training leer lassen. Mit «+» fügst du ein zweites Training am selben Tag hinzu.</p><button class="btn" type="submit">Speichern</button><span class="msg" aria-live="polite"></span></form></details></div>';
@@ -6138,10 +6149,10 @@ $('#zsTrain').addEventListener('submit', async (e) => {
 /* ---------- Unterseiten der Spielerübersicht: Übersicht, Training und Belastung, Kaderplaner ---------- */
 state.zsub = lsGet('scouting.zsub', 'uebersicht');
 function renderZsSub() {
-  const s = state.zs.vorrat ? 'anwesend' : state.zsub; if (!state.ex.loaded && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
+  const s = state.zs.vorrat ? 'anwesend' : state.zsub === 'zugang' && !zgLeitung() ? 'uebersicht' : state.zsub; if (!state.ex.loaded && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
   document.querySelectorAll('#zsSub [data-zsub]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zsub === s));
-  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsTiles').hidden = s !== 'uebersicht'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
-  if (s === 'anwesend') renderAnw(); else if (s === 'training') renderTrain(); else if (s === 'kader') renderKader();
+  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsZug').hidden = s !== 'zugang'; $('#zsBody').classList.toggle('inzug', s === 'zugang'); $('#zsTiles').hidden = s !== 'uebersicht'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
+  if (s === 'anwesend') renderAnw(); else if (s === 'training') renderTrain(); else if (s === 'kader') renderKader(); else if (s === 'zugang') renderZugang();
 }
 $('#zsSub').addEventListener('click', (e) => { const b = e.target.closest('[data-zsub]'); if (b) { state.zsub = b.dataset.zsub; lsSet('scouting.zsub', state.zsub); renderZsSub(); } });
 
@@ -6163,20 +6174,21 @@ function kaData(d, off = state.ka.off) {
   return { saison, y0, placed, pool, merk, own, raus, auch: (id) => (auch.has(String(id)) ? ', auch ' + auch.get(String(id)).map(catLabel).join(' und ') : ''), byId: new Map([...own, ...merk].map((p) => [String(p.id), p])) };
 }
 function renderKader() {
-  const d = data(), ka = state.ka, K = kaData(d), cats = [...new Set([...trTeams(d).map((t) => t.cat).filter((c) => c != null), 15, 17, 19, 99])].sort((a, b) => a - b), jg = (r) => (K.byId.get(String(r.player_id)) || {}).year || r.daten.year, n = (pos) => K.placed.filter((r) => r.daten.pos === pos).sort((a, b) => kaSort({ name: a.daten.name, year: jg(a) }, { name: b.daten.name, year: jg(b) })), aus = auMap();
+  const zt = zgT(); if (zt) { const Z = zt.klassen.map(Number); if (!Z.length) { $('#zsKader').innerHTML = '<div class="card"><p style="margin:0">Dir ist noch kein Team zugeteilt. Bitte melde dich bei der Leitung.</p></div>'; return; } if (!Z.includes(state.ka.cat)) state.ka.cat = Z[0]; if (state.ka.off > 1) state.ka.off = 1; }
+  const d = data(), ka = state.ka, K = kaData(d), cats = (zt ? zt.klassen.map(Number) : [...new Set([...trTeams(d).map((t) => t.cat).filter((c) => c != null), 15, 17, 19, 99])]).sort((a, b) => a - b), jg = (r) => (K.byId.get(String(r.player_id)) || {}).year || r.daten.year, n = (pos) => K.placed.filter((r) => r.daten.pos === pos).sort((a, b) => kaSort({ name: a.daten.name, year: jg(a) }, { name: b.daten.name, year: jg(b) })), aus = auMap();
   const sel = (id, cur, first) => '<select data-kapos="' + id + '" aria-label="Position">' + opts([['', first], ...KA_POS.map(([p]) => [p, p])], cur) + '</select>', luecken = KA_POS.filter(([p, soll]) => n(p).length < soll);
-  let h = '<div class="card"><h3>Kaderplaner</h3><div class="talfilters"><div class="field"><label for="kaS">Saison</label><select id="kaS">' + opts([0, 1, 2, 3].map((o) => [o, (K.y0 + o) + '/' + String(K.y0 + o + 1).slice(-2) + (o ? '' : ' (jetzt)')]), ka.off) + '</select></div><div class="field"><label for="kaC">Team</label><select id="kaC">' + opts(cats.map((c) => [c, catLabel(c)]), ka.cat) + '</select></div><div class="field"><label for="kaO">Sortieren</label><select id="kaO">' + opts(KA_SORT, ka.sort) + '</select></div><div style="align-self:end"><button class="btn" data-kaauto' + (K.pool.some((p) => p.pos) ? '' : ' disabled') + '>Vorschlag einsetzen</button></div></div><p class="small muted" style="margin:8px 0 0">«Vorschlag einsetzen» setzt alle eigenen Spieler mit passendem Jahrgang auf ihre Position aus der Akte. Danach passt du von Hand an.</p>' + (K.placed.length ? '<p style="margin:8px 0 0"><button class="linkbtn small" data-kaleer>Einteilung ' + K.saison + ' leeren</button></p>' : '') +
+  let h = '<div class="card"><h3>Kaderplaner</h3><div class="talfilters"><div class="field"><label for="kaS">Saison</label><select id="kaS">' + opts(kaOffs().map((o) => [o, (K.y0 + o) + '/' + String(K.y0 + o + 1).slice(-2) + (o ? '' : ' (jetzt)')]), ka.off) + '</select></div><div class="field"><label for="kaC">Team</label><select id="kaC">' + opts(cats.map((c) => [c, catLabel(c)]), ka.cat) + '</select></div><div class="field"><label for="kaO">Sortieren</label><select id="kaO">' + opts(KA_SORT, ka.sort) + '</select></div><div style="align-self:end"><button class="btn" data-kaauto' + (K.pool.some((p) => p.pos) ? '' : ' disabled') + '>Vorschlag einsetzen</button></div></div><p class="small muted" style="margin:8px 0 0">«Vorschlag einsetzen» setzt alle eigenen Spieler mit passendem Jahrgang auf ihre Position aus der Akte. Danach passt du von Hand an.</p>' + (K.placed.length ? '<p style="margin:8px 0 0"><button class="linkbtn small" data-kaleer>Einteilung ' + K.saison + ' leeren</button></p>' : '') +
     '<p style="margin:10px 0 0"><b>Eingeteilt ' + K.saison + ':</b> ' + (K.placed.length ? luecken.length ? '<b>Hier fehlt jemand:</b> ' + luecken.map(([p, soll]) => esc(p) + ' (' + n(p).length + ' von ' + soll + ')').join(', ') + '.' : '<b>Jede Position ist mindestens doppelt besetzt.</b>' : 'Noch niemand.') + '</p></div>' + kaAusblick(d) + '<div class="kagrid">' +
     KA_POS.map(([pos, soll]) => { const L = n(pos), M = K.merk.filter((p) => p.pos === pos); return '<div class="kapos' + (L.length ? '' : ' leer') + '"><h4>' + esc(pos) + ' <span class="bl bl' + (L.length >= soll ? 0 : L.length ? 1 : 2) + '">' + L.length + ' von ' + soll + '</span></h4>' + L.map((r) => { const p = K.byId.get(String(r.player_id)); return '<div class="kap"><span>' + (r.daten.ziel ? '★ ' : '') + wegName(r.player_id, r.daten.name) + ' <small class="muted">' + esc((p && p.year) || r.daten.year || '') + (r.daten.ziel ? ', Wunschspieler' : '') + esc(K.auch(r.player_id)) + '</small> ' + (ka.off ? '' : auBadge(aus.get(r.player_id))) + '</span>' + sel('r:' + r.id, pos, 'Nicht einteilen') + kaX(r.player_id, r.daten.name) + kaFrage(K, r.player_id) + '</div>'; }).join('') +
       (M.length ? '<p class="small muted" style="margin:8px 0 4px">Passt von der Merkliste:</p>' + M.map((p) => '<button class="kazu" data-kazu="' + p.id + '" data-pos="' + esc(pos) + '">+ ' + nameHtml(p.name) + ' <small>' + p.year + '</small></button>').join('') : '') + '</div>'; }).join('') + '</div>';
   const rest = K.merk.filter((p) => !p.pos), zeile = (p, z) => '<div class="kap"><span>' + z + wegName(p.id, p.name) + ' <small class="muted">' + p.year + (p.hoch ? ', spielt schon hoch' : '') + (p.pos ? ', ' + esc(p.pos) : '') + esc(K.auch(p.id)) + '</small></span>' + sel('p:' + p.id, '', 'Position wählen …') + (z ? '' : kaX(p.id, p.name) + kaFrage(K, p.id)) + '</div>', X = K.raus.slice().sort((a, b) => fullName(a.daten.name).localeCompare(fullName(b.daten.name), 'de'));
-  h += '<div class="card"><h3>Noch nicht eingeteilt <span class="badge">' + (K.pool.length + rest.length || '') + '</span></h3>' + (K.pool.length + rest.length ? '<div class="kapool">' + K.pool.map((p) => zeile(p, '')).join('') + rest.map((p) => zeile(p, '★ ')).join('') + '</div>' : '<p class="small muted">Alle Spieler mit passendem Jahrgang sind eingeteilt.</p>') + '<p class="small muted" style="margin:10px 0 0">Gezeigt werden Spieler, die in der Saison ' + K.saison + ' vom Jahrgang her in die ' + esc(ka.cat === 99 ? 'Aktiven' : catLabel(ka.cat)) + ' gehören, und Jüngere, die schon hochspielen. ★ steht auf deiner Merkliste. Mit ✕ nimmst du jemanden aus dem Team.</p></div>' + kaDazu(K) + (X.length ? '<details class="card kaweg"' + (state.ka.wegAuf ? ' open' : '') + '><summary>Entfernt (' + X.length + ')</summary><p class="small muted" style="margin:8px 0">Nach dem Zurückholen steht der Spieler unter «Noch nicht eingeteilt», wenn sein Jahrgang zum Team passt. Akte und Statistik bleiben immer erhalten.</p>' + X.map((r) => '<div class="kap"><span>' + wegName(r.player_id, r.daten.name) + ' <small class="muted">' + esc([r.daten.year, r.daten.team ? 'nur aus ' + catLabel(r.daten.team) + ' ' + r.daten.saison : 'ganz entfernt'].filter(Boolean).join(', ')) + '</small></span><button class="btn secondary" data-kazur="' + r.id + '">Zurückholen</button></div>').join('') + '</details>' : '');
+  h += '<div class="card"><h3>Noch nicht eingeteilt <span class="badge">' + (K.pool.length + rest.length || '') + '</span></h3>' + (K.pool.length + rest.length ? '<div class="kapool">' + K.pool.map((p) => zeile(p, '')).join('') + rest.map((p) => zeile(p, '★ ')).join('') + '</div>' : '<p class="small muted">Alle Spieler mit passendem Jahrgang sind eingeteilt.</p>') + '<p class="small muted" style="margin:10px 0 0">Gezeigt werden Spieler, die in der Saison ' + K.saison + ' vom Jahrgang her in die ' + esc(ka.cat === 99 ? 'Aktiven' : catLabel(ka.cat)) + ' gehören, und Jüngere, die schon hochspielen. ★ steht auf deiner Merkliste. Mit ✕ nimmst du jemanden aus dem Team.</p></div>' + kaDazu(K) + (X.length ? '<details class="card kaweg"' + (state.ka.wegAuf ? ' open' : '') + '><summary>Entfernt (' + X.length + ')</summary><p class="small muted" style="margin:8px 0">Nach dem Zurückholen steht der Spieler unter «Noch nicht eingeteilt», wenn sein Jahrgang zum Team passt. Akte und Statistik bleiben immer erhalten.</p>' + X.map((r) => '<div class="kap"><span>' + wegName(r.player_id, r.daten.name) + ' <small class="muted">' + esc([r.daten.year, r.daten.team ? 'nur aus ' + catLabel(r.daten.team) + ' ' + r.daten.saison : 'ganz entfernt'].filter(Boolean).join(', ')) + '</small></span>' + (zt && !r.daten.team ? '' : '<button class="btn secondary" data-kazur="' + r.id + '">Zurückholen</button>') + '</div>').join('') + '</details>' : '');
   const oben = () => { const e = $('#kaDz'); return e ? e.getBoundingClientRect().top : 0; }, vor = oben(); $('#zsKader').innerHTML = h;
   if (ka.halt > Date.now() && vor) window.scrollBy({ top: oben() - vor, behavior: 'instant' }); // nach dem Hinzufügen bleibt die Liste an ihrem Platz
 }
 const kaX = (id, name) => '<button class="kax" data-kaweg="' + id + '" aria-label="' + esc(fullName(name)) + ' entfernen" title="Entfernen" aria-expanded="' + (state.ka.frage === String(id)) + '">✕</button>';
 // Nach dem ✕: nur dieses Team oder ganz?
-const kaFrage = (K, id) => (state.ka.frage !== String(id) ? '' : '<div class="kafr"><button class="btn secondary" data-karaus="team">Nur aus ' + esc(catLabel(state.ka.cat)) + ' ' + K.saison + '</button><button class="btn secondary" data-karaus="ganz">Ganz aus dem Kaderplaner</button><button class="linkbtn small" data-karaus="">Abbrechen</button></div>');
+const kaFrage = (K, id) => (state.ka.frage !== String(id) ? '' : '<div class="kafr"><button class="btn secondary" data-karaus="team">Nur aus ' + esc(catLabel(state.ka.cat)) + ' ' + K.saison + '</button>' + (zgT() ? '' : '<button class="btn secondary" data-karaus="ganz">Ganz aus dem Kaderplaner</button>') + '<button class="linkbtn small" data-karaus="">Abbrechen</button></div>');
 // Jeden eigenen Spieler in dieses Team setzen, egal welcher Jahrgang: suchen, filtern, mit einem Klick hinzufügen
 function kaDazu(K) {
   const z = state.ka.dz, hier = new Set(K.placed.map((r) => String(r.player_id))), J = [...new Set(K.own.filter((p) => !hier.has(String(p.id)) && p.year).map((p) => p.year))].sort((a, b) => b - a); if (z.j && !J.includes(Number(z.j))) z.j = '';
@@ -6184,7 +6196,7 @@ function kaDazu(K) {
 }
 function kaDazuListe(K) {
   const z = state.ka.dz, hier = new Set(K.placed.map((r) => String(r.player_id))), weg = new Set(K.raus.map((r) => String(r.player_id))), W = norm(z.q).split(/\s+/).filter(Boolean);
-  const L = K.own.filter((p) => !hier.has(String(p.id)) && (!z.j || p.year === Number(z.j)) && (!z.pos || (z.pos === 'ohne' ? !p.pos : p.pos === z.pos)) && W.every((w) => norm(p.name).includes(w))).sort(kaSort), M = z.alle ? L : L.slice(0, 24);
+  const L = K.own.filter((p) => !hier.has(String(p.id)) && !(zgT() && K.raus.some((r) => !r.daten.team && String(r.player_id) === String(p.id))) && (!z.j || p.year === Number(z.j)) && (!z.pos || (z.pos === 'ohne' ? !p.pos : p.pos === z.pos)) && W.every((w) => norm(p.name).includes(w))).sort(kaSort), M = z.alle ? L : L.slice(0, 24);
   return '<p class="small muted" style="margin:12px 0 4px" role="status">' + (L.length === 1 ? '1 Spieler' : L.length + ' Spieler') + '</p>' + (L.length ? '<div class="kapool">' + M.map((p) => '<div class="kap"><span>' + wegName(p.id, p.name) + ' <small class="muted">' + esc(p.year || 'Jahrgang unbekannt') + esc(K.auch(p.id)) + (weg.has(String(p.id)) ? ', entfernt' : '') + '</small></span>' + (p.pos ? '<button class="kazu" data-kadz="' + p.id + '" data-pos="' + esc(p.pos) + '" aria-label="' + esc(fullName(p.name) + ' als ' + p.pos + ' hinzufügen') + '">+ ' + esc(p.pos) + '</button>' : '') + '<select data-kadzs="' + p.id + '" aria-label="' + esc('Position für ' + fullName(p.name)) + '">' + opts([['', p.pos ? 'Andere …' : 'Position wählen …'], ...KA_POS.filter(([q]) => q !== p.pos).map(([q]) => [q, q])], '') + '</select></div>').join('') + '</div>' + (M.length < L.length ? '<p style="margin:12px 0 0"><button class="btn secondary" data-kadalle>Alle ' + L.length + ' anzeigen</button></p>' : '') : '<p style="margin:0">Niemand passt zu dieser Auswahl.</p>');
 }
 async function kaDazuTun(id, pos) {
@@ -6231,7 +6243,7 @@ const PL_BER = ['Technik', 'Taktik', 'Athletik', 'Persönlichkeit', 'Schule und 
 function wegOurs(d, pid) { if (zsRaus().has(String(pid))) return false; return !!state.zs.akten[pid] || staefaPlayers(d).players.some((p) => p.id === pid); }
 function wegRole(d, pid) { const p = staefaPlayers(d).players.find((x) => x.id === pid); return p ? (p.G.games > p.F.games ? 'G' : 'F') : allPlayers('F').has(pid) ? 'F' : allPlayers('G').has(pid) ? 'G' : ''; }
 function wegBar(pid, hier) {
-  const d = data(); if (!wegOurs(d, pid)) return '';
+  const d = data(); if (!wegOurs(d, pid) || !zgMein(pid)) return '';
   return '<div class="seg weg noprint" role="group" aria-label="Ansicht des Spielers">' + [['statistik', 'Statistik'], ['akte', 'Akte'], ['plan', 'Entwicklungsplan']].filter(([k]) => k !== 'statistik' || hier === k || wegRole(d, pid)).map(([k, l]) => '<button type="button" data-weg="' + k + '" data-pid="' + pid + '" aria-pressed="' + (k === hier) + '">' + l + '</button>').join('') + '</div>';
 }
 const wegName = (pid, name) => (pid != null && wegRole(data(), Number(pid)) ? '<button class="namebtn" data-weg="statistik" data-pid="' + pid + '">' + nameHtml(name) + '</button>' : nameHtml(name));
@@ -6242,6 +6254,7 @@ async function wegGo(ziel, pid, rolle) {
   if (!z.loaded) await zsLoad(true); if (!z.loaded) { if (state.open) closeDetail(); setView('staefa'); return; }
   const p = staefaPlayers(d).players.find((x) => x.id === pid), name = (p && p.name) || (zsAllPlayers(d).get(pid) || {}).name || '';
   if (z.vorrat) { if (state.open) closeDetail(); setView('staefa'); return window.scrollTo(0, 0); }
+  if (!zgMein(pid)) return wegRole(d, pid) ? openDetail(pid, rolle || wegRole(d, pid)) : undefined;
   if (ziel === 'plan') return plOpen(pid, name);
   if (state.open && !isDocked()) closeDetail(); openAkte(pid);
 }
@@ -6436,7 +6449,7 @@ function zaProfil(d, pid) { const Z = zaDaten(d, pid), b = zaBild(Z); return b ?
 
 /* ---------- Kader-Ausblick: die nächsten Saisons nebeneinander ---------- */
 function kaAusblick(d) {
-  const S = [0, 1, 2, 3].map((off) => { const K = kaData(d, off), wo = (pos) => [...K.placed.filter((r) => r.daten.pos === pos).map((r) => ({ id: r.player_id, name: r.daten.name, year: r.daten.year, fix: true })), ...K.pool.filter((p) => !p.hoch && p.pos === pos)]; return { off, K, L: new Map(KA_POS.map(([p]) => [p, wo(p)])), ohne: K.pool.filter((p) => !p.hoch && !p.pos) }; });
+  const S = kaOffs().map((off) => { const K = kaData(d, off), wo = (pos) => [...K.placed.filter((r) => r.daten.pos === pos).map((r) => ({ id: r.player_id, name: r.daten.name, year: r.daten.year, fix: true })), ...K.pool.filter((p) => !p.hoch && p.pos === pos)]; return { off, K, L: new Map(KA_POS.map(([p]) => [p, wo(p)])), ohne: K.pool.filter((p) => !p.hoch && !p.pos) }; });
   const cat = state.ka.cat, zeig = state.ka.zeig || '', wer = (L) => L.map((p) => esc(fullName(p.name)) + (p.year ? ' (' + p.year + ')' : '')).join(', ');
   let h = '<div class="card"><h3>Ausblick ' + esc(catLabel(cat)) + '</h3><p class="small muted" style="margin:0 0 10px">So viele eigene Spieler habt ihr pro Position, wenn alle bleiben. Gerechnet wird mit dem Jahrgang, ausser du hast jemanden eingeteilt. Tippe auf eine Zahl, um die Namen zu sehen.</p><div class="kaaus"><table><thead><tr><th class="left">Position</th>' + S.map((s) => '<th>' + s.K.saison + '</th>').join('') + '</tr></thead><tbody>';
   for (const [pos, soll] of KA_POS) {
@@ -6490,7 +6503,7 @@ function prOpen(id) { const o = state.open; state.lastFocus = document.activeEle
 async function prNeu(o) {
   const da = prVon(o.pid); if (da) return prOpen(da.id); if (!state.ex.loaded) await exLoad();
   const d = data(), p = o.pid == null ? null : zsAllPlayers(d).get(o.pid), da2 = prVon(o.pid); if (da2) return prOpen(da2.id);
-  prOpen(await exPut('probe', o.pid, { name: (p && p.name) || o.name || '', rolle: o.rolle || 'F', year: (d.players[o.pid] || {}).year || Number(o.year) || 0, verein: (p && p.team) || o.verein || '', stufe: 'interesse', seit: isoTag(refNow()), wer: (state.zs.me && state.zs.me.name) || '', team: '', datum: '', von: '', bis: '', eindruck: '', entscheid: '', wieder: '' }));
+  prOpen(await exPut('probe', o.pid, { name: (p && p.name) || o.name || '', rolle: o.rolle || 'F', year: (d.players[o.pid] || {}).year || Number(o.year) || 0, verein: (p && p.team) || o.verein || '', stufe: 'interesse', seit: isoTag(refNow()), wer: (state.zs.me && state.zs.me.name) || '', team: zgT() ? (zgTeams(d)[0] || {}).id || '' : '', datum: '', von: '', bis: '', eindruck: '', entscheid: '', wieder: '' }));
 }
 const prKnopf = (d, id, role) => { if (!prDa() || wegOurs(d, id)) return ''; const r = prVon(id); return '<p class="noprint" style="margin:10px 0 0">' + (r ? '<button class="btn secondary" data-pr="' + r.id + '">Probetraining: ' + esc(prStand(r)) + '</button>' : '<button class="btn secondary" data-prneu="' + id + '" data-role="' + role + '">Zum Probetraining</button>') + '</p>'; };
 // Nächste Trainings des gewählten Teams als Vorschlag
@@ -6502,15 +6515,15 @@ function prTermine(team) {
 function prDrawer() {
   const r = exRows('probe').find((x) => x.id === state.open.probe), dr = $('#drawer'); if (!r) { dr.innerHTML = '<p>Dieser Eintrag wurde gelöscht.</p><button class="btn" id="dClose">Schliessen</button>'; return; }
   const alt = dr.querySelector('#prF'); if (alt && alt.dataset.dirty && alt.dataset.id === r.id) return;
-  const d = data(), x = r.daten, s = splitName(x.name), T = trTeams(d), N = prNoten(r), akte = r.player_id != null && state.zs.akten[r.player_id], h = prHinweis(r), wahl = (name, L, cur) => '<div class="days" role="radiogroup">' + L.map(([k, l]) => '<label class="day"><input type="radio" name="' + name + '" value="' + k + '"' + ((cur || '') === k ? ' checked' : '') + '><span>' + l + '</span></label>').join('') + '</div>';
+  const d = data(), x = r.daten, s = splitName(x.name), T = zgTeams(d), N = prNoten(r), akte = r.player_id != null && state.zs.akten[r.player_id], h = prHinweis(r), wahl = (name, L, cur) => '<div class="days" role="radiogroup">' + L.map(([k, l]) => '<label class="day"><input type="radio" name="' + name + '" value="' + k + '"' + ((cur || '') === k ? ' checked' : '') + '><span>' + l + '</span></label>').join('') + '</div>';
   state.open.name = x.name; const notiz = state.pr.note; state.pr.note = '';
   dr.innerHTML = '<div class="dhead"><div><p class="small muted" style="margin:0 0 2px">Probetraining</p><h2 class="dname" id="dTitle"><b>' + esc(s.sur) + '</b> <span>' + esc(s.first) + '</span></h2><p class="muted" style="margin-top:6px">' + esc([x.year ? 'Jahrgang ' + x.year : '', x.verein].filter(Boolean).join(' · ')) + '</p></div><button class="btn secondary" id="dClose">Schliessen</button></div><div data-exnote>' + exNote() + '</div>' + (h ? '<p><span class="bl bl1">' + esc(h) + '</span></p>' : '') +
     (r.player_id != null && zsAllPlayers(d).has(r.player_id) ? '<p><button class="btn secondary" data-player="' + r.player_id + '" data-role="' + esc(x.rolle || 'F') + '">Statistik ansehen</button></p>' : '') +
     '<form id="prF" data-id="' + r.id + '" class="prf"><div class="field"><span class="lbl">Stand</span>' + wahl('stufe', PR_ST, x.stufe || 'interesse') + '</div><div class="field"><label for="prWer">Wer kümmert sich?</label><input type="text" id="prWer" name="wer" value="' + esc(x.wer) + '" list="prWerL" autocomplete="off"><datalist id="prWerL">' + state.sm.personen.map((p) => '<option value="' + esc(p.name) + '">').join('') + '</datalist></div>' +
-    '<div class="field"><label for="prTeam">Trainiert mit</label><select id="prTeam" name="team">' + opts([['', 'noch offen'], ...T.map((t) => [t.id, t.label])], x.team) + '</select></div><div id="prTer">' + prTermine(x.team) + '</div><div class="prz"><div class="field"><label for="prD">Datum</label><input type="date" id="prD" name="datum" value="' + esc(x.datum) + '"></div><div class="field"><label for="prVo">Von</label><input type="time" id="prVo" name="von" value="' + esc(x.von) + '"></div><div class="field"><label for="prBi">Bis</label><input type="time" id="prBi" name="bis" value="' + esc(x.bis) + '"></div></div>' +
+    '<div class="field"><label for="prTeam">Trainiert mit</label><select id="prTeam" name="team">' + opts([...(zgT() ? [] : [['', 'noch offen']]), ...T.map((t) => [t.id, t.label])], x.team) + '</select></div><div id="prTer">' + prTermine(x.team) + '</div><div class="prz"><div class="field"><label for="prD">Datum</label><input type="date" id="prD" name="datum" value="' + esc(x.datum) + '"></div><div class="field"><label for="prVo">Von</label><input type="time" id="prVo" name="von" value="' + esc(x.von) + '"></div><div class="field"><label for="prBi">Bis</label><input type="time" id="prBi" name="bis" value="' + esc(x.bis) + '"></div></div>' +
     '<div class="field"><label for="prEin">Eindruck</label><textarea id="prEin" name="eindruck" rows="3" placeholder="Wie hat er sich ins Team eingefügt?">' + esc(x.eindruck) + '</textarea></div><div class="field"><span class="lbl">Entscheid</span>' + wahl('entscheid', PR_E, x.entscheid) + '</div><div class="field" id="prWi"' + (x.entscheid === 'spaeter' ? '' : ' hidden') + '><label for="prW">Wieder anschauen ab</label><input type="date" id="prW" name="wieder" value="' + esc(x.wieder || prPlus(182)) + '"></div><div class="row"><button class="btn">Speichern</button><span class="msg ' + (notiz.startsWith('!') ? 'err' : 'ok') + '" id="prMsg" aria-live="polite">' + esc(notiz.replace(/^!/, '')) + '</span></div></form>' +
-    (x.entscheid === 'zusage' ? '<p style="margin-top:12px">' + (akte ? '<button class="btn secondary" data-prakte="' + r.id + '">Akte öffnen</button>' : '<button class="btn" data-prakte="' + r.id + '">Akte anlegen</button>') + '</p>' : '') +
-    '<h3 style="margin-top:22px">Bewertung im Training</h3>' + (N.length ? haBars(N) + '<ul class="trlist">' + N.map((b) => '<li><b>' + esc(b.erstellt_von || 'noch nicht übertragen') + '</b> Ø ' + haAvgTxt(b.daten) + (b.daten.notiz ? '<br>«' + esc(b.daten.notiz) + '»' : '') + '</li>').join('') + '</ul>' : '<p class="small muted">Jeder Trainer kann seine eigenen Noten von 1 bis 4 geben.</p>') + '<p><button class="btn secondary" data-prnote="' + r.id + '">' + (N.some(haMein) ? 'Meine Bewertung ändern' : 'Bewerten') + '</button></p><p style="margin-top:22px"><button class="linkbtn small" data-exdel="' + r.id + '">Löschen</button></p>';
+    (x.entscheid === 'zusage' && (akte || !zgT()) ? '<p style="margin-top:12px">' + (akte ? '<button class="btn secondary" data-prakte="' + r.id + '">Akte öffnen</button>' : '<button class="btn" data-prakte="' + r.id + '">Akte anlegen</button>') + '</p>' : '') +
+    '<h3 style="margin-top:22px">Bewertung im Training</h3>' + (N.length ? haBars(N) + '<ul class="trlist">' + N.map((b) => '<li><b>' + esc(b.erstellt_von || 'noch nicht übertragen') + '</b> Ø ' + haAvgTxt(b.daten) + (b.daten.notiz ? '<br>«' + esc(b.daten.notiz) + '»' : '') + '</li>').join('') + '</ul>' : '<p class="small muted">Jeder Trainer kann seine eigenen Noten von 1 bis 4 geben.</p>') + '<p><button class="btn secondary" data-prnote="' + r.id + '">' + (N.some(haMein) ? 'Meine Bewertung ändern' : 'Bewerten') + '</button></p>' + (zgT() ? '' : '<p style="margin-top:22px"><button class="linkbtn small" data-exdel="' + r.id + '">Löschen</button></p>');
 }
 // Zusage: Akte in der Spielerübersicht anlegen
 async function prAkte(r) {
@@ -6531,7 +6544,8 @@ $('#drawer').addEventListener('submit', async (e) => {
   const f = e.target; if (f.id !== 'prF') return; e.preventDefault(); const r = exRows('probe').find((x) => x.id === f.dataset.id), x = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v).trim()])), m = $('#prMsg'), nein = (t) => { m.className = 'msg err'; m.textContent = t; }; if (!r) return;
   if (x.von && x.bis && x.bis <= x.von) return nein('«Bis» muss nach «Von» liegen.'); if (x.stufe === 'eingeladen' && !x.datum) return nein('Wähle das Datum des Trainings.'); if (x.entscheid === 'spaeter' && !x.wieder) return nein('Wähle, ab wann ihr ihn wieder anschaut.'); if (x.entscheid !== 'spaeter') x.wieder = '';
   delete f.dataset.dirty; state.pr.note = 'Gespeichert.'; const neu = { ...r.daten, ...x, seit: isoTag(refNow()) };
-  if (x.entscheid !== 'zusage') return exPut('probe', r.player_id, neu, r.id);
+  if (x.entscheid === 'zusage' && zgT()) state.pr.note = 'Gespeichert. Die Leitung legt jetzt die Akte an.';
+  if (x.entscheid !== 'zusage' || zgT()) return exPut('probe', r.player_id, neu, r.id);
   state.pr.note = ''; await exPut('probe', r.player_id, neu, r.id); const ok = await prAkte({ ...r, daten: neu }); state.pr.note = ok ? 'Gespeichert. Die Akte ist angelegt.' : '!Gespeichert, aber die Akte liess sich nicht anlegen. Versuch es später nochmals.'; exShow(true);
 });
 $('#prBox').addEventListener('input', (e) => { const f = e.target.closest('form'); if (f) f.dataset.dirty = [...f.elements].some((i) => i.value) ? '1' : ''; });
@@ -6601,7 +6615,7 @@ function anZahlen(x, team, ab) {
 }
 const anGruende = (o) => [...o.G].sort((a, b) => b[1] - a[1]).map(([g, n]) => n + '× ' + anGrund(g)).join(', ');
 function renderAnw() {
-  const box = $('#zsAnw'), d = data(), an = state.an, T = trTeams(d); if (!T.length) { box.innerHTML = '<div class="card"><p style="margin:0">In den Daten ist kein Team von Handball Stäfa.</p></div>'; return; }
+  const box = $('#zsAnw'), d = data(), an = state.an, T = zgTeams(d); if (!T.length) { box.innerHTML = '<div class="card"><p style="margin:0">' + (zgT() ? 'Dir ist noch kein Team zugeteilt. Bitte melde dich bei der Leitung.' : 'In den Daten ist kein Team von Handball Stäfa.') + '</p></div>'; return; }
   if (!T.some((t) => t.id === String(an.team))) an.team = T[0].id;
   const x = anCtx(d), heute = isoTag(refNow()), mo = trMontag() + an.wo * 7 * 864e5, W = [0, 1, 2, 3, 4, 5, 6].flatMap((i) => anTrainings(x, an.team, isoTag(mo + i * 864e5))), plan = x.c.T.some((r) => String(r.daten.team) === String(an.team));
   if (!W.some((s) => anKey(s) === an.key)) { const s = W.find((y) => y.ds >= heute) || W[W.length - 1]; an.key = s ? anKey(s) : ''; }
@@ -6623,7 +6637,7 @@ function anKarte(x, s, heute) {
   const b = x.B.get(anKey(s)), aus = b && b.daten.aus, L = anListe(x, s), da = L.filter((p) => !p.ab).length, gaeste = [...x.P].filter(([id]) => !L.some((p) => p.id === id)).sort((p, q) => fullName(p[1]).localeCompare(fullName(q[1]), 'de')), wann = '<h3 style="margin:0">' + esc(anTag(s.ds, true)) + '</h3><p class="small muted" style="margin:2px 0 0">' + esc(s.von + (s.bis ? ' bis ' + s.bis : '') + (s.ort ? ', ' + s.ort : '')) + '</p>';
   if (aus) return '<div class="card">' + wann + '<p style="margin:12px 0"><b>Dieses Training fällt aus.</b> Es zählt für niemanden.</p><button class="btn secondary" data-anstatt>Findet doch statt</button></div>';
   const zeile = (p) => '<div class="anp' + (p.ab ? ' ab' : '') + '"><div class="ann">' + wegName(p.id, p.name) + (p.gast ? ' <small class="muted">zu Gast <button class="linkbtn" data-angastweg="' + p.id + '">entfernen</button></small>' : '') + (p.auto ? '<small>' + esc(auTxt(p.a.daten)) + ', aus der Akte</small>' : p.a && !p.ab ? '<small class="muted">Eigentlich ' + esc(auTxt(p.a.daten)) + '</small>' : '') + '</div><div class="anb" role="group" aria-label="' + esc(fullName(p.name)) + '"><button data-an="' + p.id + '|da" aria-pressed="' + !p.ab + '">✓ Da</button><button data-an="' + p.id + '|ab" aria-pressed="' + p.ab + '">✕ Fehlt</button></div>' +
-    (p.ab && !p.auto ? '<div class="ang">' + AN_G.map(([g, l]) => '<button class="chipbtn" data-ang="' + p.id + '|' + g + '" aria-pressed="' + (p.g === g) + '">' + l + '</button>').join('') + (['krank', 'verletzt', 'ferien'].includes(p.g) && !p.a ? '<label class="small">Fehlt länger? Bis und mit <input type="date" data-anbis="' + p.id + '" min="' + s.ds + '"></label>' : '') + '</div>' : '') + '</div>';
+    (p.ab && !p.auto ? '<div class="ang">' + AN_G.map(([g, l]) => '<button class="chipbtn" data-ang="' + p.id + '|' + g + '" aria-pressed="' + (p.g === g) + '">' + l + '</button>').join('') + (['krank', 'verletzt', 'ferien'].includes(p.g) && !p.a && zgMein(p.id) ? '<label class="small">Fehlt länger? Bis und mit <input type="date" data-anbis="' + p.id + '" min="' + s.ds + '"></label>' : '') + '</div>' : '') + '</div>';
   return '<div class="card"><div class="toolbar" style="margin:0 0 12px"><div>' + wann + '</div><div class="haavg"><b>' + da + '</b><span>von ' + L.length + (s.ds > heute ? ' kommen' : ' da') + '</span></div></div>' + (L.length ? '<div class="anl">' + L.map(zeile).join('') + '</div>' : '<p>Diesem Team ist noch kein Spieler zugeteilt.</p>') +
     '<div class="field" style="max-width:360px;margin-top:14px"><label for="anGast">Trainiert zusätzlich mit</label><select id="anGast">' + opts([['', 'Spieler wählen …'], ...gaeste.map(([id, n]) => [id, fullName(n)])], '') + '</select></div>' +
     '<div class="row" style="margin-top:14px">' + (b ? '<span class="bl">✓ Bestätigt' + (b.geaendert_von || b.erstellt_von ? ' von ' + esc(b.geaendert_von || b.erstellt_von) : '') + '</span>' : s.ds <= heute ? '<button class="btn" data-anok>Anwesenheit bestätigen</button>' : '') + (b ? '' : '<button class="btn secondary" data-anaus>Training fällt aus</button>') + '</div><p class="small muted" style="margin:10px 0 0">' + (b ? 'Du kannst auch jetzt noch etwas ändern, es wird sofort übernommen.' : s.ds <= heute ? 'Alle gelten als da, ausser du tippst auf «Fehlt». Erst nach dem Bestätigen zählt das Training in der Übersicht unten.' : 'Alle gelten als dabei, ausser du tippst auf «Fehlt». Bestätigen kannst du am Tag des Trainings.') + '</p></div>';
@@ -6700,14 +6714,14 @@ async function vorratSichern() {
   const z = state.zs, x = state.ex; if (state.demo || zsMode() !== 'verbunden' || !z.loaded || z.vorrat || !x.loaded || x.note || !z.me) return;
   const akten = Object.values(z.akten).map((a) => ({ player_id: a.player_id, name: a.name || '', trainingstage: a.trainingstage || '', notizen: zsYearFromNote(a) ? 'Jahrgang ' + zsYearFromNote(a) : '' })), mail = exMail();
   const rows = [...x.rows.values()].filter((r) => VORRAT_ART.includes(r.art)).map((r) => ({ id: r.id, art: r.art, player_id: r.player_id, daten: r.daten, erstellt_von: r.erstellt_von, geaendert_von: r.geaendert_von, erstellt_am: r.erstellt_am, geaendert_am: r.geaendert_am }));
-  try { await idbSet('vorrat', { mail, me: { name: z.me.name, rolle: z.me.rolle }, akten, rows, stand: Date.now() }); if (exMail() !== mail) return vorratWeg(); state.app.vorrat = Date.now(); if (state.view === 'start') renderStart(); } catch (e) { /* ohne Vorrat weiter */ }
+  try { await idbSet('vorrat', { mail, zg: z.zg, me: { name: z.me.name, rolle: z.me.rolle }, akten, rows, stand: Date.now() }); if (exMail() !== mail) return vorratWeg(); state.app.vorrat = Date.now(); if (state.view === 'start') renderStart(); } catch (e) { /* ohne Vorrat weiter */ }
 }
 const vorratWeg = () => { state.app.vorrat = 0; return idbSet('vorrat', null).catch(() => {}); };
 // Kein oder zu langsames Netz: mit dem Vorrat weiterarbeiten, bis der Zentralspeicher antwortet
 async function vorratNehmen() {
   const z = state.zs, x = state.ex; let v = null; try { v = await idbGet('vorrat'); } catch (e) { /* kein Speicher */ }
   if (!v || z.loaded || zsMode() !== 'verbunden' || v.mail !== exMail()) return false;
-  z.akten = Object.fromEntries(v.akten.map((a) => [a.player_id, a])); z.tests = []; z.me = v.me; z.loaded = true; z.vorrat = true; z.lastSync = new Date(v.stand); z.error = ''; state.app.vorrat = v.stand;
+  z.akten = Object.fromEntries(v.akten.map((a) => [a.player_id, a])); z.tests = []; z.me = v.me; zgSetze(v.zg || null); z.loaded = true; z.vorrat = true; z.lastSync = new Date(v.stand); z.error = ''; state.app.vorrat = v.stand;
   if (!x.loaded || !x.rows.size) { x.rows = new Map(v.rows.map((r) => [r.id, r])); x.loaded = true; x.note = 'offline'; }
   exShow(); return true;
 }
@@ -6733,7 +6747,7 @@ function renderStart() {
   if ((mode === 'demo' || (mode === 'verbunden' && !z.error)) && !z.loaded && !z.loading) zsLoad(true);
   let tr = '', trKnopf = 'Anwesenheit öffnen';
   if (da) {
-    const x = anCtx(d), T = trTeams(d), am = (ds) => T.flatMap((t) => anTrainings(x, t.id, ds).map((s) => ({ t, s, b: x.B.get(anKey(s)) }))).filter((o) => !(o.b && o.b.daten.aus)).sort((a, b) => a.s.von.localeCompare(b.s.von));
+    const x = anCtx(d), T = zgTeams(d), am = (ds) => T.flatMap((t) => anTrainings(x, t.id, ds).map((s) => ({ t, s, b: x.B.get(anKey(s)) }))).filter((o) => !(o.b && o.b.daten.aus)).sort((a, b) => a.s.von.localeCompare(b.s.von));
     let L = am(heute), wann = 'Heute'; for (let i = 1; !L.length && i < 7; i++) { L = am(prPlus(i)); wann = i === 1 ? 'Morgen' : anTag(prPlus(i), true); }
     tr = L.length ? '<p class="stw">' + esc(wann) + '</p>' + L.map(({ t, s, b }) => { const P = anListe(x, s); return '<button class="stz" data-stan="' + esc(anKey(s)) + '"><b>' + esc(t.label) + '</b><span>' + esc(s.von + (s.bis ? ' bis ' + s.bis : '')) + '</span><em>' + (b ? '✓ ' : '') + P.filter((p) => !p.ab).length + ' von ' + P.length + '</em></button>'; }).join('') : '<p class="small muted">In den nächsten Tagen ist kein Training eingetragen.</p>';
   } else if (mode === 'verbunden') tr = '<p class="small muted">' + (z.error ? esc(z.error) : 'Wird geladen …') + '</p>';
@@ -6768,6 +6782,100 @@ $('#viewStart').addEventListener('click', async (e) => {
 });
 $('#tabStart').onclick = () => { setView('start'); window.scrollTo(0, 0); };
 $('#appBox').innerHTML = '<h2>App fürs Handy</h2><p>Du kannst die Website wie eine App auf dein Handy legen. Öffne dort diese Adresse: <b>' + esc(location.host + location.pathname) + '</b></p>' + appAnleitung();
+
+/* ---------- Zugänge: Leitung sieht alles, Trainer nur ihre Teams (Einrichtung: ANLEITUNG-TRAINER.md).
+   Entscheidend sind die Regeln im Zentralspeicher, hier wird nur ausgeblendet, was ohnehin nicht ankommt.
+   state.zs.zg = null heisst: Der Speicher kennt noch keine Zugänge, dann sehen wie bisher alle alles. ---------- */
+const zgRpc = async (name, body) => sbJson(await SB.req('rpc/' + name, { method: 'POST', body: body || {} }));
+Object.assign(SB, {
+  zugang: async () => { try { return await zgRpc('zugang_ich'); } catch (e) { if (e.status === 404) return null; throw e; } },
+  zugangListe: () => zgRpc('zugang_liste'),
+  zugangSetzen: (p) => zgRpc('zugang_setzen', { p_email: p.email, p_rolle: p.rolle, p_teams: p.teams, p_klassen: p.klassen }),
+  zugangHand: (pid, team, da) => zgRpc('zugang_hand', { p_player: pid, p_team: team, p_da: da }),
+  zugangAbgleich: (stand, L) => zgRpc('zugang_abgleich', { p_stand: stand, p_spieler: L }),
+});
+function zgSetze(g) { state.zs.zg = g || null; state.zs.zgs = new Set(g && g.spieler ? g.spieler.map(Number) : []); }
+function zgT() { const g = state.zs.zg; return g && g.rolle === 'trainer' ? g : null; }
+function zgLeitung() { const g = state.zs.zg; return !!g && g.rolle === 'leitung' && !state.zs.vorrat; }
+function zgMein(pid) { return !zgT() || state.zs.zgs.has(Number(pid)); }
+function zgPlayers(d) { const P = staefaPlayers(d).players; return zgT() ? P.filter((p) => zgMein(p.id)) : P; }
+function zgTeams(d) { const g = zgT(), T = trTeams(d); return g ? T.filter((t) => g.teams.includes(String(t.id))) : T; }
+function kaOffs() { return zgT() ? [0, 1] : [0, 1, 2, 3]; }
+function zgRolleTxt(d) { const g = state.zs.zg; return !g ? '' : g.rolle === 'trainer' ? ' (Trainer' + (zgTeams(d).length ? ' ' + zgTeams(d).map((t) => t.label).join(', ') : '') + ')' : g.rolle === 'sicherung' ? ' (Sicherung)' : ' (Leitung)'; }
+function zgKopf(d) {
+  const t = !!zgT(); $('#zsAddBtn').hidden = t; $('#zsExport').hidden = t; $('#zsSicherung').hidden = t; $('#zsRm').hidden = t; if (t) { $('#zsAdd').hidden = true; state.zs.rm = null; } $('#zsRausBox').classList.toggle('zgweg', t);
+  $('#zsSub [data-zsub="zugang"]').hidden = !zgLeitung();
+  if (state.demo) { const L = [['', 'Leitung'], ...trTeams(d).map((x) => [x.id, 'Trainer ' + x.label])], s = $('#zgDemo'), h = opts(L, state.zgDemo || ''); if (s.dataset.h !== h) { s.innerHTML = h; s.dataset.h = h; } s.value = state.zgDemo || ''; }
+}
+// Wer gehört zu welchem Team? Einsätze dieser Saison, Stammteam laut Trainingsplan und Einteilung der Leitung im Kaderplaner
+function zgListe(d, R, chefs) {
+  const T = trTeams(d), ids = new Set(T.map((t) => String(t.id))), m = new Set(), raus = new Set(R.filter((r) => r.art === 'raus').map((r) => String(r.player_id))), saison = curSeason(d), add = (p, t) => { if (p != null && ids.has(String(t)) && !raus.has(String(p))) m.add(p + '|' + t); };
+  for (const r of rows(d)) { const g = d.games[r.gameId]; if (g && ids.has(String(r.teamId)) && !isCup(d.groups[g.groupId]) && inSeason(d, g, '')) add(r.playerId, r.teamId); }
+  for (const r of R) {
+    if (r.art === 'tspieler' && r.daten.modus === 'stamm') add(r.player_id, r.daten.team);
+    if (r.art === 'kader' && r.daten.saison === saison && chefs.has(String(r.erstellt_email || '').toLowerCase())) for (const t of T) if (t.cat === r.daten.team) add(r.player_id, t.id);
+  }
+  return [...m].map((k) => { const [p, t] = k.split('|'); return { p: Number(p), t }; });
+}
+const zgChefs = (l) => new Set(((l && l.personen) || []).filter((p) => p.rolle === 'leitung').map((p) => p.email));
+// Nur bei der Leitung: dem Zentralspeicher melden, wer wo spielt
+async function zgAbgleich() {
+  const z = state.zs, d = data(), store = zsStore(), mode = zsMode(); if (!zgLeitung() || !state.ex.loaded || state.ex.note || !trTeams(d).length || z.zgBusy) return;
+  z.zgBusy = true;
+  try {
+    const l = await store.zugangListe(); if (zsMode() !== mode || !zgLeitung()) return; z.zgl = l; const L = zgListe(d, [...state.ex.rows.values()], zgChefs(l)), stand = Object.values(d.games).map((g) => String(g.date).slice(0, 10)).sort().pop() || '', sig = mode + stand + JSON.stringify(L);
+    if (L.length && z.zgSig !== sig) { await store.zugangAbgleich(stand, L); z.zgSig = sig; }
+    z.zgErr = '';
+  } catch (e) { z.zgErr = istNetz(e) ? 'Kein Netz.' : e.message || 'Keine Verbindung.'; } finally { z.zgBusy = false; }
+  if (state.view === 'staefa' && state.zsub === 'zugang' && !$('#zsZug [data-dirty]')) renderZugang();
+}
+const ZG_R = [['leitung', 'Leitung'], ['trainer', 'Trainer'], ['sicherung', 'Nur Sicherung'], ['', 'Kein Zugang']];
+function renderZugang() {
+  const z = state.zs, d = data(), l = z.zgl, box = $('#zsZug'), T = trTeams(d); if (!l) { box.innerHTML = '<div class="card"><p style="margin:0">' + esc(z.zgErr || 'Wird geladen …') + '</p></div>'; if (!z.zgErr) zgAbgleich(); return; }
+  const n = new Map(), L = zgListe(d, [...state.ex.rows.values()], zgChefs(l)), H = l.hand || [], ich = exMail(); for (const t of T) n.set(t.id, new Set([...L.filter((x) => x.t === t.id).map((x) => x.p), ...H.filter((x) => String(x.team) === t.id).map((x) => Number(x.player_id))]).size);
+  const P = l.personen.slice().sort((a, b) => (a.rolle !== '') - (b.rolle !== '') || a.name.localeCompare(b.name, 'de')), sorge = P.some((p) => p.rolle === 'sicherung');
+  let h = '<div class="card"><h3>Wer darf was sehen?</h3><p class="small muted" style="margin:0 0 6px">Die Leitung sieht alles. Ein Trainer sieht Akten, Ausfälle und Anwesenheit nur von den Spielern seiner Teams und den Kaderplaner für diese und die nächste Saison. Statistiken und Wurfbilder sehen alle. Neue Personen stehen zuoberst und sehen nichts, bis du sie freischaltest.</p>' +
+    (sorge ? '' : '<div class="notice warn">Noch kein Zugang steht auf «Nur Sicherung». Gib diese Rolle dem Login, das die Sicherung am Sonntag benutzt. Mach es nie zum Trainer, sonst fehlen Akten in der Sicherung.</div>') +
+    P.map((p) => { const alt = (p.teams || []).filter((t) => !T.some((x) => x.id === String(t))).length; return '<form class="zgp" data-mail="' + esc(p.email) + '"><div><b>' + esc(p.name) + '</b>' + (p.email === ich ? ' <span class="muted">(du)</span>' : '') + '<br><span class="small muted">' + esc(p.email) + '</span></div><select name="rolle" aria-label="Zugang für ' + esc(p.name) + '">' + opts(ZG_R, p.rolle) + '</select><div class="zgt"' + (p.rolle === 'trainer' ? '' : ' hidden') + '><div class="days" role="group" aria-label="Teams von ' + esc(p.name) + '">' + T.map((t) => '<label class="day"><input type="checkbox" name="team" value="' + esc(t.id) + '"' + ((p.teams || []).map(String).includes(t.id) ? ' checked' : '') + '><span>' + esc(t.label) + '</span></label>').join('') + '</div>' + (alt ? '<span class="small muted">Ein Team aus einer früheren Saison fällt beim Speichern weg.</span>' : '') + '</div><div><button class="btn" disabled>Speichern</button><span class="msg small ok" aria-live="polite">' + (z.zgOk === p.email ? 'Gespeichert.' : '') + '</span></div></form>'; }).join('') + '</div>';
+  const name = (id) => fullName((staefaPlayers(d).alle.find((p) => p.id === id) || z.akten[id] || zsAllPlayers(d).get(id) || {}).name || 'Spieler ' + id), lab = (t) => (T.find((x) => x.id === String(t)) || { label: 'früheres Team' }).label;
+  h += '<div class="card" style="margin-top:14px"><h3>Wer gehört zu welchem Team?</h3><p class="small muted" style="margin:0 0 8px">Das ergibt sich von selbst aus den Einsätzen, dem Trainingsplan und dem Kaderplaner der Leitung. Spielt jemand in zwei Teams, sehen ihn beide Trainer. Nach dem Wochenlauf wird es aufgefrischt, sobald jemand von der Leitung die Website öffnet.</p><p>' + T.map((t) => '<b>' + esc(t.label) + '</b> ' + n.get(t.id) + ' Spieler').join(' · ') + '</p>' +
+    '<h4 style="margin:16px 0 6px">Von Hand dazunehmen</h4><form id="zgH" class="talfilters"><div class="field"><label for="zgHP">Spieler</label><select id="zgHP" name="p">' + opts([['', 'Spieler wählen …'], ...trPeople(d).map((p) => [p.id, fullName(p.name)])], '') + '</select></div><div class="field"><label for="zgHT">Darf gesehen werden von</label><select id="zgHT" name="t">' + opts(T.map((t) => [t.id, 'Trainer ' + t.label]), '') + '</select></div><div style="align-self:end"><button class="btn">Hinzufügen</button></div></form><p class="msg small" id="zgHM" aria-live="polite"></p>' +
+    H.map((x) => '<div class="kap"><span>' + esc(name(Number(x.player_id))) + ' <small class="muted">' + esc(lab(x.team)) + '</small></span><button class="btn secondary" data-zgweg="' + x.player_id + '|' + esc(x.team) + '">Entfernen</button></div>').join('') + '</div>';
+  box.innerHTML = h;
+}
+async function zgNeu() { state.zs.zgl = await zsStore().zugangListe(); state.zs.zgSig = ''; renderZugang(); }
+const zgFehler = (m, e) => { m.className = 'msg small err'; m.textContent = istNetz(e) ? 'Kein Netz. Versuch es später nochmals.' : e.message || 'Das hat nicht geklappt.'; };
+$('#zsZug').addEventListener('change', (e) => { const f = e.target.closest('.zgp'); if (!f) return; state.zs.zgOk = ''; f.dataset.dirty = '1'; f.querySelector('.zgt').hidden = f.elements.rolle.value !== 'trainer'; const b = f.querySelector('.btn'); b.disabled = false; b.textContent = 'Speichern'; delete b.dataset.arm; f.querySelector('.msg').textContent = ''; });
+$('#zsZug').addEventListener('submit', async (e) => {
+  e.preventDefault(); const f = e.target, d = data();
+  if (f.id === 'zgH') { const m = $('#zgHM'), p = Number(f.elements.p.value), t = f.elements.t.value; if (!p || !t) { m.className = 'msg small err'; m.textContent = 'Wähle zuerst einen Spieler.'; return; } try { await zsStore().zugangHand(p, t, true); await zgNeu(); } catch (x) { zgFehler(m, x); } return; }
+  const m = f.querySelector('.msg'), b = f.querySelector('.btn'), mail = f.dataset.mail, rolle = f.elements.rolle.value, teams = rolle === 'trainer' ? [...f.querySelectorAll('[name=team]:checked')].map((i) => i.value) : [], klassen = [...new Set(trTeams(d).filter((t) => teams.includes(t.id) && t.cat != null).map((t) => String(t.cat)))];
+  if (rolle === 'trainer' && !teams.length) { m.className = 'msg small err'; m.textContent = 'Wähle mindestens ein Team.'; return; }
+  if (mail === exMail() && rolle !== 'leitung' && !b.dataset.arm) { b.dataset.arm = '1'; b.textContent = 'Wirklich?'; m.className = 'msg small err'; m.textContent = 'Du nimmst dir selbst die Leitung weg.'; return; }
+  b.disabled = true;
+  try { await zsStore().zugangSetzen({ email: mail, rolle, teams, klassen }); delete f.dataset.dirty; state.zs.zgOk = mail; if (mail === exMail() && rolle !== 'leitung') { state.zsub = 'uebersicht'; return zsLoad(); } state.zs.zgl = await zsStore().zugangListe(); state.zs.zgSig = ''; zgAbgleich(); if (!$('#zsZug [data-dirty]')) renderZugang(); }
+  catch (x) { b.disabled = false; zgFehler(m, x); }
+});
+$('#zsZug').addEventListener('click', async (e) => { const b = e.target.closest('[data-zgweg]'); if (!b) return; b.disabled = true; const [p, t] = b.dataset.zgweg.split('|'); try { await zsStore().zugangHand(Number(p), t, false); await zgNeu(); } catch (x) { b.disabled = false; zgFehler($('#zgHM'), x); } });
+document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('[data-exverwirf]')) return; const x = state.ex, me = exMail(); x.queue = x.queue.filter((q) => !(q.nein && (!q.mail || q.mail === me))); exSaveQ(); x.note = ''; exShow(true); exLoad(); });
+// Demo: dieselben Regeln nachgestellt, damit man die Website als Trainer ansehen kann
+function zgDemoListe() { const m = MEM.init(), T = trTeams(data()); if (!m.zg) { const t = (i) => (T[i] ? [T[i].id] : []); m.zg = { hand: [], personen: [{ name: 'Demo-Nutzer', email: 'demo@example.ch', rolle: 'leitung', teams: [] }, { name: 'Neue Person', email: 'neu@example.ch', rolle: '', teams: [] }, { name: 'Trainer A', email: 'trainer.a@example.ch', rolle: 'trainer', teams: t(0) }, { name: 'Trainer B', email: 'trainer.b@example.ch', rolle: 'trainer', teams: t(1) }] }; } return m.zg; }
+function zgDemo() {
+  if (!state.zgDemo) return null; const d = data(), t = trTeams(d).find((x) => x.id === state.zgDemo); if (!t) return null; const l = zgDemoListe();
+  return { rolle: 'trainer', teams: [t.id], klassen: t.cat == null ? [] : [String(t.cat)], spieler: [...new Set([...zgListe(d, [...MEM.exStore().values()], zgChefs(l)).filter((x) => x.t === t.id).map((x) => x.p), ...l.hand.filter((x) => x.team === t.id).map((x) => x.player_id)])] };
+}
+function zgDemoSieht(r) {
+  if (!zgT()) return true; const g = state.zs.zg, a = r.art, x = r.daten, mein = state.zs.zgs.has(Number(r.player_id)), team = g.teams.includes(String(x.team)), y = parseInt(curSeason(data()), 10), kl = g.klassen.includes(String(x.team)) && [y, y + 1].includes(parseInt(x.saison, 10));
+  return a === 'training' || a === 'raus' ? true : a === 'trainingda' || a === 'probe' ? team : a === 'tspieler' || a === 'anwesend' ? mein || team : a === 'kader' ? kl : a === 'kaderweg' ? !x.team || kl : a === 'beobachtung' ? mein || r.erstellt_email === 'demo@example.ch' : mein;
+}
+Object.assign(MEM, {
+  async zugang() { return zgDemo() || { rolle: 'leitung', teams: [], klassen: [], spieler: [] }; },
+  async zugangListe() { return JSON.parse(JSON.stringify(zgDemoListe())); },
+  async zugangSetzen(p) { const l = zgDemoListe(), o = l.personen.find((x) => x.email === p.email); if (p.rolle !== 'leitung' && !l.personen.some((x) => x.rolle === 'leitung' && x.email !== p.email)) throw new Error('Mindestens eine Person muss Leitung bleiben'); o.rolle = p.rolle; o.teams = p.teams; },
+  async zugangHand(p, t, da) { const l = zgDemoListe(); l.hand = l.hand.filter((x) => !(x.player_id === p && x.team === t)); if (da) l.hand.push({ player_id: p, team: t }); },
+  async zugangAbgleich() { return true; },
+});
+$('#zgDemo').addEventListener('change', async (e) => { state.zgDemo = e.target.value; if (state.open) closeDetail(); state.zs.open = null; $('#akteDrawer').hidden = true; await zsLoad(); await exLoad(); });
 
 /* ---------- Start ---------- */
 (async () => {

@@ -1,5 +1,7 @@
 # Wurfbilder im Zentralspeicher einrichten
 
+> **Wichtig:** Wenn der Trainer-Zugang schon eingerichtet ist, führe nach diesem SQL auch das SQL aus `ANLEITUNG-TRAINER.md` noch einmal aus. Sonst gelten wieder die alten Regeln, und alle sehen alles.
+
 Im Reiter **«Wurfbilder»** lassen sich Würfe erfassen (an der Linie oder am Video), auswerten und für die Torhüter-Vorbereitung auf den nächsten Gegner nutzen. Damit alle Angemeldeten dieselben Würfe sehen und gemeinsam erfassen können, braucht der Zentralspeicher **eine zusätzliche Tabelle**. Das machst du **einmalig**, es dauert etwa eine Minute.
 
 Bis die Tabelle eingerichtet ist, speichert das Tool die Würfe nur im Browser, in dem sie erfasst wurden. Sie lassen sich später mit einem Knopf in den Zentralspeicher übertragen.

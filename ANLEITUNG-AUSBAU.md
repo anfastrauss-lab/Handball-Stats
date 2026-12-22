@@ -1,5 +1,7 @@
 # Speicher für Training, Hallen-Scouting, Kaderplaner und Entwicklungsplan
 
+> **Wichtig:** Wenn der Trainer-Zugang schon eingerichtet ist, führe nach diesem SQL auch das SQL aus `ANLEITUNG-TRAINER.md` noch einmal aus. Sonst gelten wieder die alten Regeln, und alle sehen alles.
+
 Diese vier Teile speichern ihre Einträge gemeinsam in einer neuen Tabelle. Das richtest du **einmal** ein, es dauert etwa eine Minute.
 
 1. Öffne https://supabase.com, melde dich an und wähle dein Projekt.

@@ -48,6 +48,8 @@ const daten = {
   empfehlungen: await optional(token, 'empfehlungen?select=*&order=id'),
   wuerfe: await optional(token, 'wuerfe?select=*&order=id'),
   eintraege: await optional(token, 'eintraege?select=*&order=id'),
+  zugang: await optional(token, 'zugang?select=*&order=email'),
+  zugang_spieler: await optional(token, 'zugang_spieler?select=*&order=player_id,team'),
 };
 if (daten.merklisten && !daten.merklisten.length) console.log('Hinweis: Keine Merklisten gefunden. Hat der Sicherungs-Zugang in der Tabelle «personen» die Rolle «Sicherung»? Sonst sieht er nur eigene Listen.');
 fs.mkdirSync(DIR, { recursive: true });
