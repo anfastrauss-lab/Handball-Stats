@@ -594,6 +594,11 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 .trr { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) 26px; gap: 6px 8px; align-items: center; } .trr input { min-width: 0; width: 100%; } .trr [name=ort] { grid-column: 2 / 4; display: none; } .trr.an [name=ort] { display: block; } .trr .linkbtn { text-decoration: none; font-size: 20px; min-height: 36px; }
 .trwoche { display: grid; gap: 8px; max-width: 640px; } .trp { display: grid; grid-template-columns: 30px minmax(0, 1fr) 118px 10px 118px; gap: 8px; align-items: center; } .trp input, .trp select { min-width: 0; width: 100%; } .trp.neu > b { background: var(--signal); color: #161616; border-radius: 6px; text-align: center; padding: 2px 0; } .trh { margin: 20px 0 8px; font-size: 16px; } .trnur { margin-top: 16px; } .trnur summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 @media (max-width: 640px) { .trp { grid-template-columns: 30px minmax(0, 1fr) 10px minmax(0, 1fr); padding-bottom: 8px; border-bottom: 1px solid var(--line); } .trp select { grid-column: 2 / -1; } .trp [name=von] { grid-column: 2; } }
+/* Anwesenheit */
+#zsAnw .card, #zsAnw .notice { margin-bottom: 14px; } #zsAnw .chipbtn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); } .anwo { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; } .anwo .btn { min-width: 44px; font-size: 18px; padding: 8px 12px; } .antage { display: flex; flex-wrap: wrap; gap: 8px; } .antage button { display: grid; gap: 1px; text-align: left; min-width: 104px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink); padding: 10px 13px; cursor: pointer; } .antage small { color: var(--ink-2); } .antage button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.anl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 0 28px; align-items: start; } .anp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); } .ann { min-width: 0; overflow-wrap: anywhere; } .ann > small { display: block; } .anb { display: grid; grid-template-columns: 74px 86px; gap: 4px; } .anb button { min-height: 44px; border: 0; border-radius: 11px; background: var(--surface-2); color: var(--ink-2); font-weight: 600; cursor: pointer; } .anb button[aria-pressed="true"] { background: var(--ink); color: var(--bg); } .anp.ab .anb button[aria-pressed="true"] { background: var(--bad); color: var(--bg); } .ang { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .ang label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .ang input { width: auto; }
+.ans > div { display: grid; grid-template-columns: minmax(0, 1fr) 112px 120px 52px 76px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); } .ans > div > b { text-align: right; } .anv { display: flex; gap: 4px; justify-content: flex-end; } .anv i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-2); } .anv i.da { background: var(--ink); border-color: var(--ink); } .anq i { display: block; height: 9px; border-radius: 9px; background: var(--surface-2); overflow: hidden; } .anq em { display: block; height: 100%; background: var(--ink); border-radius: 9px; }
+@media (max-width: 860px) { #zsSub { grid-template-columns: 1fr 1fr !important; } .ans > div { grid-template-columns: minmax(0, 1fr) 72px; gap: 2px 10px; } .ans .anv { grid-row: 2; grid-column: 1; justify-content: flex-start; } .ans .anq { display: none; } .ans > div > small { text-align: right; white-space: nowrap; } }
 /* Ausfall, Zeitachse, Kader-Ausblick, Probetraining */
 #zsAus { margin: 0 0 14px; } #akAus .pladd form { max-width: 560px; }
 .za { padding: 0 0 26px 34px; max-width: 760px; position: relative; } .zas { margin-top: 12px; break-inside: avoid; } .zah { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; margin: 0 0 12px -34px; } .zah > b { font-size: 14.5px; } .zap { position: relative; height: 62px; margin: 0 7px; border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); }
@@ -605,7 +610,7 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 @media (max-width: 640px) { .kaaus td, .kaaus th { padding: 4px 2px; } .kaaus th { font-size: 11.5px; } .kaaus td { font-size: 14px; } .kaaus button { min-width: 36px; padding: 1px 6px; } }
 @media (max-width: 1100px) { .prs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); } .prs .leer { display: none; } }
 /* Training, Kaderplaner, Entwicklungsplan, Hallen-Scouting */
-#zsSub { grid-template-columns: repeat(3, 1fr); max-width: 620px; margin: 0 0 14px; } #zsSub button { padding: 10px 8px; } #zsTrain .card, #zsKader .card { margin-bottom: 14px; }
+#zsSub { grid-template-columns: repeat(4, 1fr); max-width: 780px; margin: 0 0 14px; } #zsSub button { padding: 10px 8px; } #zsTrain .card, #zsKader .card { margin-bottom: 14px; }
 .trteams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; } .trteam { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; } .trteam h4, .kapos h4 { margin: 0 0 6px; font-size: 16px; } .trteam ul, .trlist { list-style: none; margin: 0; padding: 0; } .trteam li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; } .trteam li .linkbtn { margin-left: auto; } .trteam summary, .pladd summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .trteam form { display: grid; gap: 10px; padding-top: 6px; } .trteam .day span { min-width: 38px; padding: 8px 6px; } .trzeit { display: flex; gap: 12px; } .trzeit label { display: grid; gap: 3px; font-size: 13px; }
 .trweek { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } .trweek > div { background: var(--surface-2); border-radius: 10px; padding: 8px; display: grid; gap: 5px; align-content: start; font-size: 13px; } .trweek span { background: var(--surface); border-radius: 7px; padding: 4px 6px; overflow-wrap: anywhere; } .trweek span.neu { background: var(--sel); } .trweek i { color: var(--ink-2); font-style: normal; }
@@ -884,10 +889,11 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
         </details>
       </div>
       <div class="tiles" id="zsTiles"></div>
-      <div class="seg" id="zsSub" role="group" aria-label="Bereich"><button data-zsub="uebersicht">Übersicht</button><button data-zsub="training">Training und Belastung</button><button data-zsub="kader">Kaderplaner</button></div>
+      <div class="seg" id="zsSub" role="group" aria-label="Bereich"><button data-zsub="uebersicht">Übersicht</button><button data-zsub="anwesend">Anwesenheit</button><button data-zsub="training">Training und Belastung</button><button data-zsub="kader">Kaderplaner</button></div>
       <div id="zsExNote" data-exnote></div>
       <div id="zsTrain" hidden><div id="trBody"></div><div class="card" id="blBox"><h3 id="blSum">Belastung im Blick</h3><div id="blBody"></div></div></div>
       <div class="notice" id="zsAus" hidden></div>
+      <div id="zsAnw" hidden></div>
       <div id="zsKader" hidden></div>
       <div id="zsUeb">
       <div class="card talfilters">
@@ -5348,7 +5354,7 @@ $('#copyTable').onclick = async () => {
 /* ---------- Einführung für neue Nutzer ----------
    Erscheint einmal, sobald Daten geladen sind (gemerkt im Browser), und jederzeit über den Knopf «?» oben. */
 // v = Reiter, der für den Schritt aufgeht; neu = zeigen wir einmal auch denen, die die Einführung schon kennen
-const TOUR_NEU = 2, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
+const TOUR_NEU = 3, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
 const TOUR = [
   { neu: 1, sel: () => '#askForm', t: 'Suche per Satz', x: 'Schreib einfach, wen du suchst, zum Beispiel «Linkshänder ab Jahrgang 2009, maximal 40 km entfernt». Die Filter stellen sich dann von selbst ein.' },
   { sel: () => (matchMedia('(max-width: 860px)').matches ? '#filterToggle' : '#filterPanel'), t: 'Filter', x: 'Hier stellst du ein, wen du suchst: Liga und Gruppe (mehrere auf einmal möglich), Team, Jahrgang, Gebiet und mehr. Aktive Filter erscheinen oben über der Liste und lassen sich mit ✕ einzeln entfernen.' },
@@ -5361,6 +5367,7 @@ const TOUR = [
   { neu: 1, v: 'halle', sel: () => '#tabHalle', t: 'Auf dem Handy', x: 'Öffne die Website auf dem Handy und wähle im Menü des Browsers «Zum Startbildschirm hinzufügen». Öffne sie einmal mit Internet, danach startet sie auch in einer Halle ohne Empfang.' },
   { v: 'merk', sel: () => '#tabMerk', t: 'Merklisten', x: 'In der Merkliste siehst du, wann deine Spieler das nächste Mal spielen. Nach der Anmeldung im Reiter «Spielerübersicht Stäfa» gibt es eine private Liste, Team-Listen und die Möglichkeit, Spieler an andere zu schicken.' },
   { neu: 1, v: 'merk', sel: () => '#tpBox', t: 'Tourenplaner', x: 'Er schlägt dir die besten Tage vor, um viele interessante Spieler mit wenig Fahrt zu sehen. Eine Tour kannst du in den Kalender übernehmen oder als Route in Google Maps öffnen.' },
+  { neu: 3, v: 'staefa', pre: tourSub('anwesend'), sel: () => '#zsSub [data-zsub="anwesend"]', t: 'Anwesenheit', x: 'Hier meldest du Spieler von einem Training ab. Alle gelten als dabei, du tippst nur auf «Fehlt». Wer in der Akte als verletzt oder abwesend steht, ist automatisch abgemeldet. Nach dem Training bestätigst du einmal, dann zählt es in der Übersicht.' },
   { neu: 1, v: 'staefa', pre: tourSub('training'), sel: () => '#zsSub [data-zsub="training"]', t: 'Training und Belastung', x: 'Nach der Anmeldung trägst du hier die Trainingszeiten der Teams ein. Trainiert jemand an einem Tag mit einem anderen Team, passt du das beim Spieler an. Darunter siehst du, wer viele Spiele und wenig freie Tage hat.' },
   { neu: 2, v: 'merk', sel: () => '#prBox', t: 'Probetraining', x: 'Nach der Anmeldung begleitest du hier Spieler vom ersten Interesse bis zum Entscheid. Wählst du ein Team, schlägt die Website seine nächsten Trainings vor. Bei einer Zusage legt sie direkt die Akte an.' },
   { neu: 2, v: 'staefa', sel: () => (lsGet('scouting.zsub', '') && $('#zsAus') && !$('#zsAus').hidden ? '#zsAus' : '#zsSub'), t: 'Verletzt oder abwesend', x: 'In der Akte trägst du ein, wer bis wann fehlt. Danach siehst du es hier oben, in der Spielerliste, im Kaderplaner und bei der Belastung.' },
@@ -5822,6 +5829,7 @@ Object.assign(MEM, {
     const g = Object.values(d.games).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 2); let k = 0;
     for (const x of g) for (const p of wsRoster(d, x.homeTeamId, 'F').slice(0, 3)) { k++; add('beobachtung', p.id, { name: p.name, rolle: 'F', year: (d.players[p.id] || {}).year || 0, team: x.homeName, spiel: x.homeName + ' – ' + x.awayName, game_id: x.gameId, datum: String(x.date).slice(0, 10), tech: 2 + (k % 3), takt: 1 + (k % 4), gr: 2 + (k % 2), br: 3, alter: 2 + (k % 3), notiz: k % 2 ? 'Gutes Auge für den Kreis, arbeitet in der Abwehr mit.' : '' }, k % 2 ? '' : 'Demo-Nutzer'); }
     if (P[0]) { add('ziel', P[0].id, { bereich: 'Technik', ziel: 'Sprungwurf aus dem Rückraum verbessern', weg: 'Zweimal pro Woche 20 Würfe nach dem Training', messung: 'Wurfquote über 50 %', bis: '2027-02-28', stand: 'dran' }); add('ziel', P[0].id, { bereich: 'Athletik', ziel: 'Rumpfkraft aufbauen', weg: 'Kraftplan, dreimal pro Woche', messung: 'Test im Frühling', bis: '2027-04-30', stand: 'offen' }); add('gespraech', P[0].id, { datum: '2026-10-20', dabei: 'Spieler, Eltern, Trainer', gut: 'Einsatz und Lernwille', arbeit: 'Ruhe im Abschluss', braucht: 'Rückmeldung nach jedem Spiel', naechstes: '2027-01-20' }); }
+    if (T[0]) { const K = P.filter((p) => main.get(p.id) === T[0].id), namen = Object.fromEntries(K.map((p) => [p.id, p.name])); let q = 0; for (let n = 24; n > 0; n--) { const ds = isoTag(refNow() - n * 864e5); if (!['Mo', 'Mi', 'Fr'].includes(wTag(ds + 'T12:00:00')) || n === 2) continue; q++; const ab = {}; K.forEach((p, i) => { if ((i * 7 + q * 5) % 11 === 0) ab[p.id] = ['krank', 'schule', '', 'unent'][(i + q) % 4]; }); add('trainingda', null, { team: T[0].id, datum: ds, von: '18:00', bis: '19:30', soll: K.map((p) => p.id), ab, namen }); } }
     // Für Zeitachse, Ausfälle und Probetraining: ein Spieler mit Verlauf, zwei Ausfälle, vier Kandidaten
     const tg = (n) => isoTag(refNow() + n * 864e5); if (P[0]) { [[-75, 2, 1], [-40, 2, 2], [-12, 3, 3]].forEach(([n, a, b]) => add('beobachtung', P[0].id, { name: P[0].name, rolle: 'F', year: P[0].year || 0, team: 'Handball Stäfa', spiel: '', datum: tg(n), tech: a, takt: b, gr: 3, br: 2, alter: 3, notiz: '' })); add('ausfall', P[0].id, { grund: 'verletzt', von: tg(-34), bis: tg(-20) }); }
     if (P[1]) add('ausfall', P[1].id, { grund: 'verletzt', von: tg(-6), bis: tg(21) }); if (P[2]) add('ausfall', P[2].id, { grund: 'ferien', von: tg(-1), bis: tg(5) });
@@ -6037,8 +6045,8 @@ state.zsub = lsGet('scouting.zsub', 'uebersicht');
 function renderZsSub() {
   const s = state.zsub; if (!state.ex.loaded && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
   document.querySelectorAll('#zsSub [data-zsub]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zsub === s));
-  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
-  if (s === 'training') renderTrain(); else if (s === 'kader') renderKader();
+  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsTiles').hidden = s === 'anwesend'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
+  if (s === 'anwesend') renderAnw(); else if (s === 'training') renderTrain(); else if (s === 'kader') renderKader();
 }
 $('#zsSub').addEventListener('click', (e) => { const b = e.target.closest('[data-zsub]'); if (b) { state.zsub = b.dataset.zsub; lsSet('scouting.zsub', state.zsub); renderZsSub(); } });
 
@@ -6231,7 +6239,7 @@ function renderAkAus() {
   const o = state.zs.open, box = $('#akAus'); if (!o || !box) return; const alt = box.querySelector('form'); if (alt && alt.dataset.dirty) return;
   const heute = isoTag(refNow()), L = (auMap().get(o.pid) || []).slice().reverse(), jetzt = auAm(L, heute), offen = L.filter((r) => !r.daten.bis || r.daten.bis >= heute), alte = L.filter((r) => !offen.includes(r));
   const zeile = (r) => '<div class="plz"><div><b>' + esc(auName(r.daten)) + '</b> <span class="small">' + esc(tagTxt(r.daten.von)) + (r.daten.bis ? ' bis ' + esc(tagTxt(r.daten.bis)) : ', Ende offen') + '</span></div><div class="plb">' + (r === jetzt ? '<button class="btn secondary" data-auda="' + r.id + '">Ist wieder da</button>' : '') + '<button class="linkbtn small" data-audel="' + r.id + '">Löschen</button></div></div>';
-  box.innerHTML = '<div class="field"><span class="lbl">Verletzt oder abwesend</span>' + (offen.length ? offen.map(zeile).join('') : '<p class="small muted" style="margin:0">Zurzeit ist nichts eingetragen.</p>') +
+  box.innerHTML = '<div class="field"><span class="lbl">Verletzt oder abwesend</span>' + (offen.length ? offen.map(zeile).join('') : '<p class="small muted" style="margin:0">Zurzeit ist nichts eingetragen.</p>') + anAkte(o.pid) +
     '<details class="pladd"><summary>Ausfall eintragen</summary><form id="akAusF"><label>Grund<select name="grund">' + opts(AU_G.map(([k, l]) => [k, k === 'anderes' ? 'Anderer Grund' : l]), 'verletzt') + '</select></label><span></span><label>Fehlt ab<input type="date" name="von" required value="' + heute + '"></label><label>Bis und mit (leer = offen)<input type="date" name="bis"></label><p class="small muted w" style="margin:0">Bitte keine Diagnose eintragen. Alle angemeldeten Personen sehen, wer wie lange fehlt.</p><button class="btn">Eintragen</button><span class="msg err" aria-live="polite"></span></form>' +
     (alte.length ? '<p class="small" style="margin:10px 0 4px"><b>Frühere Ausfälle</b></p>' + alte.map(zeile).join('') : '') + '</details></div>';
 }
@@ -6401,6 +6409,114 @@ document.addEventListener('click', async (e) => {
     Object.assign(state.ha.form.b, { probe: r.id, spiel: 'Probetraining' }, mein ? {} : { year: x.year || state.ha.form.b.year, datum: x.datum && x.datum < heute ? x.datum : heute }); haDraft(); state.open.back = null; closeDetail(); setView('halle'); return window.scrollTo(0, 0);
   }
   if ((b = c('[data-prakte]'))) { b.disabled = true; const r = exRows('probe').find((x) => x.id === b.dataset.prakte), ok = await prAkte(r); if (!ok) { state.pr.note = '!Die Akte liess sich nicht anlegen. Versuch es später nochmals.'; return renderDrawer(); } const n = exRows('probe').find((x) => x.id === r.id); if (state.open) state.open.back = null; closeDetail(); wegGo('akte', n.player_id); }
+});
+
+/* ---------- Anwesenheit: Wer kommt ins Training? Alle gelten als dabei, gespeichert werden nur Abweichungen.
+   «anwesend» = Eintrag für einen Spieler (da oder ab), «trainingda» = bestätigtes oder abgesagtes Training mit Momentaufnahme für die Statistik. ---------- */
+const AN_G = [['', 'Abgemeldet'], ['krank', 'Krank'], ['verletzt', 'Verletzt'], ['schule', 'Schule oder Arbeit'], ['ferien', 'Ferien'], ['anderes', 'Anderer Grund'], ['unent', 'Unentschuldigt']];
+const anGrund = (g) => (AN_G.find((x) => x[0] === (g || '')) || AN_G[0])[1];
+state.an = { team: lsGet('scouting.anteam', ''), wo: 0, key: '', zeit: 'saison' };
+const anKey = (s) => s.team + '|' + s.ds + '|' + s.von, anDsT = (ds) => new Date(ds + 'T12:00:00').getTime();
+const anTag = (ds, lang) => new Date(ds + 'T12:00:00').toLocaleDateString('de-CH', lang ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'numeric' });
+function anCtx(d) {
+  const E = new Map(), B = new Map(), alt = (r) => String(r.geaendert_am || r.erstellt_am || ''), rein = (m, k, r) => { const o = m.get(k); if (!o || r.offen || alt(r) >= alt(o)) m.set(k, r); };
+  for (const r of exRows('anwesend')) { const x = r.daten, k = anKey({ team: x.team, ds: x.datum, von: x.von }); if (!E.has(k)) E.set(k, new Map()); rein(E.get(k), r.player_id, r); }
+  for (const r of exRows('trainingda')) rein(B, anKey({ team: r.daten.team, ds: r.daten.datum, von: r.daten.von }), r);
+  return { d, c: trCtx(d), P: new Map(trPeople(d).map((p) => [p.id, p.name])), aus: auMap(), E, B };
+}
+// Trainings eines Teams an einem Tag: laut Plan und bereits erfasste, falls der Plan später geändert wurde
+function anTrainings(x, team, ds) {
+  const L = trOf(x.c, team, wTag(ds + 'T12:00:00')).map((r) => ({ team, ds, von: trZeit(r.daten.von), bis: trZeit(r.daten.bis), ort: r.daten.ort || '' }));
+  for (const r of x.B.values()) { const b = r.daten; if (String(b.team) === String(team) && b.datum === ds && !L.some((s) => s.von === b.von)) L.push({ team, ds, von: b.von, bis: b.bis || '', ort: '' }); }
+  return L.sort((a, b) => a.von.localeCompare(b.von));
+}
+function anListe(x, s) {
+  const k = anKey(s), E = x.E.get(k) || new Map(), b = x.B.get(k), fest = b && !b.daten.aus ? b.daten : null, zeiten = trOf(x.c, s.team, wTag(s.ds + 'T12:00:00')).map((r) => trZeit(r.daten.von)), ids = new Set();
+  if (fest) for (const id of fest.soll) ids.add(id);
+  else for (const id of x.P.keys()) for (const t of trDay(x.c, id, anDsT(s.ds))) { if (String(t.team) !== String(s.team)) continue; const v = trZeit(t.von); if ((zeiten.includes(v) ? v : zeiten[0]) === s.von) ids.add(id); }
+  for (const [id, r] of E) if (r.daten.gast) ids.add(id);
+  return [...ids].map((id) => {
+    const e = E.get(id), a = auAm(x.aus.get(id), s.ds), alt = fest && fest.ab[id] != null ? fest.ab[id] : null, name = x.P.get(id) || (fest && fest.namen && fest.namen[id]) || 'Spieler ' + id;
+    const o = e ? { ab: e.daten.s === 'ab', g: e.daten.grund || '' } : alt != null ? { ab: true, g: alt } : a && !fest ? { ab: true, g: a.daten.grund } : { ab: false, g: '' };
+    return { id, name, e, a, gast: !!(e && e.daten.gast), auto: !e && !!a && o.ab, ...o };
+  }).sort((p, q) => fullName(p.name).localeCompare(fullName(q.name), 'de'));
+}
+const anSuche = (k) => { const [team, ds, von] = k.split('|'); return anTrainings(anCtx(data()), team, ds).find((s) => s.von === von) || { team, ds, von, bis: '', ort: '' }; };
+// Momentaufnahme: zählt für die Statistik, auch wenn sich Plan oder Team später ändern
+async function anFest(s, neu) {
+  const x = anCtx(data()), b = x.B.get(anKey(s)); if (!b && !neu) return; if (b && b.daten.aus && !neu) return; const L = anListe(x, s);
+  await exPut('trainingda', null, { team: s.team, datum: s.ds, von: s.von, bis: s.bis, soll: L.map((p) => p.id), ab: Object.fromEntries(L.filter((p) => p.ab).map((p) => [p.id, p.g])), namen: Object.fromEntries(L.map((p) => [p.id, p.name])) }, b && b.id);
+}
+async function anSetze(s, id, o) {
+  const x = anCtx(data()), p = anListe(x, s).find((q) => q.id === id), b = x.B.get(anKey(s)), auto = auAm(x.aus.get(id), s.ds);
+  if (p && p.e && !b && !p.gast && !o.gast && o.s === (auto ? 'ab' : 'da') && !o.grund) await exDel(p.e.id); // wieder wie vorgesehen
+  else await exPut('anwesend', id, { team: s.team, datum: s.ds, von: s.von, s: o.s, grund: o.grund || '', ...(o.gast || (p && p.gast) ? { gast: true } : {}) }, p && p.e ? p.e.id : undefined);
+  await anFest(s);
+}
+const anStart = (d) => (parseInt(curSeason(d), 10) || new Date(refNow()).getFullYear()) + '-07-01';
+// Bestätigte Trainings zählen: pro Spieler, über alle Teams oder für eines
+function anZahlen(x, team, ab) {
+  const m = new Map(), L = [...x.B.values()].map((r) => r.daten).filter((b) => !b.aus && Array.isArray(b.soll) && b.datum >= ab && (!team || String(b.team) === String(team))).sort((a, b) => (a.datum + a.von).localeCompare(b.datum + b.von));
+  for (const b of L) for (const id of b.soll) { if (!m.has(id)) m.set(id, { id, name: x.P.get(id) || (b.namen || {})[id] || 'Spieler ' + id, n: 0, da: 0, G: new Map(), V: [] }); const o = m.get(id), g = (b.ab || {})[id]; o.n++; if (g == null) o.da++; else o.G.set(g, (o.G.get(g) || 0) + 1); o.V.push([b.datum, g]); }
+  return { L, P: [...m.values()] };
+}
+const anGruende = (o) => [...o.G].sort((a, b) => b[1] - a[1]).map(([g, n]) => n + '× ' + anGrund(g)).join(', ');
+function renderAnw() {
+  const box = $('#zsAnw'), d = data(), an = state.an, T = trTeams(d); if (!T.length) { box.innerHTML = '<div class="card"><p style="margin:0">In den Daten ist kein Team von Handball Stäfa.</p></div>'; return; }
+  if (!T.some((t) => t.id === String(an.team))) an.team = T[0].id;
+  const x = anCtx(d), heute = isoTag(refNow()), mo = trMontag() + an.wo * 7 * 864e5, W = [0, 1, 2, 3, 4, 5, 6].flatMap((i) => anTrainings(x, an.team, isoTag(mo + i * 864e5))), plan = x.c.T.some((r) => String(r.daten.team) === String(an.team));
+  if (!W.some((s) => anKey(s) === an.key)) { const s = W.find((y) => y.ds >= heute) || W[W.length - 1]; an.key = s ? anKey(s) : ''; }
+  const s = W.find((y) => anKey(y) === an.key), von = isoTag(mo), bis = isoTag(mo + 6 * 864e5);
+  let h = '<div class="card"><div class="days" role="group" aria-label="Team">' + T.map((t) => '<button class="chipbtn" data-anteam="' + esc(t.id) + '" aria-pressed="' + (t.id === String(an.team)) + '">' + esc(t.label) + '</button>').join('') + '</div>';
+  if (!plan && !W.length) h += '<p style="margin:14px 0 10px">Für dieses Team sind noch keine Trainingszeiten eingetragen. Sobald sie stehen, erscheinen hier alle Trainings von selbst.</p><button class="btn" data-anplan>Trainingszeiten eintragen</button></div>';
+  else {
+    h += '<div class="anwo"><button class="btn secondary" data-anwo="-1" aria-label="Woche davor">‹</button><b>' + (an.wo === 0 ? 'Diese Woche' : an.wo === 1 ? 'Nächste Woche' : an.wo === -1 ? 'Letzte Woche' : esc(anTag(von)) + ' bis ' + esc(anTag(bis))) + '</b><button class="btn secondary" data-anwo="1" aria-label="Woche danach">›</button>' + (an.wo ? '<button class="linkbtn small" data-anwo="0">Zu dieser Woche</button>' : '') + '</div>' +
+      (W.length ? '<div class="antage">' + W.map((y) => { const b = x.B.get(anKey(y)), L = b && b.daten.aus ? [] : anListe(x, y), n = L.filter((p) => !p.ab).length; return '<button data-ankey="' + esc(anKey(y)) + '" aria-pressed="' + (anKey(y) === an.key) + '"><b>' + esc(anTag(y.ds)) + '</b><span>' + esc(y.von) + '</span><small>' + (b && b.daten.aus ? 'fällt aus' : (b ? '✓ ' : '') + n + ' von ' + L.length) + '</small></button>'; }).join('') + '</div>' : '<p class="small muted" style="margin:0">In dieser Woche ist kein Training.</p>') + '</div>';
+    if (s) h += anKarte(x, s, heute);
+  }
+  // Trainer vergessen das Bestätigen: nur erinnern, wenn das Team die Anwesenheit schon benutzt
+  const erst = [...x.B.values()].filter((r) => String(r.daten.team) === String(an.team)).map((r) => r.daten.datum).sort()[0], fehlt = []; if (erst) for (let i = 14; i > 0; i--) { const ds = prPlus(-i); if (ds >= erst) for (const y of anTrainings(x, an.team, ds)) if (!x.B.has(anKey(y))) fehlt.push(y); }
+  if (fehlt.length) h += '<div class="notice"><b>Noch nicht bestätigt:</b> ' + fehlt.map((y) => '<button class="linkbtn" data-angeh="' + esc(anKey(y)) + '">' + esc(anTag(y.ds)) + '</button>').join(', ') + '</div>';
+  h += anStatistik(x, d); const f = document.activeElement && box.contains(document.activeElement) ? ['an', 'ang', 'ankey', 'anteam', 'anwo'].map((k) => (document.activeElement.dataset[k] != null ? '[data-' + k + '="' + document.activeElement.dataset[k] + '"]' : '')).find(Boolean) : '';
+  const offen = [...box.querySelectorAll('details')].map((y) => y.open); box.innerHTML = h; box.querySelectorAll('details').forEach((y, i) => { if (offen[i]) y.open = true; }); if (f) { const e = box.querySelector(f); if (e) e.focus({ preventScroll: true }); }
+}
+function anKarte(x, s, heute) {
+  const b = x.B.get(anKey(s)), aus = b && b.daten.aus, L = anListe(x, s), da = L.filter((p) => !p.ab).length, gaeste = [...x.P].filter(([id]) => !L.some((p) => p.id === id)).sort((p, q) => fullName(p[1]).localeCompare(fullName(q[1]), 'de')), wann = '<h3 style="margin:0">' + esc(anTag(s.ds, true)) + '</h3><p class="small muted" style="margin:2px 0 0">' + esc(s.von + (s.bis ? ' bis ' + s.bis : '') + (s.ort ? ', ' + s.ort : '')) + '</p>';
+  if (aus) return '<div class="card">' + wann + '<p style="margin:12px 0"><b>Dieses Training fällt aus.</b> Es zählt für niemanden.</p><button class="btn secondary" data-anstatt>Findet doch statt</button></div>';
+  const zeile = (p) => '<div class="anp' + (p.ab ? ' ab' : '') + '"><div class="ann">' + wegName(p.id, p.name) + (p.gast ? ' <small class="muted">zu Gast <button class="linkbtn" data-angastweg="' + p.id + '">entfernen</button></small>' : '') + (p.auto ? '<small>' + esc(auTxt(p.a.daten)) + ', aus der Akte</small>' : p.a && !p.ab ? '<small class="muted">Eigentlich ' + esc(auTxt(p.a.daten)) + '</small>' : '') + '</div><div class="anb" role="group" aria-label="' + esc(fullName(p.name)) + '"><button data-an="' + p.id + '|da" aria-pressed="' + !p.ab + '">✓ Da</button><button data-an="' + p.id + '|ab" aria-pressed="' + p.ab + '">✕ Fehlt</button></div>' +
+    (p.ab && !p.auto ? '<div class="ang">' + AN_G.map(([g, l]) => '<button class="chipbtn" data-ang="' + p.id + '|' + g + '" aria-pressed="' + (p.g === g) + '">' + l + '</button>').join('') + (['krank', 'verletzt', 'ferien'].includes(p.g) && !p.a ? '<label class="small">Fehlt länger? Bis und mit <input type="date" data-anbis="' + p.id + '" min="' + s.ds + '"></label>' : '') + '</div>' : '') + '</div>';
+  return '<div class="card"><div class="toolbar" style="margin:0 0 12px"><div>' + wann + '</div><div class="haavg"><b>' + da + '</b><span>von ' + L.length + (s.ds > heute ? ' kommen' : ' da') + '</span></div></div>' + (L.length ? '<div class="anl">' + L.map(zeile).join('') + '</div>' : '<p>Diesem Team ist noch kein Spieler zugeteilt.</p>') +
+    '<div class="field" style="max-width:360px;margin-top:14px"><label for="anGast">Trainiert zusätzlich mit</label><select id="anGast">' + opts([['', 'Spieler wählen …'], ...gaeste.map(([id, n]) => [id, fullName(n)])], '') + '</select></div>' +
+    '<div class="row" style="margin-top:14px">' + (b ? '<span class="bl">✓ Bestätigt' + (b.geaendert_von || b.erstellt_von ? ' von ' + esc(b.geaendert_von || b.erstellt_von) : '') + '</span>' : s.ds <= heute ? '<button class="btn" data-anok>Anwesenheit bestätigen</button>' : '') + (b ? '' : '<button class="btn secondary" data-anaus>Training fällt aus</button>') + '</div><p class="small muted" style="margin:10px 0 0">' + (b ? 'Du kannst auch jetzt noch etwas ändern, es wird sofort übernommen.' : s.ds <= heute ? 'Alle gelten als da, ausser du tippst auf «Fehlt». Erst nach dem Bestätigen zählt das Training in der Übersicht unten.' : 'Alle gelten als dabei, ausser du tippst auf «Fehlt». Bestätigen kannst du am Tag des Trainings.') + '</p></div>';
+}
+function anStatistik(x, d) {
+  const an = state.an, ab = an.zeit === 'saison' ? anStart(d) : prPlus(-Number(an.zeit)), Z = anZahlen(x, an.team, ab), P = Z.P.sort((a, b) => b.da / b.n - a.da / a.n || b.n - a.n || fullName(a.name).localeCompare(fullName(b.name), 'de')), sum = P.reduce((s, p) => s + p.da, 0);
+  return '<div class="card"><div class="toolbar" style="margin:0 0 10px"><h3 style="margin:0">Anwesenheit im Überblick</h3><select id="anZeit" style="width:auto" aria-label="Zeitraum">' + opts([['saison', 'Ganze Saison'], ['28', 'Letzte 4 Wochen'], ['56', 'Letzte 8 Wochen']], an.zeit) + '</select></div>' + (!Z.L.length ? '<p class="small muted" style="margin:0">Noch kein bestätigtes Training in diesem Zeitraum.</p>' :
+    '<p class="small muted" style="margin:0 0 10px">' + Z.L.length + (Z.L.length === 1 ? ' bestätigtes Training' : ' bestätigte Trainings') + ', im Schnitt ' + nf(sum / Z.L.length, 1) + ' Spieler da. Die Punkte zeigen die letzten acht Trainings: voll heisst da, leer heisst gefehlt.</p><div class="ans">' + P.map((p) => '<div><span class="ann">' + wegName(p.id, p.name) + (p.G.size ? '<small class="muted">' + esc(anGruende(p)) + '</small>' : '') + '</span><span class="anv" aria-hidden="true">' + p.V.slice(-8).map(([t, g]) => '<i class="' + (g == null ? 'da' : '') + '" title="' + esc(anTag(t) + ': ' + (g == null ? 'da' : anGrund(g))) + '"></i>').join('') + '</span><span class="anq"><i><em style="width:' + Math.round((p.da / p.n) * 100) + '%"></em></i></span><b>' + Math.round((p.da / p.n) * 100) + ' %</b><small class="muted">' + p.da + ' von ' + p.n + '</small></div>').join('') + '</div>') + '</div>';
+}
+// Eine Zeile für die Akte
+function anAkte(pid) { const d = data(), o = anZahlen(anCtx(d), '', anStart(d)).P.find((p) => p.id === pid); return o ? '<p class="small" style="margin:8px 0 0"><b>Im Training:</b> ' + o.da + ' von ' + o.n + ' Mal da (' + Math.round((o.da / o.n) * 100) + ' %)' + (o.G.size ? ', gefehlt: ' + esc(anGruende(o)) : '') + '.</p>' : ''; }
+$('#zsAnw').addEventListener('click', async (e) => {
+  const c = (q) => e.target.closest(q), an = state.an, s = an.key ? anSuche(an.key) : null; let b;
+  if ((b = c('[data-anteam]'))) { an.team = b.dataset.anteam; an.key = ''; lsSet('scouting.anteam', an.team); return renderAnw(); }
+  if ((b = c('[data-anwo]'))) { an.wo = b.dataset.anwo === '0' ? 0 : an.wo + Number(b.dataset.anwo); an.key = ''; return renderAnw(); }
+  if ((b = c('[data-ankey]'))) { an.key = b.dataset.ankey; return renderAnw(); }
+  if ((b = c('[data-angeh]'))) { an.key = b.dataset.angeh; an.wo = Math.floor((anDsT(an.key.split('|')[1]) - trMontag() + 432e5) / (7 * 864e5)); renderAnw(); $('#zsAnw').scrollIntoView({ block: 'start' }); return; }
+  if (c('[data-anplan]')) { state.zsub = 'training'; lsSet('scouting.zsub', 'training'); return renderZsSub(); }
+  if (!s) return;
+  if ((b = c('[data-an]'))) { if (b.getAttribute('aria-pressed') === 'true') return; const [id, w] = b.dataset.an.split('|'); return anSetze(s, Number(id), { s: w }); }
+  if ((b = c('[data-ang]'))) { const [id, g] = b.dataset.ang.split('|'); return anSetze(s, Number(id), { s: 'ab', grund: g }); }
+  if ((b = c('[data-angastweg]'))) { const id = Number(b.dataset.angastweg), x = anCtx(data()), r = (x.E.get(an.key) || new Map()).get(id), f = x.B.get(an.key); if (f && f.daten.soll) await exPut('trainingda', null, { ...f.daten, soll: f.daten.soll.filter((y) => y !== id), ab: Object.fromEntries(Object.entries(f.daten.ab).filter(([k]) => Number(k) !== id)) }, f.id); if (r) await exDel(r.id); return; }
+  if ((b = c('[data-anok]'))) { b.disabled = true; return anFest(s, true); }
+  if (c('[data-anaus]')) return exPut('trainingda', null, { team: s.team, datum: s.ds, von: s.von, bis: s.bis, aus: true });
+  if (c('[data-anstatt]')) { const f = anCtx(data()).B.get(an.key); if (f) return exDel(f.id); }
+});
+$('#zsAnw').addEventListener('change', async (e) => {
+  const t = e.target, an = state.an; if (t.id === 'anZeit') { an.zeit = t.value; return renderAnw(); } if (!an.key) return; const s = anSuche(an.key);
+  if (t.id === 'anGast' && t.value) return anSetze(s, Number(t.value), { s: 'da', gast: true });
+  if (t.dataset.anbis && t.value && t.value >= s.ds) { // länger weg: wird zum Ausfall in der Akte und gilt damit für alle Trainings
+    const id = Number(t.dataset.anbis), x = anCtx(data()), p = anListe(x, s).find((q) => q.id === id); await exPut('ausfall', id, { grund: p.g, von: s.ds, bis: t.value }); if (p.e && !p.gast && !x.B.has(an.key)) await exDel(p.e.id);
+  }
 });
 
 /* ---------- Start ---------- */
