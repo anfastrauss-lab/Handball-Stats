@@ -1,5 +1,7 @@
 // Sicherung der Spielerübersicht und der Merklisten: liest Akten, Techniktests, Änderungsverlauf und (falls eingerichtet)
-// die Merklisten und Wurfbilder aus dem Zentralspeicher und legt sie verschlüsselt in den Ordner «sicherung» (eine Datei pro Tag). Läuft wöchentlich über GitHub.
+// die Merklisten und Wurfbilder aus dem Zentralspeicher und legt sie verschlüsselt in den Ordner «sicherung» (eine Datei pro Tag). Läuft täglich über GitHub.
+// Der Schlüssel dafür (Secret SICHERUNG_SCHLUESSEL) ist absichtlich nicht das Scouting-Passwort: Das Projekt ist öffentlich, und das
+// Scouting-Passwort kennen auch Trainer. Damit könnten sie sonst alle Akten und Kontaktdaten öffnen.
 import fs from 'node:fs';
 import path from 'node:path';
 import { encrypt } from './crypto.mjs';
@@ -7,11 +9,12 @@ import { encrypt } from './crypto.mjs';
 const env = (k) => (process.env[k] || '').trim();
 // Nur Protokoll und Servername zählen: «https://xyz.supabase.co/rest/v1/» wird zu «https://xyz.supabase.co»
 const origin = (u) => { try { return u ? new URL(u).origin : ''; } catch (e) { return u.replace(/\/$/, ''); } };
-const URL_ = origin(env('SUPABASE_URL')), KEY = env('SUPABASE_ANON_KEY'), MAIL = env('SICHERUNG_EMAIL'), PW = env('SICHERUNG_PASSWORD'), SCOUT = env('SCOUT_PASSWORD');
-const DIR = process.env.SICHERUNG_ORDNER || 'sicherung', BEHALTEN = Number(process.env.SICHERUNG_BEHALTEN || 104);
+const URL_ = origin(env('SUPABASE_URL')), KEY = env('SUPABASE_ANON_KEY'), MAIL = env('SICHERUNG_EMAIL'), PW = env('SICHERUNG_PASSWORD'), SCHLUESSEL = env('SICHERUNG_SCHLUESSEL');
+const DIR = process.env.SICHERUNG_ORDNER || 'sicherung', TAGE = 30, WOCHEN = 104; // die letzten 30 Tage, davor eine pro Woche
 const fail = (m) => { console.error('FEHLER: ' + m); process.exit(1); };
 if (!URL_ || !KEY || !MAIL || !PW) { console.log('Der Zentralspeicher ist noch nicht eingerichtet (Secrets fehlen). Sicherung übersprungen.'); process.exit(0); }
-if (SCOUT.length < 8) fail('Das Passwort (Secret SCOUT_PASSWORD) fehlt oder ist kürzer als 8 Zeichen.');
+if (SCHLUESSEL.length < 16) fail('Der Schlüssel für die Sicherung (Secret SICHERUNG_SCHLUESSEL) fehlt oder ist kürzer als 16 Zeichen.');
+if (SCHLUESSEL === env('SCOUT_PASSWORD')) fail('Der Schlüssel für die Sicherung darf nicht das Scouting-Passwort sein.');
 
 async function login() {
   const r = await fetch(URL_ + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: MAIL, password: PW }) });
@@ -54,7 +57,8 @@ const daten = {
 if (daten.merklisten && !daten.merklisten.length) console.log('Hinweis: Keine Merklisten gefunden. Hat der Sicherungs-Zugang in der Tabelle «personen» die Rolle «Sicherung»? Sonst sieht er nur eigene Listen.');
 fs.mkdirSync(DIR, { recursive: true });
 const tag = new Date().toISOString().slice(0, 10), datei = path.join(DIR, 'sicherung-' + tag + '.enc');
-fs.writeFileSync(datei + '.tmp', encrypt(JSON.stringify(daten), SCOUT)); fs.renameSync(datei + '.tmp', datei);
+fs.writeFileSync(datei + '.tmp', encrypt(JSON.stringify(daten), SCHLUESSEL)); fs.renameSync(datei + '.tmp', datei);
 const alt = fs.readdirSync(DIR).filter((f) => /^sicherung-\d{4}-\d{2}-\d{2}\.enc$/.test(f)).sort();
-for (const f of alt.slice(0, Math.max(0, alt.length - BEHALTEN))) fs.unlinkSync(path.join(DIR, f));
-console.log('Sicherung geschrieben: ' + datei + ' (' + daten.spieler_akten.length + ' Akten, ' + daten.techniktests.length + ' Techniktests, ' + daten.verlauf.length + ' Verlaufseinträge, ' + personen.length + ' Personen' + (daten.merklisten ? ', ' + daten.merklisten.length + ' Merklisten mit ' + (daten.merkliste || []).length + ' Einträgen' : '') + (daten.wuerfe ? ', ' + daten.wuerfe.length + ' Würfe' : '') + ').');
+const woche = (f) => Math.floor((Date.parse(f.slice(10, 20)) / 864e5 + 3) / 7), letzte = new Map(alt.map((f) => [woche(f), f])), bleibt = new Set([...alt.slice(-TAGE), ...[...letzte.values()].slice(-WOCHEN)]);
+for (const f of alt) if (!bleibt.has(f)) fs.unlinkSync(path.join(DIR, f));
+console.log('Sicherung geschrieben: ' + datei + ' (' + daten.spieler_akten.length + ' Akten, ' + daten.techniktests.length + ' Techniktests, ' + daten.verlauf.length + ' Verlaufseinträge, ' + personen.length + ' Personen' + (daten.merklisten ? ', ' + daten.merklisten.length + ' Merklisten mit ' + (daten.merkliste || []).length + ' Einträgen' : '') + (daten.wuerfe ? ', ' + daten.wuerfe.length + ' Würfe' : '') + (daten.eintraege ? ', ' + daten.eintraege.length + ' weitere Einträge' : '') + ').');

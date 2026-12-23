@@ -600,9 +600,16 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 .zgdemo { display: inline-flex; gap: 8px; align-items: center; margin-left: 8px; font-weight: 600; } .zgdemo select { width: auto; }
 .zgweg { display: none; } .zgp { border-top: 1px solid var(--line); padding: 14px 0; display: grid; grid-template-columns: minmax(180px, 1fr) minmax(170px, 220px) minmax(220px, 2fr) auto; gap: 10px 16px; align-items: center; } .zgp:first-of-type { border-top: 0; }
 .zgp > div { min-width: 0; overflow-wrap: anywhere; } .zgp .days { margin: 0; } .zgp .msg { display: block; }
-.inzug #zsAus { display: none; } .zgp .msg:empty { display: none; } .zgt[hidden] { display: block; visibility: hidden; } #zsSub:has([data-zsub="zugang"]:not([hidden])) { grid-template-columns: repeat(5, 1fr); max-width: 860px; }
+.inzug #zsAus { display: none; } .zgp .msg:empty { display: none; } .zgt[hidden] { display: block; visibility: hidden; } @media (min-width: 861px) { body #zsSub { display: inline-flex; flex-wrap: wrap; max-width: 100%; } body #zsSub button { padding: 10px 14px; } }
 @media (max-width: 1100px) { .zgp { grid-template-columns: 1fr; } .zgt[hidden] { display: none; } }
-@media (max-width: 860px) { #zsSub [data-zsub="zugang"] { grid-column: 1 / -1; } }
+@media (max-width: 860px) { #zsSub [data-zsub="zugang"] { grid-column: auto; } }
+/* Kontakte, Mitteilungen, Dokumente */
+#zsKon .card, #zsInf .card { margin-bottom: 14px; } .kol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 0 28px; align-items: start; } .kob { border-top: 1px solid var(--line); padding: 12px 0; min-width: 0; } .kob h4 { margin: 0 0 4px; font-size: 16px; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.kop { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 6px 0; font-size: 14.5px; } .kop > span:first-child { min-width: 118px; } .kop a { color: inherit; font-weight: 600; min-height: 34px; display: inline-flex; align-items: center; overflow-wrap: anywhere; }
+.kof, .inf { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 640px; padding-top: 8px; } .kof label, .inf label { display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; min-width: 0; align-content: start; } .kof label > *, .inf > label > * { width: 100%; font-weight: 400; min-width: 0; } .kof .w, .inf .w { grid-column: 1 / -1; } .kof h5 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 14px; }
+.mit { border-top: 1px solid var(--line); padding: 14px 0; } .mit h4 { margin: 0 0 2px; font-size: 16.5px; } .mit p { margin: 6px 0; overflow-wrap: anywhere; } .mit .row { margin-top: 8px; } .mitneu { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #FFDD15; box-shadow: 0 0 0 1px var(--line); margin-right: 7px; } #zsSub .badge { margin-left: 6px; }
+.kof input, .inf input:not([type="checkbox"]), .inf textarea { font: inherit; font-size: 15px; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); } .mit .msg:empty, .kof .msg:empty, .inf .msg:empty { display: none; } #zsKon .chipbtn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+@media (max-width: 480px) { .kof, .inf { grid-template-columns: 1fr; } }
 /* Feinschliff nach dem Rundgang: Abstände, Lesbarkeit, Tippflächen */
 .chips:empty { display: none; } .rating button:not(.on) { color: var(--ink-2); opacity: .6; }
 @media screen and (min-width: 861px) { .filters > .field { max-width: 300px; } .filters > .fyear { flex-basis: 112px; max-width: 150px; } .morefiltbody .check { min-height: 42px; display: flex; align-items: center; } }
@@ -920,13 +927,15 @@ body.vorrat #zsSub, body.vorrat #zsAddBtn, body.vorrat #zsAdd, body.vorrat #zsEx
       </div>
       <div class="notice" id="zsVorrat" style="margin-bottom:14px" hidden><b>Kein Netz.</b> Die Anwesenheit geht trotzdem: Deine Einträge bleiben auf diesem Gerät und werden später von selbst übertragen. Akten, Training und Kaderplaner sind wieder da, sobald du Internet hast.</div>
       <div class="tiles" id="zsTiles"></div>
-      <div class="seg" id="zsSub" role="group" aria-label="Bereich"><button data-zsub="uebersicht">Übersicht</button><button data-zsub="anwesend">Anwesenheit</button><button data-zsub="training">Training und Belastung</button><button data-zsub="kader">Kaderplaner</button><button data-zsub="zugang" hidden>Zugänge</button></div>
+      <div class="seg" id="zsSub" role="group" aria-label="Bereich"><button data-zsub="uebersicht">Übersicht</button><button data-zsub="anwesend">Anwesenheit</button><button data-zsub="training">Training und Belastung</button><button data-zsub="kader">Kaderplaner</button><button data-zsub="kontakte">Kontakte</button><button data-zsub="infos">Mitteilungen</button><button data-zsub="zugang" hidden>Zugänge</button></div>
       <div id="zsExNote" data-exnote></div>
       <div id="zsTrain" hidden><div id="trBody"></div><div class="card" id="blBox"><h3 id="blSum">Belastung im Blick</h3><div id="blBody"></div></div></div>
       <div class="notice" id="zsAus" hidden></div>
       <div id="zsAnw" hidden></div>
       <div id="zsKader" hidden></div>
       <div id="zsZug" hidden></div>
+      <div id="zsKon" hidden></div>
+      <div id="zsInf" hidden></div>
       <div id="zsUeb">
       <div class="card talfilters">
         <div class="field"><label for="zsQ">Name</label><input type="search" id="zsQ" placeholder="Name suchen" autocomplete="off"></div>
@@ -944,7 +953,7 @@ body.vorrat #zsSub, body.vorrat #zsAddBtn, body.vorrat #zsAdd, body.vorrat #zsEx
       </div>
       <details class="hint" id="zsSicherung">
         <summary>Sicherung wiederherstellen</summary>
-        <p class="small muted">Jede Woche legt ein automatischer Job eine verschlüsselte Sicherung im Projekt ab (Ordner «sicherung»). Mit dieser Funktion spielst du eine solche Datei zurück in den Zentralspeicher, zum Beispiel nach einem Versehen. Das Passwort ist dasselbe wie beim Wochenjob.</p>
+        <p class="small muted">Jeden Tag legt ein automatischer Job eine verschlüsselte Sicherung im Projekt ab (Ordner «sicherung»). Mit dieser Funktion spielst du eine solche Datei zurück in den Zentralspeicher, zum Beispiel nach einem Versehen. Das Passwort ist der Schlüssel, der auf GitHub als SICHERUNG_SCHLUESSEL hinterlegt ist. Für Sicherungen bis zum 23.12.2026 gilt noch das Scouting-Passwort. Zurückgespielt werden Akten und Techniktests.</p>
         <div class="row" style="align-items:end"><div class="field"><label for="zsRestoreFile">Sicherungsdatei (.enc)</label><input type="file" id="zsRestoreFile" accept=".enc,application/json"></div><div class="field"><label for="zsRestorePw">Passwort</label><input type="password" id="zsRestorePw" autocomplete="off"></div><button class="btn secondary" id="zsRestoreCheck">Prüfen</button><button class="btn" id="zsRestoreGo" disabled>Einspielen</button></div>
         <p class="msg" id="zsRestoreInfo" aria-live="polite"></p>
       </details>
@@ -4750,12 +4759,12 @@ function renderAkte() {
   $('#akteDrawer').innerHTML =
     '<div class="dhead"><div><h2 class="dname" id="akTitle"><b>' + esc(s.sur) + '</b> <span>' + esc(s.first) + '</span></h2><p class="muted" style="margin-top:6px">' + esc([p.year ? 'Jahrgang ' + p.year : '', lg].filter(Boolean).join(', ')) + '</p></div><button class="btn secondary" id="akClose">Schliessen</button></div>' +
     wegBar(o.pid, 'akte') + '<p style="margin:10px 0 4px"><span class="small muted" id="akVersion"></span></p><div id="akInfo" class="notice" hidden></div><div id="akConf" class="notice warn" hidden></div>' +
-    '<div id="akAus"></div><div id="akFields"></div>' +
+    '<div id="akAus"></div><div id="akKon"></div><div id="akFields"></div>' +
     '<div class="row" style="margin:12px 0 4px"><button class="btn" id="akSave" disabled>Speichern</button><button class="btn secondary" id="akReset" disabled>Verwerfen</button><span class="msg" id="akMsg" aria-live="polite"></span></div>' +
     '<h3 style="margin-top:22px">Techniktests</h3><div id="akTests"></div>' +
     '<details style="margin-top:20px" id="akVerlaufBox"><summary style="cursor:pointer;font-weight:700">Änderungsverlauf</summary><div id="akVerlauf" class="small" style="margin-top:8px"></div></details>' +
     '<div style="margin-top:22px;border-top:1px solid var(--line);padding-top:14px"' + (zgT() ? ' hidden' : '') + '>' + (zsRaus().has(String(o.pid)) ? '<p class="small muted">Dieser Spieler ist aus der Spielerübersicht entfernt.</p><button class="btn secondary" data-akraus="zurueck">Zurückholen</button>' : '<button class="btn secondary" data-akraus="weg">Aus der Spielerübersicht entfernen</button><p class="small muted" style="margin:8px 0 0">Die Akte bleibt gespeichert, du kannst ihn jederzeit zurückholen.</p>') + '</div>';
-  renderAkAus(); renderAkteFields(); renderAkteTests(); renderAkteVerlauf();
+  renderAkAus(); renderAkKon(); renderAkteFields(); renderAkteTests(); renderAkteVerlauf();
 }
 function renderAkteFields() {
   const z = state.zs, o = z.open; if (!o) return; const a = o.base, f = o.form;
@@ -4934,7 +4943,7 @@ async function zsRestoreCheck() {
     if (!j || j.art !== 'sicherung-spielerakten' || !Array.isArray(j.spieler_akten) || !Array.isArray(j.techniktests)) throw new Error('Format');
     state.zs.restoreData = j; $('#zsRestoreGo').disabled = false; info.className = 'msg ok';
     info.textContent = 'Sicherung vom ' + fmtDT(j.erstellt) + ': ' + j.spieler_akten.length + ' Akten, ' + j.techniktests.length + ' Techniktests, ' + (j.verlauf || []).length + ' Verlaufseinträge.';
-  } catch (e) { info.className = 'msg err'; info.textContent = 'Die Datei lässt sich nicht öffnen. Stimmt das Passwort (dasselbe wie beim Wochenjob), und ist es eine Sicherungsdatei?'; }
+  } catch (e) { info.className = 'msg err'; info.textContent = 'Die Datei lässt sich nicht öffnen. Stimmt der Schlüssel, und ist es eine Sicherungsdatei?'; }
 }
 async function zsRestoreGo() {
   const j = state.zs.restoreData, info = $('#zsRestoreInfo'); if (!j) return;
@@ -5456,7 +5465,7 @@ $('#copyTable').onclick = async () => {
 /* ---------- Einführung für neue Nutzer ----------
    Erscheint einmal, sobald Daten geladen sind (gemerkt im Browser), und jederzeit über den Knopf «?» oben. */
 // v = Reiter, der für den Schritt aufgeht; neu = zeigen wir einmal auch denen, die die Einführung schon kennen
-const TOUR_NEU = 5, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
+const TOUR_NEU = 6, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
 const TOUR = [
   { neu: 1, sel: () => '#askForm', t: 'Suche per Satz', x: 'Schreib einfach, wen du suchst, zum Beispiel «Linkshänder ab Jahrgang 2009, maximal 40 km entfernt». Die Filter stellen sich dann von selbst ein.' },
   { sel: () => (matchMedia('(max-width: 860px)').matches ? '#filterToggle' : '#filterPanel'), t: 'Filter', x: 'Hier stellst du ein, wen du suchst: Liga und Gruppe (mehrere auf einmal möglich), Team, Jahrgang, Gebiet und mehr. Aktive Filter erscheinen oben über der Liste und lassen sich mit ✕ einzeln entfernen.' },
@@ -5473,6 +5482,8 @@ const TOUR = [
   { neu: 3, v: 'staefa', pre: tourSub('anwesend'), sel: () => '#zsSub [data-zsub="anwesend"]', t: 'Anwesenheit', x: 'Hier meldest du Spieler von einem Training ab. Alle gelten als dabei, du tippst nur auf «Fehlt». Wer in der Akte als verletzt oder abwesend steht, ist automatisch abgemeldet. Nach dem Training bestätigst du einmal, dann zählt es in der Übersicht.' },
   { neu: 1, v: 'staefa', pre: tourSub('training'), sel: () => '#zsSub [data-zsub="training"]', t: 'Training und Belastung', x: 'Nach der Anmeldung trägst du hier die Trainingszeiten der Teams ein. Trainiert jemand an einem Tag mit einem anderen Team, passt du das beim Spieler an. Darunter siehst du, wer viele Spiele und wenig freie Tage hat.' },
   { neu: 5, v: 'staefa', sel: () => '#zsSub', t: 'Jeder sieht sein Team', x: 'Trainer sehen hier die Akten, die Anwesenheit und den Kaderplaner ihrer eigenen Teams. Die Leitung sieht alles und vergibt im Bereich «Zugänge», wer welches Team betreut.' },
+  { neu: 6, v: 'staefa', pre: tourSub('kontakte'), sel: () => '#zsSub [data-zsub="kontakte"]', t: 'Kontakte', x: 'Hier stehen Telefon und E-Mail von Spielern und Eltern, nach Team. Ein Tipp auf die Nummer ruft an. Du siehst nur die Kontakte deiner eigenen Spieler.' },
+  { neu: 6, v: 'staefa', pre: tourSub('infos'), sel: () => '#zsSub [data-zsub="infos"]', t: 'Mitteilungen und Dokumente', x: 'Schreib eine Mitteilung an ein oder mehrere Teams und schick sie bei Bedarf gleich per E-Mail an Spieler und Eltern. Darunter legst du Dokumente ab, zum Beispiel ein Reglement oder den Lagerbrief.' },
   { neu: 2, v: 'merk', sel: () => '#prBox', t: 'Probetraining', x: 'Nach der Anmeldung begleitest du hier Spieler vom ersten Interesse bis zum Entscheid. Wählst du ein Team, schlägt die Website seine nächsten Trainings vor. Bei einer Zusage legt sie direkt die Akte an.' },
   { neu: 2, v: 'staefa', sel: () => (lsGet('scouting.zsub', '') && $('#zsAus') && !$('#zsAus').hidden ? '#zsAus' : '#zsSub'), t: 'Verletzt oder abwesend', x: 'In der Akte trägst du ein, wer bis wann fehlt. Danach siehst du es hier oben, in der Spielerliste, im Kaderplaner und bei der Belastung.' },
   { neu: 1, v: 'staefa', pre: tourSub('kader'), sel: () => '#zsSub [data-zsub="kader"]', t: 'Kaderplaner', x: 'Teile die Spieler für diese und die nächsten Saisons auf die Positionen ein. Du siehst sofort, wo jemand fehlt und wer von deiner Merkliste passen würde.' },
@@ -5939,6 +5950,7 @@ Object.assign(MEM, {
     if (P[1]) add('ausfall', P[1].id, { grund: 'verletzt', von: tg(-6), bis: tg(21) }); if (P[2]) add('ausfall', P[2].id, { grund: 'ferien', von: tg(-1), bis: tg(5) });
     const own = new Set(P.map((p) => p.id)), fremd = [...zsAllPlayers(d).values()].filter((p) => !own.has(p.id) && allPlayers('F').has(p.id)).slice(0, 5);
     [{ stufe: 'interesse', seit: tg(-200) }, { stufe: 'kontakt', seit: tg(-20) }, { stufe: 'eingeladen', team: (T[0] || {}).id || '', datum: tg(6), von: '18:00', bis: '19:30', seit: tg(-3) }, { stufe: 'war', datum: tg(-4), eindruck: 'Schnell im Kopf, wurde vom Team gut aufgenommen.', seit: tg(-4) }, { stufe: 'entscheid', entscheid: 'spaeter', wieder: tg(-1), seit: tg(-120) }].forEach((x, i) => { const p = fremd[i]; if (p) add('probe', p.id, { name: p.name, rolle: 'F', year: (d.players[p.id] || {}).year || 0, verein: p.team, wer: 'Trainer A', team: '', datum: '', von: '', bis: '', eindruck: '', entscheid: '', wieder: '', ...x }); });
+    koDemo(add, P, T, tg);
     return m.ex;
   },
   async exAll() { return [...MEM.exStore().values()].filter(zgDemoSieht).map((r) => JSON.parse(JSON.stringify(r))); },
@@ -5991,7 +6003,7 @@ function exShow(force) {
   document.querySelectorAll('[data-exnote]').forEach((e) => { e.innerHTML = exNote(); }); if (tippt) return;
   prPunkt(); if (state.view === 'merk') renderPr();
   if (state.view === 'start') renderStart(); else if (state.view === 'halle') renderHalle(); else if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderStaefa();
-  if (state.zs.open) { renderAkAus(); renderAkTrain(); akDirty(); }
+  if (state.zs.open) { renderAkAus(); renderAkKon(); renderAkTrain(); akDirty(); }
   if (state.open && !$('#drawer').hidden && (state.open.plan != null || state.open.probe || (state.open.id != null && a !== $('#dNote')))) renderDrawer();
 }
 function exNote() {
@@ -6151,8 +6163,8 @@ state.zsub = lsGet('scouting.zsub', 'uebersicht');
 function renderZsSub() {
   const s = state.zs.vorrat ? 'anwesend' : state.zsub === 'zugang' && !zgLeitung() ? 'uebersicht' : state.zsub; if (!state.ex.loaded && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
   document.querySelectorAll('#zsSub [data-zsub]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zsub === s));
-  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsZug').hidden = s !== 'zugang'; $('#zsBody').classList.toggle('inzug', s === 'zugang'); $('#zsTiles').hidden = s !== 'uebersicht'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
-  if (s === 'anwesend') renderAnw(); else if (s === 'training') renderTrain(); else if (s === 'kader') renderKader(); else if (s === 'zugang') renderZugang();
+  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsZug').hidden = s !== 'zugang'; $('#zsKon').hidden = s !== 'kontakte'; $('#zsInf').hidden = s !== 'infos'; miPunkt(); $('#zsBody').classList.toggle('inzug', ['zugang', 'kontakte', 'infos'].includes(s)); $('#zsTiles').hidden = s !== 'uebersicht'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
+  if (s === 'anwesend') renderAnw(); else if (s === 'training') renderTrain(); else if (s === 'kader') renderKader(); else if (s === 'zugang') renderZugang(); else if (s === 'kontakte') renderKontakte(); else if (s === 'infos') renderInfos();
 }
 $('#zsSub').addEventListener('click', (e) => { const b = e.target.closest('[data-zsub]'); if (b) { state.zsub = b.dataset.zsub; lsSet('scouting.zsub', state.zsub); renderZsSub(); } });
 
@@ -6392,7 +6404,7 @@ function renderAkAus() {
   const heute = isoTag(refNow()), L = (auMap().get(o.pid) || []).slice().reverse(), jetzt = auAm(L, heute), offen = L.filter((r) => !r.daten.bis || r.daten.bis >= heute), alte = L.filter((r) => !offen.includes(r));
   const zeile = (r) => '<div class="plz"><div><b>' + esc(auName(r.daten)) + '</b> <span class="small">' + esc(tagTxt(r.daten.von)) + (r.daten.bis ? ' bis ' + esc(tagTxt(r.daten.bis)) : ', Ende offen') + '</span></div><div class="plb">' + (r === jetzt ? '<button class="btn secondary" data-auda="' + r.id + '">Ist wieder da</button>' : '') + '<button class="linkbtn small" data-audel="' + r.id + '">Löschen</button></div></div>';
   box.innerHTML = '<div class="field"><span class="lbl">Verletzt oder abwesend</span>' + (offen.length ? offen.map(zeile).join('') : '<p class="small muted" style="margin:0">Zurzeit ist nichts eingetragen.</p>') + anAkte(o.pid) +
-    '<details class="pladd"><summary>Ausfall eintragen</summary><form id="akAusF"><label>Grund<select name="grund">' + opts(AU_G.map(([k, l]) => [k, k === 'anderes' ? 'Anderer Grund' : l]), 'verletzt') + '</select></label><span></span><label>Fehlt ab<input type="date" name="von" required value="' + heute + '"></label><label>Bis und mit (leer = offen)<input type="date" name="bis"></label><p class="small muted w" style="margin:0">Bitte keine Diagnose eintragen. Alle angemeldeten Personen sehen, wer wie lange fehlt.</p><button class="btn">Eintragen</button><span class="msg err" aria-live="polite"></span></form>' +
+    '<details class="pladd"><summary>Ausfall eintragen</summary><form id="akAusF"><label>Grund<select name="grund">' + opts(AU_G.map(([k, l]) => [k, k === 'anderes' ? 'Anderer Grund' : l]), 'verletzt') + '</select></label><span></span><label>Fehlt ab<input type="date" name="von" required value="' + heute + '"></label><label>Bis und mit (leer = offen)<input type="date" name="bis"></label><p class="small muted w" style="margin:0">Bitte keine Diagnose eintragen. Die Leitung und die Trainer des Spielers sehen, wer wie lange fehlt.</p><button class="btn">Eintragen</button><span class="msg err" aria-live="polite"></span></form>' +
     (alte.length ? '<p class="small" style="margin:10px 0 4px"><b>Frühere Ausfälle</b></p>' + alte.map(zeile).join('') : '') + '</details></div>';
 }
 function auSubmit(f) {
@@ -6757,7 +6769,7 @@ function renderStart() {
   const bereit = !istApp() && !('serviceWorker' in navigator) ? '' : mode !== 'verbunden' ? (mode === 'demo' ? '' : 'Für die Anwesenheit ohne Netz: einmal unter «Stäfa» anmelden.') : state.app.vorrat ? '<b>✓ Bereit für die Halle.</b> Auf diesem Gerät gespeichert: ' + esc(new Date(state.app.vorrat).toLocaleString('de-CH', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })) + '.' : 'Die Daten für die Halle werden noch gespeichert. Lass die App kurz mit Internet offen.';
   const K = (ico, t, x, inhalt, st, knopf) => '<div class="card stk"><div class="sth"><span class="sti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ico + '"/></svg></span><div><h3>' + t + '</h3><p class="small muted">' + x + '</p></div></div>' + inhalt + '<button class="btn" data-st="' + st + '">' + knopf + '</button></div>';
   box.innerHTML = '<div class="stkopf"><h2>' + esc(new Date(refNow()).toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' })) + '</h2><span class="bl ' + (netz ? 'bl0' : 'bl1') + '">' + (netz ? 'Mit Netz' : 'Ohne Netz') + '</span></div>' +
-    (n ? '<div class="notice"><b>' + (n === 1 ? '1 Eintrag wartet' : n + ' Einträge warten') + ' auf diesem Gerät.</b> ' + (mode === 'verbunden' ? 'Sie werden von selbst übertragen, sobald du Netz hast.' : 'Melde dich an, dann werden sie übertragen.') + '</div>' : '') + '<div class="stg">' +
+    (n ? '<div class="notice"><b>' + (n === 1 ? '1 Eintrag wartet' : n + ' Einträge warten') + ' auf diesem Gerät.</b> ' + (mode === 'verbunden' ? 'Sie werden von selbst übertragen, sobald du Netz hast.' : 'Melde dich an, dann werden sie übertragen.') + '</div>' : '') + (da ? miStart() : '') + '<div class="stg">' +
     K('M8 4H5v17h14V4h-3M9 2h6v4H9zM8.500 13l2.500 2.500 4.500-5', 'Anwesenheit', 'Wer ist im Training?', tr, 'anwesend', trKnopf) +
     K('M12 3l2.700 6 6.300.600-4.800 4.300 1.400 6.400L12 17l-5.600 3.300 1.400-6.400L3 9.600 9.300 9z', 'Spieler bewerten', nx ? 'Nächstes eigenes Spiel: ' + esc(fmtWhen(nx.date) + ', ' + nx.homeName + ' – ' + nx.awayName) : 'Noten von 1 bis 4, direkt in der Halle', sp('stha'), 'halle', G.length ? 'Anderes Spiel wählen' : 'Spiel wählen') +
     K('M3 20V5h18v15M3 10h18M9 5v15M15 5v15', 'Würfe erfassen', 'Wer wirft von wo wohin?', sp('stwu'), 'wurf', G.length ? 'Anderes Spiel wählen' : 'Spiel wählen') + '</div>' +
@@ -6773,6 +6785,7 @@ function stAnwesend(key) {
 $('#viewStart').addEventListener('click', async (e) => {
   const c = (q) => e.target.closest(q); let b;
   if ((b = c('[data-stan]'))) return stAnwesend(b.dataset.stan);
+  if (c('[data-stinfo]')) { state.zsub = 'infos'; lsSet('scouting.zsub', 'infos'); setView('staefa'); return window.scrollTo(0, 0); }
   if ((b = c('[data-stha]'))) { state.ha.game = b.dataset.stha.slice(2); state.ha.sub = 'bewerten'; setView('halle'); return window.scrollTo(0, 0); }
   if ((b = c('[data-stwu]'))) { const ws = state.ws; if (ws.game !== b.dataset.stwu) { ws.game = b.dataset.stwu; ws.atk = 'home'; ws.tws = { home: '', away: '' }; ws.cur = wsBlank(); } ws.pick = false; ws.sub = 'erfassen'; ws.scrollCap = true; return setView('wurf'); }
   if (!(b = c('[data-st]'))) return; const s = b.dataset.st;
@@ -6834,8 +6847,8 @@ function renderZugang() {
   const z = state.zs, d = data(), l = z.zgl, box = $('#zsZug'), T = trTeams(d); if (!l) { box.innerHTML = '<div class="card"><p style="margin:0">' + esc(z.zgErr || 'Wird geladen …') + '</p></div>'; if (!z.zgErr) zgAbgleich(); return; }
   const n = new Map(), L = zgListe(d, [...state.ex.rows.values()], zgChefs(l)), H = l.hand || [], ich = exMail(); for (const t of T) n.set(t.id, new Set([...L.filter((x) => x.t === t.id).map((x) => x.p), ...H.filter((x) => String(x.team) === t.id).map((x) => Number(x.player_id))]).size);
   const P = l.personen.slice().sort((a, b) => (a.rolle !== '') - (b.rolle !== '') || a.name.localeCompare(b.name, 'de')), sorge = P.some((p) => p.rolle === 'sicherung');
-  let h = '<div class="card"><h3>Wer darf was sehen?</h3><p class="small muted" style="margin:0 0 6px">Die Leitung sieht alles. Ein Trainer sieht Akten, Ausfälle und Anwesenheit nur von den Spielern seiner Teams und den Kaderplaner für diese und die nächste Saison. Statistiken und Wurfbilder sehen alle. Neue Personen stehen zuoberst und sehen nichts, bis du sie freischaltest.</p>' +
-    (sorge ? '' : '<div class="notice warn">Noch kein Zugang steht auf «Nur Sicherung». Gib diese Rolle dem Login, das die Sicherung am Sonntag benutzt. Mach es nie zum Trainer, sonst fehlen Akten in der Sicherung.</div>') +
+  let h = '<div class="card"><h3>Wer darf was sehen?</h3><p class="small muted" style="margin:0 0 6px">Die Leitung sieht alles. Ein Trainer sieht Akten, Kontakte, Ausfälle und Anwesenheit nur von den Spielern seiner Teams und den Kaderplaner für diese und die nächste Saison. Statistiken und Wurfbilder sehen alle. Neue Personen stehen zuoberst und sehen nichts, bis du sie freischaltest.</p>' +
+    (sorge ? '' : '<div class="notice warn">Noch kein Zugang steht auf «Nur Sicherung». Gib diese Rolle dem Login, das die tägliche Sicherung benutzt. Mach es nie zum Trainer, sonst fehlen Akten in der Sicherung.</div>') +
     P.map((p) => { const alt = (p.teams || []).filter((t) => !T.some((x) => x.id === String(t))).length; return '<form class="zgp" data-mail="' + esc(p.email) + '"><div><b>' + esc(p.name) + '</b>' + (p.email === ich ? ' <span class="muted">(du)</span>' : '') + '<br><span class="small muted">' + esc(p.email) + '</span></div><select name="rolle" aria-label="Zugang für ' + esc(p.name) + '">' + opts(ZG_R, p.rolle) + '</select><div class="zgt"' + (p.rolle === 'trainer' ? '' : ' hidden') + '><div class="days" role="group" aria-label="Teams von ' + esc(p.name) + '">' + T.map((t) => '<label class="day"><input type="checkbox" name="team" value="' + esc(t.id) + '"' + ((p.teams || []).map(String).includes(t.id) ? ' checked' : '') + '><span>' + esc(t.label) + '</span></label>').join('') + '</div>' + (alt ? '<span class="small muted">Ein Team aus einer früheren Saison fällt beim Speichern weg.</span>' : '') + '</div><div><button class="btn" disabled>Speichern</button><span class="msg small ok" aria-live="polite">' + (z.zgOk === p.email ? 'Gespeichert.' : '') + '</span></div></form>'; }).join('') + '</div>';
   const name = (id) => fullName((staefaPlayers(d).alle.find((p) => p.id === id) || z.akten[id] || zsAllPlayers(d).get(id) || {}).name || 'Spieler ' + id), lab = (t) => (T.find((x) => x.id === String(t)) || { label: 'früheres Team' }).label;
   h += '<div class="card" style="margin-top:14px"><h3>Wer gehört zu welchem Team?</h3><p class="small muted" style="margin:0 0 8px">Das ergibt sich von selbst aus den Einsätzen, dem Trainingsplan und dem Kaderplaner der Leitung. Spielt jemand in zwei Teams, sehen ihn beide Trainer. Nach dem Wochenlauf wird es aufgefrischt, sobald jemand von der Leitung die Website öffnet.</p><p>' + T.map((t) => '<b>' + esc(t.label) + '</b> ' + n.get(t.id) + ' Spieler').join(' · ') + '</p>' +
@@ -6866,7 +6879,7 @@ function zgDemo() {
 }
 function zgDemoSieht(r) {
   if (!zgT()) return true; const g = state.zs.zg, a = r.art, x = r.daten, mein = state.zs.zgs.has(Number(r.player_id)), team = g.teams.includes(String(x.team)), y = parseInt(curSeason(data()), 10), kl = g.klassen.includes(String(x.team)) && [y, y + 1].includes(parseInt(x.saison, 10));
-  return a === 'training' || a === 'raus' ? true : a === 'trainingda' || a === 'probe' ? team : a === 'tspieler' || a === 'anwesend' ? mein || team : a === 'kader' ? kl : a === 'kaderweg' ? !x.team || kl : a === 'beobachtung' ? mein || r.erstellt_email === 'demo@example.ch' : mein;
+  return a === 'training' || a === 'raus' ? true : a === 'trainingda' || a === 'probe' ? team : a === 'mitteilung' || a === 'dokument' ? !(x.teams || []).length || x.teams.some((t) => g.teams.includes(String(t))) : a === 'tspieler' || a === 'anwesend' ? mein || team : a === 'kader' ? kl : a === 'kaderweg' ? !x.team || kl : a === 'beobachtung' ? mein || r.erstellt_email === 'demo@example.ch' : mein;
 }
 Object.assign(MEM, {
   async zugang() { return zgDemo() || { rolle: 'leitung', teams: [], klassen: [], spieler: [] }; },
@@ -6876,6 +6889,132 @@ Object.assign(MEM, {
   async zugangAbgleich() { return true; },
 });
 $('#zgDemo').addEventListener('change', async (e) => { state.zgDemo = e.target.value; if (state.open) closeDetail(); state.zs.open = null; $('#akteDrawer').hidden = true; await zsLoad(); await exLoad(); });
+
+/* ---------- Kontakte, Mitteilungen und Dokumente der Teams. Alles liegt in «eintraege» (kontakt, mitteilung, dokument), Dateien in der
+   Ablage «dokumente» (ANLEITUNG-TRAINER.md, Teil 5). Gespeichert wird nur mit Netz: Kontaktdaten sollen nicht auf Geräten liegen bleiben. ---------- */
+const DO_MAX = 20 * 1024 * 1024, DO_TYP = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
+state.ko = { team: lsGet('scouting.koteam', ''), edit: '', q: '', an: 'eltern' }; state.inf = { neu: false, doku: false };
+async function sbDatei(path, opts = {}, retry = true) {
+  const z = state.zs, ab = () => { zsLogout(true); return Object.assign(new Error('Anmeldung abgelaufen'), { status: 401 }); };
+  if (z.session.expires_at - Date.now() / 1000 < 60) { try { await SB.refresh(); } catch (e) { throw e.status ? ab() : e; } }
+  const r = await fetch(z.cfg.url + '/storage/v1/' + path, { method: opts.method || 'GET', headers: { apikey: z.cfg.key, Authorization: 'Bearer ' + z.session.access_token, ...(opts.headers || {}) }, body: opts.body });
+  if (r.status === 401 && retry) { try { await SB.refresh(); } catch (e) { throw e.status ? ab() : e; } return sbDatei(path, opts, false); }
+  return sbJson(r);
+}
+const doWeg = (p) => p.split('/').map(encodeURIComponent).join('/');
+Object.assign(SB, {
+  dateiPut: (pfad, file, typ) => sbDatei('object/dokumente/' + doWeg(pfad), { method: 'POST', headers: { 'Content-Type': typ, 'x-upsert': 'false' }, body: file }),
+  dateiDel: (pfad) => sbDatei('object/dokumente', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [pfad] }) }),
+  dateiUrl: async (pfad, name) => { const j = await sbDatei('object/sign/dokumente/' + doWeg(pfad), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 120 }) }); return state.zs.cfg.url + '/storage/v1' + (j.signedURL || j.signedUrl) + '&download=' + encodeURIComponent(name); },
+});
+Object.assign(MEM, {
+  async dateiPut(pfad, file) { const m = MEM.init(); m.dateien = m.dateien || {}; m.dateien[pfad] = file; }, async dateiDel(pfad) { const m = MEM.init(); if (m.dateien) delete m.dateien[pfad]; },
+  async dateiUrl(pfad) { const m = MEM.init(); return URL.createObjectURL((m.dateien || {})[pfad] || new Blob(['Beispieldokument aus der Demo'], { type: 'text/plain' })); },
+});
+// Direkt speichern, ohne Warteschlange auf dem Gerät
+async function exJetzt(art, pid, daten, id) { const row = { id: id || exId(), art, player_id: pid == null ? null : pid, daten }; const r = await zsStore().exPut(row); state.ex.rows.set(row.id, r || row); return row.id; }
+async function exJetztWeg(id) { await zsStore().exDel(id); state.ex.rows.delete(id); }
+const teFehler = (e) => (istNetz(e) ? 'Kein Netz. Versuch es nochmals, sobald du Internet hast.' : e.status === 403 || /row-level|Kein Zugriff/i.test(e.message || '') ? 'Dafür fehlt dir der Zugang.' : /bucket/i.test(e.message || '') ? 'Die Ablage ist noch nicht eingerichtet. Führe das SQL aus ANLEITUNG-TRAINER.md noch einmal aus.' : 'Nicht gespeichert: ' + (e.message || 'Fehler'));
+
+// ---- Kontakte ----
+const KO_BEZ = ['Mutter', 'Vater', 'Erziehungsberechtigt', 'Andere'];
+function koVon(pid) { return exRows('kontakt').filter((r) => String(r.player_id) === String(pid)).sort((a, b) => String(b.geaendert_am || '').localeCompare(String(a.geaendert_am || '')))[0] || null; }
+const koEltern = (k) => ((k && k.daten.eltern) || []).filter((e) => e && (e.name || e.tel || e.mail));
+const koTel = (t) => 'tel:' + String(t).replace(/[^\d+]/g, '');
+function koTeam(d, team) { // alle Spieler eines Teams, für Trainer nur die eigenen
+  const L = zgListe(d, [...state.ex.rows.values()], zgChefs(state.zs.zgl)), ids = new Set(L.filter((x) => String(x.t) === String(team)).map((x) => x.p)), ueberall = new Set(L.map((x) => x.p)); for (const h of (state.zs.zgl && state.zs.zgl.hand) || []) if (String(h.team) === String(team)) ids.add(Number(h.player_id));
+  if (zgT()) for (const id of state.zs.zgs) if (!ueberall.has(id)) ids.add(id); // von Hand zugeteilt
+  const N = new Map(trPeople(d).map((p) => [p.id, p.name])); return [...ids].filter((id) => zgMein(id) && N.has(id)).map((id) => ({ id, name: N.get(id) })).sort((a, b) => fullName(a.name).localeCompare(fullName(b.name), 'de'));
+}
+function koAnzeige(k) {
+  if (!k) return '<p class="small muted" style="margin:4px 0">Noch keine Kontaktdaten.</p>'; const x = k.daten, z = (l, t, m) => (t || m ? '<div class="kop"><span>' + l + '</span>' + (t ? '<a href="' + esc(koTel(t)) + '">' + esc(t) + '</a>' : '') + (m ? '<a href="mailto:' + esc(encodeURIComponent(m).replace(/%40/g, '@')) + '">' + esc(m) + '</a>' : '') + '</div>' : '');
+  return z('Spieler', x.handy, x.mail) + koEltern(k).map((e) => z('<b>' + esc(e.name || e.bez) + '</b>' + (e.name && e.bez ? '<br><small class="muted">' + esc(e.bez) + '</small>' : ''), e.tel, e.mail) || '<div class="kop"><b>' + esc(e.name) + '</b></div>').join('');
+}
+function koForm(pid) {
+  const k = koVon(pid), x = (k && k.daten) || {}, E = x.eltern || [], f = (n, l, v, t) => '<label>' + l + '<input type="' + (t || 'text') + '" name="' + n + '" value="' + esc(v || '') + '" autocomplete="off"></label>', el = (i) => { const e = E[i] || {}; return '<h5>' + (i ? 'Zweite Kontaktperson' : 'Kontaktperson') + '</h5>' + f('n' + i, 'Name', e.name) + '<label>Beziehung<select name="b' + i + '">' + opts([['', 'Wählen …'], ...KO_BEZ.map((b) => [b, b])], e.bez) + '</select></label>' + f('t' + i, 'Telefon', e.tel, 'tel') + f('m' + i, 'E-Mail', e.mail, 'email'); };
+  return '<form class="kof" data-kof="' + pid + '" novalidate>' + f('handy', 'Handy des Spielers', x.handy, 'tel') + f('mail', 'E-Mail des Spielers', x.mail, 'email') + el(0) + el(1) + '<div class="row w"><button class="btn">Speichern</button><button type="button" class="btn secondary" data-koab>Abbrechen</button>' + (k ? '<button type="button" class="linkbtn small" data-koweg="' + pid + '">Kontaktdaten löschen</button>' : '') + '</div><p class="msg w" aria-live="polite" style="margin:0"></p></form>';
+}
+const koBox = (pid, titel) => { const ed = state.ko.edit === String(pid); return '<div class="kob" data-kob="' + pid + '"><h4><span>' + titel + '</span>' + (ed ? '' : '<button class="linkbtn small" data-koedit="' + pid + '">' + (koVon(pid) ? 'Ändern' : 'Eintragen') + '</button>') + '</h4>' + (ed ? koForm(pid) : koAnzeige(koVon(pid))) + '</div>'; };
+function koMails(P) { const s = new Set(); for (const p of P) { const k = koVon(p.id); if (!k) continue; if (state.ko.an !== 'eltern' && k.daten.mail) s.add(k.daten.mail.trim()); if (state.ko.an !== 'spieler') for (const e of koEltern(k)) if (e.mail) s.add(e.mail.trim()); } return [...s]; }
+const koAn = (id) => '<label class="small" style="display:inline-flex;gap:8px;align-items:center">An <select id="' + id + '" data-koan style="width:auto">' + opts([['eltern', 'Eltern'], ['spieler', 'Spieler'], ['alle', 'Eltern und Spieler']], state.ko.an) + '</select></label>';
+function renderKontakte() {
+  const box = $('#zsKon'), d = data(), T = zgTeams(d), ko = state.ko; if (box.querySelector('[data-dirty]')) return;
+  if (!T.length) { box.innerHTML = '<div class="card"><p style="margin:0">' + (zgT() ? 'Dir ist noch kein Team zugeteilt. Bitte melde dich bei der Leitung.' : 'In den Daten ist kein Team von Handball Stäfa.') + '</p></div>'; return; }
+  if (!T.some((t) => t.id === String(ko.team))) ko.team = T[0].id; const A = koTeam(d, ko.team), n = A.filter((p) => koVon(p.id)).length, M = koMails(A);
+  box.innerHTML = '<div class="card"><div class="days" role="group" aria-label="Team">' + T.map((t) => '<button class="chipbtn" data-koteam="' + esc(t.id) + '" aria-pressed="' + (t.id === String(ko.team)) + '">' + esc(t.label) + '</button>').join('') + '</div><p style="margin:12px 0 4px"><b>' + n + ' von ' + A.length + '</b> Spielern haben Kontaktdaten. <span class="small muted">Sichtbar nur für die Leitung und die Trainer des Spielers.</span></p>' +
+    '<div class="row" style="align-items:center">' + koAn('koA') + '<button class="btn secondary" data-komail' + (M.length ? '' : ' disabled') + '>E-Mail schreiben</button><button class="btn secondary" data-kokop' + (M.length ? '' : ' disabled') + '>' + (M.length === 1 ? '1 Adresse' : M.length + ' Adressen') + ' kopieren</button><span class="msg" id="koM" aria-live="polite"></span></div></div>' +
+    '<div class="card"><div class="field" style="max-width:320px;margin-bottom:12px"><label for="koQ">Name suchen</label><input type="search" id="koQ" value="' + esc(ko.q) + '" autocomplete="off"></div><div id="koL">' + koListe(A) + '</div></div>';
+}
+function koListe(A) { const W = norm(state.ko.q).split(/\s+/).filter(Boolean), L = A.filter((p) => W.every((w) => norm(p.name).includes(w))); return L.length ? '<div class="kol">' + L.map((p) => koBox(p.id, wegName(p.id, p.name))).join('') + '</div>' : '<p style="margin:0">Niemand gefunden.</p>'; }
+function renderAkKon() { const o = state.zs.open, box = $('#akKon'); if (!o || !box || box.querySelector('[data-dirty]')) return; box.innerHTML = '<div class="field">' + koBox(o.pid, '<span class="lbl">Kontakt</span>') + '</div>'; }
+const koNeu = () => { if (state.view === 'staefa' && state.zsub === 'kontakte') renderKontakte(); renderAkKon(); };
+// Adressen immer als Blindkopie, damit die Eltern sich nicht gegenseitig sehen
+function koSchreiben(M, betreff, text, msg) {
+  const u = 'mailto:?bcc=' + M.map((m) => encodeURIComponent(m).replace(/%40/g, '@')).join(',') + (betreff ? '&subject=' + encodeURIComponent(betreff) : '') + (text ? '&body=' + encodeURIComponent(text.replace(/\r?\n/g, '\r\n')) : '');
+  if (u.length > 1900) { msg.className = 'msg err'; msg.textContent = 'Das ist für das E-Mail-Programm zu lang. Kopiere die Adressen und füge sie bei «Blindkopie (BCC)» ein.'; return; }
+  msg.className = 'msg'; msg.textContent = 'Dein E-Mail-Programm öffnet sich. Die Adressen stehen in der Blindkopie.'; const a = document.createElement('a'); a.href = u; a.click();
+}
+async function koKopieren(M, msg) { const ok = await kopieren(M.join('; ')); msg.className = 'msg ' + (ok ? 'ok' : 'err'); msg.textContent = ok ? 'Kopiert. Füge sie bei «Blindkopie (BCC)» ein.' : 'Das Kopieren hat nicht geklappt.'; }
+document.addEventListener('input', (e) => { const f = e.target.closest && e.target.closest('.kof, .inf'); if (f) { f.dataset.dirty = '1'; return; } if (e.target.id === 'koQ') { state.ko.q = e.target.value; if (!$('#koL [data-dirty]')) $('#koL').innerHTML = koListe(koTeam(data(), state.ko.team)); } });
+document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || t.dataset.koan == null) return; state.ko.an = t.value; if (t.id === 'koA') renderKontakte(); else renderInfos(); const n = $('#' + t.id); if (n) n.focus(); });
+document.addEventListener('submit', async (e) => {
+  const f = e.target; if (!f.classList.contains('kof')) return; e.preventDefault(); const v = (n) => f.elements[n].value.trim(), m = f.querySelector('.msg'), nein = (t) => { m.className = 'msg err w'; m.textContent = t; }, pid = Number(f.dataset.kof), k = koVon(pid);
+  for (const n of ['mail', 'm0', 'm1']) if (v(n) && !/^[^\s@,;?&]+@[^\s@,;?&]+\.[^\s@,;?&]+$/.test(v(n))) { f.elements[n].focus(); return nein('Prüfe die E-Mail-Adresse «' + v(n) + '».'); } for (const n of ['handy', 't0', 't1']) if (v(n) && !/^\+?[\d\s()/.-]{6,}$/.test(v(n))) { f.elements[n].focus(); return nein('Prüfe die Telefonnummer «' + v(n) + '».'); }
+  const x = { handy: v('handy'), mail: v('mail'), eltern: [0, 1].map((i) => ({ name: v('n' + i), bez: v('b' + i), tel: v('t' + i), mail: v('m' + i) })).filter((p) => p.name || p.tel || p.mail) }; if (!x.handy && !x.mail && !x.eltern.length) return nein('Trag mindestens eine Nummer oder E-Mail ein.');
+  const b = f.querySelector('.btn'); b.disabled = true; try { await exJetzt('kontakt', pid, x, k && k.id); delete f.dataset.dirty; state.ko.edit = ''; koNeu(); } catch (er) { b.disabled = false; nein(teFehler(er)); }
+});
+document.addEventListener('click', async (e) => {
+  const c = (s) => e.target.closest && e.target.closest(s); let b;
+  if ((b = c('[data-koedit]'))) { const box = b.closest('#akKon, #zsKon'); if (box.querySelector('[data-dirty]')) { const m = box.querySelector('[data-dirty] .msg'); m.className = 'msg err w'; m.textContent = 'Speichere zuerst diese Änderungen.'; m.scrollIntoView({ block: 'center' }); return; } state.ko.edit = b.dataset.koedit; koNeu(); const i = box.querySelector('.kof input'); if (i) i.focus({ preventScroll: true }); return; }
+  if ((b = c('[data-koab]'))) { delete b.closest('form').dataset.dirty; state.ko.edit = ''; return koNeu(); }
+  if ((b = c('[data-koweg]'))) { if (!exArm(b)) return; const f = b.closest('form'); try { for (const r of exRows('kontakt')) if (String(r.player_id) === b.dataset.koweg) await exJetztWeg(r.id); delete f.dataset.dirty; state.ko.edit = ''; koNeu(); } catch (er) { const m = f.querySelector('.msg'); m.className = 'msg err w'; m.textContent = teFehler(er); } return; }
+  if ((b = c('[data-koteam]'))) { if ($('#zsKon [data-dirty]')) { const m = $('#zsKon [data-dirty] .msg'); m.className = 'msg err w'; m.textContent = 'Speichere zuerst diese Änderungen.'; return; } state.ko.team = b.dataset.koteam; state.ko.edit = ''; lsSet('scouting.koteam', state.ko.team); return renderKontakte(); }
+  if (c('[data-komail]')) return koSchreiben(koMails(koTeam(data(), state.ko.team)), '', '', $('#koM')); if (c('[data-kokop]')) return koKopieren(koMails(koTeam(data(), state.ko.team)), $('#koM'));
+});
+
+// ---- Mitteilungen und Dokumente ----
+const teNeu = (a, b) => String(b.erstellt_am || '').localeCompare(String(a.erstellt_am || '')), teMein = (r) => zgT() ? String(r.erstellt_email || '').toLowerCase() === exMail() : true;
+const teFuer = (d, r) => { const T = r.daten.teams || []; return T.length ? T.map((t) => (trTeams(d).find((x) => x.id === String(t)) || { label: 'früheres Team' }).label).join(', ') : 'Alle Teams'; };
+const miGelesen = () => new Set(lsGet('scouting.mitgelesen', [])), miUngelesen = () => { const G = miGelesen(), ich = exMail(); return exRows('mitteilung').filter((r) => !G.has(r.id) && String(r.erstellt_email || '').toLowerCase() !== ich); };
+function miPunkt() { const b = $('#zsSub [data-zsub="infos"]'), n = miUngelesen().length; b.innerHTML = 'Mitteilungen' + (n ? '<span class="badge">' + n + '</span>' : ''); }
+function miStart() { const L = miUngelesen().sort(teNeu); return L.length ? '<div class="card" style="margin-bottom:14px"><h3>' + (L.length === 1 ? 'Neue Mitteilung' : L.length + ' neue Mitteilungen') + '</h3>' + L.slice(0, 3).map((r) => '<p style="margin:6px 0"><b>' + esc(r.daten.titel) + '</b> <span class="small muted">' + esc(teFuer(data(), r)) + '</span></p>').join('') + '<button class="btn" data-stinfo>Lesen</button></div>' : ''; }
+const teWahl = (d) => '<div class="w"><span class="lbl">Für welche Teams?</span><div class="days" role="group">' + (zgT() ? '' : '<label class="day"><input type="checkbox" name="alle" value="1"><span>Alle Teams</span></label>') + zgTeams(d).map((t, i, L) => '<label class="day"><input type="checkbox" name="team" value="' + esc(t.id) + '"' + (L.length === 1 ? ' checked' : '') + '><span>' + esc(t.label) + '</span></label>').join('') + '</div></div>';
+const teTeams = (f) => (f.elements.alle && f.elements.alle.checked ? [] : [...f.querySelectorAll('[name=team]:checked')].map((i) => i.value));
+const doKb = (n) => (n > 1048576 ? nf(n / 1048576, 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+function renderInfos() {
+  const box = $('#zsInf'), d = data(), S = state.inf; if (box.querySelector('[data-dirty]')) return; if (zgT() && !zgTeams(d).length) { box.innerHTML = '<div class="card"><p style="margin:0">Dir ist noch kein Team zugeteilt. Bitte melde dich bei der Leitung.</p></div>'; return; }
+  const M = exRows('mitteilung').sort(teNeu), D = exRows('dokument').sort(teNeu), un = new Set(miUngelesen().map((r) => r.id)), von = (r) => esc([teFuer(d, r), r.erstellt_von, r.erstellt_am ? fmtDT(r.erstellt_am) : ''].filter(Boolean).join(' · '));
+  box.innerHTML = '<div class="card"><h3>Mitteilungen</h3><p class="small muted" style="margin:0 0 10px">Trainer sehen sie hier und auf der Startseite. Spieler und Eltern haben noch keinen Zugang: Ihnen schickst du die Mitteilung per E-Mail, oder du kopierst den Text in euren Chat.</p>' +
+    (S.neu ? '<form class="inf" id="miF">' + teWahl(d) + '<label class="w">Titel<input type="text" name="titel" maxlength="120" autocomplete="off" placeholder="z. B. Training fällt aus"></label><label class="w">Text<textarea name="text" rows="5" maxlength="4000"></textarea></label><div class="row w"><button class="btn">Veröffentlichen</button><button type="button" class="btn secondary" data-infab="neu">Abbrechen</button></div><p class="msg w" aria-live="polite" style="margin:0"></p></form>' : '<button class="btn" data-infneu="neu">Neue Mitteilung</button>') +
+    (M.length ? '<div style="margin-top:14px">' + M.map((r) => '<div class="mit"><h4>' + (un.has(r.id) ? '<span class="mitneu" title="Neu"></span>' : '') + esc(r.daten.titel) + '</h4><span class="small muted">' + von(r) + '</span><p>' + esc(r.daten.text).replace(/\n/g, '<br>') + '</p><div class="row" style="align-items:center">' + koAn('miA' + r.id) + '<button class="btn secondary" data-mimail="' + r.id + '">Per E-Mail schicken</button><button class="btn secondary" data-mikop="' + r.id + '">Text kopieren</button>' + (teMein(r) ? '<button class="linkbtn small" data-teweg="' + r.id + '">Löschen</button>' : '') + '</div><p class="msg" aria-live="polite" style="margin:4px 0 0"></p></div>').join('') + '</div>' : '<p style="margin:14px 0 0">Noch keine Mitteilungen.</p>') + '</div>' +
+    '<div class="card"><h3>Dokumente</h3><p class="small muted" style="margin:0 0 10px">Zum Beispiel Reglement, Lagerbrief oder Spielplan. PDF, Word, Excel, PowerPoint und Bilder bis 20 MB. Bitte keine Arztzeugnisse oder Ausweise. Behalte das Original, denn die tägliche Sicherung enthält keine Dateien.</p>' +
+    (S.doku ? '<form class="inf" id="doF">' + teWahl(d) + '<label class="w">Datei<input type="file" name="datei" accept="' + Object.keys(DO_TYP).map((k) => '.' + k).join(',') + '"></label><label class="w">Titel<input type="text" name="titel" maxlength="120" autocomplete="off" placeholder="Leer = Name der Datei"></label><div class="row w"><button class="btn">Hochladen</button><button type="button" class="btn secondary" data-infab="doku">Abbrechen</button></div><p class="msg w" aria-live="polite" style="margin:0"></p></form>' : '<button class="btn" data-infneu="doku">Dokument hinzufügen</button>') +
+    (D.length ? '<div style="margin-top:14px">' + D.map((r) => '<div class="mit"><h4>' + esc(r.daten.titel || r.daten.name) + '</h4><span class="small muted">' + von(r) + ' · ' + esc(String(r.daten.name || '').split('.').pop().toUpperCase()) + ', ' + doKb(r.daten.groesse || 0) + '</span><div class="row"><button class="btn secondary" data-dolad="' + r.id + '">Herunterladen</button>' + (teMein(r) ? '<button class="linkbtn small" data-teweg="' + r.id + '">Löschen</button>' : '') + '</div><p class="msg" aria-live="polite" style="margin:4px 0 0"></p></div>').join('') + '</div>' : '<p style="margin:14px 0 0">Noch keine Dokumente.</p>') + '</div>';
+  if (un.size && state.view === 'staefa' && !document.hidden) { const da = new Set(M.map((r) => r.id)); lsSet('scouting.mitgelesen', [...new Set([...miGelesen(), ...un])].filter((i) => da.has(i))); miPunkt(); }
+}
+$('#zsInf').addEventListener('change', (e) => { const f = e.target.closest('.inf'), t = e.target; if (!f) return; f.dataset.dirty = '1'; if (t.name === 'alle' && t.checked) f.querySelectorAll('[name=team]').forEach((i) => { i.checked = false; }); if (t.name === 'team' && t.checked && f.elements.alle) f.elements.alle.checked = false; });
+$('#zsInf').addEventListener('submit', async (e) => {
+  const f = e.target; e.preventDefault(); const m = f.querySelector('.msg'), nein = (t) => { m.className = 'msg err w'; m.textContent = t; }, b = f.querySelector('.btn'), T = teTeams(f), titel = f.elements.titel.value.trim(); if (!T.length && !(f.elements.alle && f.elements.alle.checked)) return nein('Wähle mindestens ein Team.');
+  if (f.id === 'miF') { const text = f.elements.text.value.trim(); if (!titel || !text) return nein('Titel und Text dürfen nicht leer sein.'); b.disabled = true; try { await exJetzt('mitteilung', null, { teams: T, titel, text }); delete f.dataset.dirty; state.inf.neu = false; renderInfos(); } catch (er) { b.disabled = false; nein(teFehler(er)); } return; }
+  const x = f.elements.datei.files[0]; if (!x) return nein('Wähle eine Datei.'); const end = (x.name.split('.').pop() || '').toLowerCase(), typ = DO_TYP[end]; if (!typ) return nein('Diese Art von Datei geht nicht. Erlaubt sind PDF, Word, Excel, PowerPoint und Bilder.'); if (x.size > DO_MAX) return nein('Die Datei ist grösser als 20 MB.');
+  const id = exId(), pfad = id + '/datei.' + end; b.disabled = true; m.className = 'msg w'; m.textContent = 'Wird hochgeladen …'; let da = false;
+  try { await exJetzt('dokument', null, { teams: T, titel, pfad, name: x.name, groesse: x.size }, id); da = true; await zsStore().dateiPut(pfad, x, typ); delete f.dataset.dirty; state.inf.doku = false; renderInfos(); }
+  catch (er) { if (da) await exJetztWeg(id).catch(() => {}); b.disabled = false; nein(teFehler(er)); }
+});
+$('#zsInf').addEventListener('click', async (e) => {
+  const c = (s) => e.target.closest(s); let b; const msg = () => b.closest('.mit').querySelector('.msg'), r = (id) => state.ex.rows.get(id), fehler = (er) => { const m = msg(); m.className = 'msg err'; m.textContent = teFehler(er); };
+  if ((b = c('[data-infneu]'))) { const alt = $('#zsInf [data-dirty]'); if (alt) { const m = alt.querySelector('.msg'); m.className = 'msg err w'; m.textContent = 'Speichere zuerst diese Eingabe oder brich sie ab.'; return; } state.inf[b.dataset.infneu] = true; renderInfos(); const i = $('#zsInf .inf input'); if (i) i.focus({ preventScroll: true }); return; }
+  if ((b = c('[data-infab]'))) { delete b.closest('form').dataset.dirty; state.inf[b.dataset.infab] = false; return renderInfos(); }
+  if ((b = c('[data-mikop]'))) { const x = r(b.dataset.mikop).daten, ok = await kopieren(x.titel + '\n\n' + x.text), m = msg(); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = ok ? 'Kopiert. Füge den Text in euren Chat ein.' : 'Das Kopieren hat nicht geklappt.'; return; }
+  if ((b = c('[data-mimail]'))) { const d = data(), x = r(b.dataset.mimail).daten, T = (x.teams || []).length ? x.teams.filter((t) => zgTeams(d).some((y) => y.id === String(t))) : zgTeams(d).map((t) => t.id), P = new Map(T.flatMap((t) => koTeam(d, t)).map((p) => [p.id, p])), M = koMails([...P.values()]), m = msg(); if (!M.length) { m.className = 'msg err'; m.textContent = 'Für diese Teams sind noch keine passenden E-Mail-Adressen eingetragen. Das machst du unter «Kontakte».'; return; } return koSchreiben(M, x.titel, x.text, m); }
+  if ((b = c('[data-dolad]'))) { b.disabled = true; try { const x = r(b.dataset.dolad).daten, u = await zsStore().dateiUrl(x.pfad, x.name), a = document.createElement('a'); a.href = u; a.download = x.name; document.body.appendChild(a); a.click(); a.remove(); const m = msg(); m.className = 'msg ok'; m.textContent = 'Heruntergeladen.'; } catch (er) { fehler(er); } b.disabled = false; return; }
+  if ((b = c('[data-teweg]'))) { if (!exArm(b)) return; const x = r(b.dataset.teweg); try { if (x.art === 'dokument') await zsStore().dateiDel(x.daten.pfad); await exJetztWeg(x.id); renderInfos(); } catch (er) { fehler(er); } }
+});
+// Beispiele für die Demo
+function koDemo(add, P, T, tg) {
+  P.slice(0, 20).forEach((p, i) => { if (i % 5 === 4) return; const s = splitName(p.name), nr = (n) => '079 000 ' + String(10 + i).padStart(2, '0') + ' ' + String(n).padStart(2, '0'), ma = (v) => norm(v).replace(/\W+/g, '') + i + '@example.ch'; add('kontakt', p.id, { handy: nr(1), mail: i % 3 ? ma(s.first) : '', eltern: [{ name: 'Petra ' + s.sur, bez: 'Mutter', tel: nr(2), mail: ma('petra') }, ...(i % 2 ? [{ name: 'Thomas ' + s.sur, bez: 'Vater', tel: nr(3), mail: ma('thomas') }] : [])] }); });
+  if (T[0]) { add('mitteilung', null, { teams: [T[0].id], titel: 'Training am Freitag später', text: 'Die Halle ist bis 18.30 Uhr besetzt.\nWir beginnen deshalb erst um 18.45 Uhr.' }); add('mitteilung', null, { teams: [], titel: 'Weihnachtsessen', text: 'Bitte meldet euch bis Ende Monat an.' }, 'Demo-Nutzer'); add('dokument', null, { teams: [T[0].id], titel: 'Teamregeln', pfad: 'demo/regeln.pdf', name: 'Teamregeln.pdf', groesse: 84000 }); }
+}
 
 /* ---------- Start ---------- */
 (async () => {

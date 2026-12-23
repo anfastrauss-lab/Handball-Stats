@@ -4,7 +4,7 @@ Ab jetzt sieht nicht mehr jedes Login alles. Es gibt drei Arten von Zugängen:
 
 - **Leitung** sieht und ändert alles und vergibt die Zugänge.
 - **Trainer** sieht Akten, Entwicklungspläne, Ausfälle und Anwesenheit nur von den Spielern seiner Teams und den Kaderplaner seines Teams für diese und die nächste Saison.
-- **Sicherung** darf alles lesen, aber nichts ändern. Das ist der Zugang für die automatische Sicherung am Sonntag.
+- **Sicherung** darf alles lesen, aber nichts ändern. Das ist der Zugang für die tägliche automatische Sicherung.
 
 Statistiken, Wurfbilder und Merklisten bleiben, wie sie sind.
 
@@ -17,6 +17,8 @@ Statistiken, Wurfbilder und Merklisten bleiben, wie sie sind.
 Alle bisherigen Logins sind danach **Leitung**, niemand wird ausgesperrt. Stufe die Trainer im Bereich «Zugänge» um und gib ihnen ihre Teams.
 
 **Neue Logins** sehen zuerst gar nichts. Leg das Login in Supabase unter «Authentication» an und schalte die Person danach im Bereich «Zugänge» frei.
+
+**Kontakte, Mitteilungen und Dokumente** (seit 23.12.2026): Wer den Trainer-Zugang schon früher eingerichtet hat, führt den ganzen Block einmal neu aus. Kontaktdaten sieht nur die Leitung und der Trainer des Spielers.
 
 Du kannst den Block jederzeit erneut ausführen, vergebene Zugänge bleiben erhalten. Wenn du später einmal das SQL aus einer der anderen Anleitungen noch einmal ausführst, führe danach auch dieses hier wieder aus.
 
@@ -74,6 +76,14 @@ create or replace function public.saison_offen(s text) returns boolean language 
     from (select extract(year from now() - interval '6 months')::int as j) x, generate_series(0, 1) n)
 $$;
 
+-- Mitteilungen und Dokumente gehören zu einem oder mehreren Teams. alle = true: jedes Team muss meines sein, sonst reicht eines
+create or replace function public.teams_mein(daten jsonb, alle boolean) returns boolean language sql stable security definer set search_path = public as $$
+  select case
+    when coalesce(jsonb_typeof(daten -> 'teams'), '') <> 'array' then false
+    when jsonb_array_length(daten -> 'teams') = 0 then not alle
+    when alle then not exists (select 1 from jsonb_array_elements_text(daten -> 'teams') t where not public.mein_team(t))
+    else exists (select 1 from jsonb_array_elements_text(daten -> 'teams') t where public.mein_team(t)) end
+$$;
 create or replace function public.eintrag_lesen(art text, pid bigint, daten jsonb, von text) returns boolean language sql stable security definer set search_path = public as $$
   select case
     when not public.ist_person() then false
@@ -81,7 +91,8 @@ create or replace function public.eintrag_lesen(art text, pid bigint, daten json
     when art in ('training', 'raus') then true
     when art = 'trainingda' then public.mein_team(daten ->> 'team')
     when art in ('tspieler', 'anwesend') then public.mein_spieler(pid) or public.mein_team(daten ->> 'team')
-    when art in ('ausfall', 'ziel', 'gespraech') then public.mein_spieler(pid)
+    when art in ('ausfall', 'ziel', 'gespraech', 'kontakt') then public.mein_spieler(pid)
+    when art in ('mitteilung', 'dokument') then public.teams_mein(daten, false)
     when art = 'kader' then public.meine_klasse(daten ->> 'team') and public.saison_offen(daten ->> 'saison')
     when art = 'kaderweg' then coalesce(daten ->> 'team', '') = '' or (public.meine_klasse(daten ->> 'team') and public.saison_offen(daten ->> 'saison'))
     when art = 'probe' then public.mein_team(daten ->> 'team')
@@ -95,7 +106,8 @@ create or replace function public.eintrag_schreiben(art text, pid bigint, daten 
     when art = 'beobachtung' then von = public.ich()
     when public.ist_leitung() then true
     when art in ('training', 'trainingda', 'anwesend', 'probe') then public.mein_team(daten ->> 'team')
-    when art in ('tspieler', 'ausfall', 'ziel', 'gespraech') then public.mein_spieler(pid)
+    when art in ('tspieler', 'ausfall', 'ziel', 'gespraech', 'kontakt') then public.mein_spieler(pid)
+    when art in ('mitteilung', 'dokument') then von = public.ich() and public.teams_mein(daten, true)
     when art in ('kader', 'kaderweg') then public.meine_klasse(daten ->> 'team') and public.saison_offen(daten ->> 'saison')
     else false end
 $$;
@@ -208,5 +220,36 @@ revoke execute on function public.zugang_ich(), public.zugang_liste(), public.zu
 grant execute on function public.zugang_ich(), public.zugang_liste(), public.zugang_setzen(text, text, text[], text[]), public.zugang_hand(bigint, text, boolean), public.zugang_abgleich(text, jsonb) to authenticated;
 
 commit;
+
+-- 5. Ablage für Dokumente (höchstens 20 MB pro Datei, nicht öffentlich)
+begin;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('dokumente', 'dokumente', false, 20971520, array['application/pdf', 'image/jpeg', 'image/png', 'image/webp',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+-- Eine Datei gehört immer zu genau einem Eintrag «dokument»: Der Ordner ist dessen Nummer
+create or replace function public.datei_erlaubt(n text, schreiben boolean) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from eintraege e where e.art = 'dokument' and e.id::text = split_part(n, '/', 1) and e.daten ->> 'pfad' = n
+    and case when schreiben then public.eintrag_schreiben(e.art, e.player_id, e.daten, e.erstellt_email) else public.eintrag_lesen(e.art, e.player_id, e.daten, e.erstellt_email) end)
+$$;
+drop policy if exists "dokumente lesen" on storage.objects;
+drop policy if exists "dokumente ablegen" on storage.objects;
+drop policy if exists "dokumente loeschen" on storage.objects;
+create policy "dokumente lesen"    on storage.objects for select to authenticated using (bucket_id = 'dokumente' and public.datei_erlaubt(name, false));
+create policy "dokumente ablegen"  on storage.objects for insert to authenticated with check (bucket_id = 'dokumente' and public.datei_erlaubt(name, true));
+create policy "dokumente loeschen" on storage.objects for delete to authenticated using (bucket_id = 'dokumente' and public.datei_erlaubt(name, true));
+commit;
 notify pgrst, 'reload schema';
 ```
+
+## Schlüssel für die tägliche Sicherung
+
+Die Sicherung läuft jeden Tag und liegt verschlüsselt im Projekt. Sie braucht einen eigenen Schlüssel, den nur die Leitung kennt. Das Scouting-Passwort geht dafür nicht, denn das kennen auch die Trainer.
+
+1. Denk dir einen Schlüssel mit mindestens 16 Zeichen aus oder lass ihn vom Passwort-Manager erzeugen. **Bewahre ihn sicher auf.** Ohne ihn lässt sich keine Sicherung öffnen.
+2. Öffne auf GitHub im Projekt **Settings → Secrets and variables → Actions** und klicke auf **New repository secret**.
+3. Name: `SICHERUNG_SCHLUESSEL`, bei «Secret» den Schlüssel eintragen und speichern.
+4. Unter **Actions → Sicherung → Run workflow** einmal von Hand starten. Der Lauf muss grün werden.
+
+Dateien aus der Ablage «Dokumente» und die Logins sind in der Sicherung nicht enthalten.
