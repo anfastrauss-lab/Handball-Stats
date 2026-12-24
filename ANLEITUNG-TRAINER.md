@@ -89,7 +89,7 @@ create or replace function public.eintrag_lesen(art text, pid bigint, daten json
     when not public.ist_person() then false
     when public.ist_leitung() or public.ist_sicherung() then true
     when art in ('training', 'raus') then true
-    when art = 'trainingda' then public.mein_team(daten ->> 'team')
+    when art in ('trainingda', 'spielanalyse') then public.mein_team(daten ->> 'team')
     when art in ('tspieler', 'anwesend') then public.mein_spieler(pid) or public.mein_team(daten ->> 'team')
     when art in ('ausfall', 'ziel', 'gespraech', 'kontakt') then public.mein_spieler(pid)
     when art in ('mitteilung', 'dokument') then public.teams_mein(daten, false)
@@ -105,7 +105,7 @@ create or replace function public.eintrag_schreiben(art text, pid bigint, daten 
     when not public.ist_person() or public.ist_sicherung() then false
     when art = 'beobachtung' then von = public.ich()
     when public.ist_leitung() then true
-    when art in ('training', 'trainingda', 'anwesend', 'probe') then public.mein_team(daten ->> 'team')
+    when art in ('training', 'trainingda', 'anwesend', 'probe', 'spielanalyse') then public.mein_team(daten ->> 'team')
     when art in ('tspieler', 'ausfall', 'ziel', 'gespraech', 'kontakt') then public.mein_spieler(pid)
     when art in ('mitteilung', 'dokument') then von = public.ich() and public.teams_mein(daten, true)
     when art in ('kader', 'kaderweg') then public.meine_klasse(daten ->> 'team') and public.saison_offen(daten ->> 'saison')

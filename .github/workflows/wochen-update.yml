@@ -68,7 +68,7 @@ jobs:
           cp index.html _site/
           if [ -f daten.enc ]; then cp daten.enc _site/; fi
           if [ -f app-config.json ]; then cp app-config.json _site/; fi
-          for f in sw.js manifest.webmanifest icon-192.png icon-512.png; do if [ -f "$f" ]; then cp "$f" _site/; fi; done
+          for f in sw.js spiideo-holen.js manifest.webmanifest icon-192.png icon-512.png; do if [ -f "$f" ]; then cp "$f" _site/; fi; done
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v6

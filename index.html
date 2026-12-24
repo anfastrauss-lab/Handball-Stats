@@ -603,6 +603,8 @@ th { background: var(--surface); } td.name, td { border-bottom-color: var(--line
 .inzug #zsAus { display: none; } .zgp .msg:empty { display: none; } .zgt[hidden] { display: block; visibility: hidden; } @media (min-width: 861px) { body #zsSub { display: inline-flex; flex-wrap: wrap; max-width: 100%; } body #zsSub button { padding: 10px 14px; } }
 @media (max-width: 1100px) { .zgp { grid-template-columns: 1fr; } .zgt[hidden] { display: none; } }
 @media (max-width: 860px) { #zsSub [data-zsub="zugang"] { grid-column: auto; } }
+/* Spielanalyse */
+#zsSa { margin-top: 14px; } #zsSa > .card { margin-bottom: 14px; } .salist { display: grid; gap: 4px; width: 100%; text-align: left; cursor: pointer; border: 0; margin-bottom: 10px; } .salist:hover { background: var(--sel); } .sabild { overflow-x: auto; -webkit-overflow-scrolling: touch; } .sabild img { display: block; width: 100%; min-width: 760px; border-radius: 10px; } .sasz h4, #zsSa .card h4 { margin: 16px 0 8px; } .sav { background: var(--surface-2); border-radius: 10px; padding: 8px 12px; } .saweg { padding-left: 20px; display: grid; gap: 10px; } .sabef { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); } .sabef:first-of-type { border-top: 0; } #zsSa .chipbtn { min-height: 42px; padding: 8px 14px; } #zsSa textarea { width: 100%; } #zsSa .vascroll { margin-bottom: 12px; } #zsSa .vascroll td:not(:first-child), #zsSa .vascroll th:not(:first-child) { text-align: right; } #zsSa .seg { margin-bottom: 12px; } #zsSa .vascroll td:first-child, #zsSa .vascroll th:first-child { text-align: left; } @media (max-width: 640px) { #zsSa .vascroll td, #zsSa .vascroll th { padding: 8px 6px; font-size: 13px; } #zsSa .vascroll td:first-child { white-space: normal; } }
 /* Kontakte, Mitteilungen, Dokumente */
 #zsKon .card, #zsInf .card { margin-bottom: 14px; } .kol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 0 28px; align-items: start; } .kob { border-top: 1px solid var(--line); padding: 12px 0; min-width: 0; } .kob h4 { margin: 0 0 4px; font-size: 16px; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
 .kop { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 6px 0; font-size: 14.5px; } .kop > span:first-child { min-width: 118px; } .kop a { color: inherit; font-weight: 600; min-height: 34px; display: inline-flex; align-items: center; overflow-wrap: anywhere; }
@@ -927,7 +929,7 @@ body.vorrat #zsSub, body.vorrat #zsAddBtn, body.vorrat #zsAdd, body.vorrat #zsEx
       </div>
       <div class="notice" id="zsVorrat" style="margin-bottom:14px" hidden><b>Kein Netz.</b> Die Anwesenheit geht trotzdem: Deine Einträge bleiben auf diesem Gerät und werden später von selbst übertragen. Akten, Training und Kaderplaner sind wieder da, sobald du Internet hast.</div>
       <div class="tiles" id="zsTiles"></div>
-      <div class="seg" id="zsSub" role="group" aria-label="Bereich"><button data-zsub="uebersicht">Übersicht</button><button data-zsub="anwesend">Anwesenheit</button><button data-zsub="training">Training und Belastung</button><button data-zsub="kader">Kaderplaner</button><button data-zsub="kontakte">Kontakte</button><button data-zsub="infos">Mitteilungen</button><button data-zsub="zugang" hidden>Zugänge</button></div>
+      <div class="seg" id="zsSub" role="group" aria-label="Bereich"><button data-zsub="uebersicht">Übersicht</button><button data-zsub="anwesend">Anwesenheit</button><button data-zsub="training">Training und Belastung</button><button data-zsub="kader">Kaderplaner</button><button data-zsub="kontakte">Kontakte</button><button data-zsub="infos">Mitteilungen</button><button data-zsub="analyse">Spielanalyse</button><button data-zsub="zugang" hidden>Zugänge</button></div>
       <div id="zsExNote" data-exnote></div>
       <div id="zsTrain" hidden><div id="trBody"></div><div class="card" id="blBox"><h3 id="blSum">Belastung im Blick</h3><div id="blBody"></div></div></div>
       <div class="notice" id="zsAus" hidden></div>
@@ -936,6 +938,7 @@ body.vorrat #zsSub, body.vorrat #zsAddBtn, body.vorrat #zsAdd, body.vorrat #zsEx
       <div id="zsZug" hidden></div>
       <div id="zsKon" hidden></div>
       <div id="zsInf" hidden></div>
+      <div id="zsSa" hidden></div>
       <div id="zsUeb">
       <div class="card talfilters">
         <div class="field"><label for="zsQ">Name</label><input type="search" id="zsQ" placeholder="Name suchen" autocomplete="off"></div>
@@ -5465,7 +5468,7 @@ $('#copyTable').onclick = async () => {
 /* ---------- Einführung für neue Nutzer ----------
    Erscheint einmal, sobald Daten geladen sind (gemerkt im Browser), und jederzeit über den Knopf «?» oben. */
 // v = Reiter, der für den Schritt aufgeht; neu = zeigen wir einmal auch denen, die die Einführung schon kennen
-const TOUR_NEU = 6, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
+const TOUR_NEU = 7, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
 const TOUR = [
   { neu: 1, sel: () => '#askForm', t: 'Suche per Satz', x: 'Schreib einfach, wen du suchst, zum Beispiel «Linkshänder ab Jahrgang 2009, maximal 40 km entfernt». Die Filter stellen sich dann von selbst ein.' },
   { sel: () => (matchMedia('(max-width: 860px)').matches ? '#filterToggle' : '#filterPanel'), t: 'Filter', x: 'Hier stellst du ein, wen du suchst: Liga und Gruppe (mehrere auf einmal möglich), Team, Jahrgang, Gebiet und mehr. Aktive Filter erscheinen oben über der Liste und lassen sich mit ✕ einzeln entfernen.' },
@@ -5484,6 +5487,7 @@ const TOUR = [
   { neu: 5, v: 'staefa', sel: () => '#zsSub', t: 'Jeder sieht sein Team', x: 'Trainer sehen hier die Akten, die Anwesenheit und den Kaderplaner ihrer eigenen Teams. Die Leitung sieht alles und vergibt im Bereich «Zugänge», wer welches Team betreut.' },
   { neu: 6, v: 'staefa', pre: tourSub('kontakte'), sel: () => '#zsSub [data-zsub="kontakte"]', t: 'Kontakte', x: 'Hier stehen Telefon und E-Mail von Spielern und Eltern, nach Team. Ein Tipp auf die Nummer ruft an. Du siehst nur die Kontakte deiner eigenen Spieler.' },
   { neu: 6, v: 'staefa', pre: tourSub('infos'), sel: () => '#zsSub [data-zsub="infos"]', t: 'Mitteilungen und Dokumente', x: 'Schreib eine Mitteilung an ein oder mehrere Teams und schick sie bei Bedarf gleich per E-Mail an Spieler und Eltern. Darunter legst du Dokumente ab, zum Beispiel ein Reglement oder den Lagerbrief.' },
+  { neu: 7, v: 'staefa', pre: tourSub('analyse'), sel: () => '#zsSub [data-zsub="analyse"]', t: 'Spielanalyse', x: 'Hol ein Spiel aus Spiideo, ordne die Szenen anhand der Bilder ein und lies den Bericht. Du siehst nur die Spiele deiner eigenen Teams.' },
   { neu: 2, v: 'merk', sel: () => '#prBox', t: 'Probetraining', x: 'Nach der Anmeldung begleitest du hier Spieler vom ersten Interesse bis zum Entscheid. Wählst du ein Team, schlägt die Website seine nächsten Trainings vor. Bei einer Zusage legt sie direkt die Akte an.' },
   { neu: 2, v: 'staefa', sel: () => (lsGet('scouting.zsub', '') && $('#zsAus') && !$('#zsAus').hidden ? '#zsAus' : '#zsSub'), t: 'Verletzt oder abwesend', x: 'In der Akte trägst du ein, wer bis wann fehlt. Danach siehst du es hier oben, in der Spielerliste, im Kaderplaner und bei der Belastung.' },
   { neu: 1, v: 'staefa', pre: tourSub('kader'), sel: () => '#zsSub [data-zsub="kader"]', t: 'Kaderplaner', x: 'Teile die Spieler für diese und die nächsten Saisons auf die Positionen ein. Du siehst sofort, wo jemand fehlt und wer von deiner Merkliste passen würde.' },
@@ -6163,8 +6167,8 @@ state.zsub = lsGet('scouting.zsub', 'uebersicht');
 function renderZsSub() {
   const s = state.zs.vorrat ? 'anwesend' : state.zsub === 'zugang' && !zgLeitung() ? 'uebersicht' : state.zsub; if (!state.ex.loaded && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
   document.querySelectorAll('#zsSub [data-zsub]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zsub === s));
-  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsZug').hidden = s !== 'zugang'; $('#zsKon').hidden = s !== 'kontakte'; $('#zsInf').hidden = s !== 'infos'; miPunkt(); $('#zsBody').classList.toggle('inzug', ['zugang', 'kontakte', 'infos'].includes(s)); $('#zsTiles').hidden = s !== 'uebersicht'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
-  if (s === 'anwesend') renderAnw(); else if (s === 'training') renderTrain(); else if (s === 'kader') renderKader(); else if (s === 'zugang') renderZugang(); else if (s === 'kontakte') renderKontakte(); else if (s === 'infos') renderInfos();
+  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsZug').hidden = s !== 'zugang'; $('#zsKon').hidden = s !== 'kontakte'; $('#zsInf').hidden = s !== 'infos'; $('#zsSa').hidden = s !== 'analyse'; miPunkt(); $('#zsBody').classList.toggle('inzug', ['zugang', 'kontakte', 'infos', 'analyse'].includes(s)); $('#zsTiles').hidden = s !== 'uebersicht'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
+  if (s === 'anwesend') renderAnw(); else if (s === 'training') renderTrain(); else if (s === 'kader') renderKader(); else if (s === 'zugang') renderZugang(); else if (s === 'kontakte') renderKontakte(); else if (s === 'infos') renderInfos(); else if (s === 'analyse') renderSa();
 }
 $('#zsSub').addEventListener('click', (e) => { const b = e.target.closest('[data-zsub]'); if (b) { state.zsub = b.dataset.zsub; lsSet('scouting.zsub', state.zsub); renderZsSub(); } });
 
@@ -6879,7 +6883,7 @@ function zgDemo() {
 }
 function zgDemoSieht(r) {
   if (!zgT()) return true; const g = state.zs.zg, a = r.art, x = r.daten, mein = state.zs.zgs.has(Number(r.player_id)), team = g.teams.includes(String(x.team)), y = parseInt(curSeason(data()), 10), kl = g.klassen.includes(String(x.team)) && [y, y + 1].includes(parseInt(x.saison, 10));
-  return a === 'training' || a === 'raus' ? true : a === 'trainingda' || a === 'probe' ? team : a === 'mitteilung' || a === 'dokument' ? !(x.teams || []).length || x.teams.some((t) => g.teams.includes(String(t))) : a === 'tspieler' || a === 'anwesend' ? mein || team : a === 'kader' ? kl : a === 'kaderweg' ? !x.team || kl : a === 'beobachtung' ? mein || r.erstellt_email === 'demo@example.ch' : mein;
+  return a === 'training' || a === 'raus' ? true : a === 'trainingda' || a === 'probe' || a === 'spielanalyse' ? team : a === 'mitteilung' || a === 'dokument' ? !(x.teams || []).length || x.teams.some((t) => g.teams.includes(String(t))) : a === 'tspieler' || a === 'anwesend' ? mein || team : a === 'kader' ? kl : a === 'kaderweg' ? !x.team || kl : a === 'beobachtung' ? mein || r.erstellt_email === 'demo@example.ch' : mein;
 }
 Object.assign(MEM, {
   async zugang() { return zgDemo() || { rolle: 'leitung', teams: [], klassen: [], spieler: [] }; },
@@ -7014,6 +7018,157 @@ $('#zsInf').addEventListener('click', async (e) => {
 function koDemo(add, P, T, tg) {
   P.slice(0, 20).forEach((p, i) => { if (i % 5 === 4) return; const s = splitName(p.name), nr = (n) => '079 000 ' + String(10 + i).padStart(2, '0') + ' ' + String(n).padStart(2, '0'), ma = (v) => norm(v).replace(/\W+/g, '') + i + '@example.ch'; add('kontakt', p.id, { handy: nr(1), mail: i % 3 ? ma(s.first) : '', eltern: [{ name: 'Petra ' + s.sur, bez: 'Mutter', tel: nr(2), mail: ma('petra') }, ...(i % 2 ? [{ name: 'Thomas ' + s.sur, bez: 'Vater', tel: nr(3), mail: ma('thomas') }] : [])] }); });
   if (T[0]) { add('mitteilung', null, { teams: [T[0].id], titel: 'Training am Freitag später', text: 'Die Halle ist bis 18.30 Uhr besetzt.\nWir beginnen deshalb erst um 18.45 Uhr.' }); add('mitteilung', null, { teams: [], titel: 'Weihnachtsessen', text: 'Bitte meldet euch bis Ende Monat an.' }, 'Demo-Nutzer'); add('dokument', null, { teams: [T[0].id], titel: 'Teamregeln', pfad: 'demo/regeln.pdf', name: 'Teamregeln.pdf', groesse: 84000 }); }
+}
+
+/* ---------- Spielanalyse (Spiideo). Ein Spiel ist ein Eintrag «spielanalyse» in «eintraege», die Bildreihen liegen in der Ablage
+   «spielanalyse» unter <Nummer des Eintrags>/<Nummer des Ballbesitzes>.jpg (ANLEITUNG-SPIELANALYSE.md). Gespeichert wird nur mit Netz,
+   damit keine Bilder und Namen auf Geräten liegen bleiben. Das Holen aus Spiideo macht spiideo-holen.js. ---------- */
+state.sa = { id: '', tab: 'ang', i: 0, offen: false, vs: false, paket: null, team: '', note: '', url: {}, busy: false, neu: false };
+const SA_SP = [['lemgo', 'Lemgo'], ['eins', '1'], ['zwei', '2'], ['ueber', 'Überzahlspielzug'], ['frei', 'frei'], ['unklar', 'unklar']];
+const SA_KO = [['haelt', 'Kontakt hält'], ['spaet', 'zu spät'], ['geloest', 'Kontakt gelöst'], ['kreis', 'Kreis verloren'], ['kein', 'kein Kontakt'], ['unklar', 'unklar']];
+const SA_AU = [['duell', 'Duell vorne verloren'], ['anlauf', 'Anlauf zu tief empfangen'], ['sperre', 'Sperre des Kreisläufers'], ['uebergabe', 'Übergabe verpasst'], ['unklar', 'unklar']];
+const SA_ERG = { tor: 'Tor', gehalten: 'gehalten', daneben: 'daneben', bv: 'Ballverlust' };
+const saLbl = (L, k) => (L.find((x) => x[0] === k) || ['', ''])[1], saR = () => exRows('spielanalyse').find((r) => r.id === state.sa.id) || null;
+const saAng = (x) => x.ph.filter((p) => p.t === 'S' && p.dau > 15), saAbw = (x) => x.ph.filter((p) => p.t === 'G' && p.dau > 15 && p.w != null && p.z !== '7m');
+const saTor = (L) => L.filter((p) => p.erg === 'tor').length, saQ = (a, b) => (b ? Math.round((a / b) * 100) + ' %' : '–');
+Object.assign(SB, {
+  saPut: (pfad, blob) => sbDatei('object/spielanalyse/' + doWeg(pfad), { method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: blob }),
+  saDel: (L) => sbDatei('object/spielanalyse', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: L }) }),
+  saUrl: async (pfad) => { const j = await sbDatei('object/sign/spielanalyse/' + doWeg(pfad), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 3600 }) }); return state.zs.cfg.url + '/storage/v1' + (j.signedURL || j.signedUrl); },
+});
+Object.assign(MEM, {
+  async saPut(p, b) { const m = MEM.init(); (m.dateien = m.dateien || {})[p] = b; }, async saDel(L) { const m = MEM.init(); for (const p of L) if (m.dateien) delete m.dateien[p]; },
+  async saUrl(p) { const b = (MEM.init().dateien || {})[p]; if (!b) throw new Error('Bild fehlt'); return URL.createObjectURL(b); },
+});
+// Nur bekannte Felder und Typen übernehmen, die Datei kommt von aussen
+function saPruefen(p) {
+  if (!p || p.format !== 'spielanalyse-v1' || !Array.isArray(p.phasen) || !Array.isArray(p.wuerfe)) throw new Error('Das ist keine Spielanalyse aus Spiideo.');
+  const t = (v, n) => String(v == null ? '' : v).slice(0, n), z = (v) => (v == null || v === '' || !isFinite(v) ? null : Number(v)), zo = (v) => (['hoch', 'tief', 'aussen', '7m'].includes(v) ? v : ''), st = (v) => (/^\d+:\d+$/.test(v) ? v : '0:0');
+  const kader = {}, assists = {}; for (const [k, v] of Object.entries(p.kader || {})) if (/^\d+$/.test(k)) kader[k] = t(v, 80); for (const [k, v] of Object.entries(p.assists || {})) if (/^\d+$/.test(k)) assists[k] = z(v) || 0;
+  if (!/^[\w-]{8,64}$/.test(p.spiideo || '') || isNaN(new Date(p.datum))) throw new Error('In der Datei fehlen Spiel oder Datum.');
+  return { spiideo: p.spiideo, datum: new Date(p.datum).toISOString(), ort: t(p.ort, 80), eigenes: t(p.eigenes, 80), gegner: t(p.gegner, 80), stand: st(p.stand), hzstand: st(p.hzstand), kader, assists,
+    ph: p.phasen.slice(0, 400).map((x) => ({ nr: z(x.nr), t: x.t === 'S' ? 'S' : 'G', hz: z(x.hz), dau: z(x.dau) || 0, min: /^\d+:\d\d$/.test(x.min) ? x.min : '', st: st(x.st), erg: SA_ERG[x.erg] ? x.erg : 'bv', w: z(x.w), z: zo(x.z), fw: z(x.fw) || 0, tw: x.tw ? 1 : 0 })),
+    wu: p.wuerfe.slice(0, 400).map((x) => ({ t: x.t === 'S' ? 'S' : 'G', nr: z(x.nr), z: zo(x.z), tor: x.tor ? 1 : 0 })) };
+}
+async function saAnnehmen(p, bilder) {
+  const S = state.sa; try { S.paket = { x: saPruefen(p), bilder: bilder || {} }; S.note = ''; S.id = ''; } catch (e) { S.paket = null; S.note = '!' + e.message; }
+  state.zsub = 'analyse'; if (state.view !== 'staefa') setView('staefa'); else if (!$('#zsMain').hidden && state.zs.loaded) renderZsSub();
+}
+async function saDatei(f) {
+  try {
+    const p = JSON.parse(await f.text()); if (p.format === 'spielanalyse-vorschlag-v1') return saVorschlag(p);
+    const B = {}; for (const [k, v] of Object.entries(p.bilder || {})) if (/^\d+$/.test(k) && /^data:image\/jpeg;base64,/.test(v)) B[k] = new Blob([Uint8Array.from(atob(v.slice(23)), (c) => c.charCodeAt(0))], { type: 'image/jpeg' }); await saAnnehmen(p, B);
+  } catch (e) { state.sa.note = '!Die Datei liess sich nicht lesen.'; renderSa(); }
+}
+async function saVorschlag(p) {
+  const r = exRows('spielanalyse').find((y) => y.daten.spiideo === p.spiideo); if (!r) { state.sa.note = '!Zu diesen Vorschlägen gibt es hier noch kein Spiel.'; return renderSa(); }
+  const sp = {}, ab = {}; for (const [k, v] of Object.entries(p.sp || {})) if (saLbl(SA_SP, v)) sp[k] = v; for (const [k, v] of Object.entries(p.ab || {})) if (v && saLbl(SA_KO, v.k)) ab[k] = { k: v.k, a: saLbl(SA_AU, v.a) ? v.a : '' };
+  await saSpeichern(r, { vs: { sp, ab } }); state.sa.note = 'Vorschläge übernommen: ' + Object.keys(sp).length + ' Angriffe, ' + Object.keys(ab).length + ' Gegnerwürfe.'; renderSa();
+}
+// Änderungen nacheinander speichern, die letzte gewinnt
+let saKette = Promise.resolve();
+function saSpeichern(r, neu) {
+  r.daten = { ...r.daten, ...neu }; state.ex.rows.set(r.id, r); const D = JSON.parse(JSON.stringify(r.daten));
+  saKette = saKette.catch(() => {}).then(() => exJetzt('spielanalyse', null, D, r.id)).then(() => { const n = state.ex.rows.get(r.id); if (n && JSON.stringify(r.daten) !== JSON.stringify(D)) n.daten = r.daten; state.sa.err = ''; }, (e) => { state.sa.err = teFehler(e); }).then(() => { const m = $('#saErr'); if (m) m.textContent = state.sa.err; }); return saKette;
+}
+async function saUebernehmen(team) {
+  const S = state.sa, P = S.paket; if (!P || S.busy) return; S.busy = true; const alt = exRows('spielanalyse').find((r) => r.daten.spiideo === P.x.spiideo && String(r.daten.team) === String(team)), o = alt ? alt.daten : {};
+  const D = { ...P.x, team, sp: o.sp || {}, ab: o.ab || {}, vs: o.vs || {}, ziel: o.ziel || '', bl: o.bl || [] }, N = Object.keys(P.bilder), zeig = (t) => { const m = $('#saMsg'); if (m) m.textContent = t; };
+  try {
+    zeig('Wird gespeichert …'); const id = await exJetzt('spielanalyse', null, D, alt && alt.id), da = new Set(D.bl.map(String)); let fehl = '';
+    for (let i = 0; i < N.length; i++) { zeig('Bild ' + (i + 1) + ' von ' + N.length); try { await zsStore().saPut(id + '/' + N[i] + '.jpg', P.bilder[N[i]]); da.add(N[i]); } catch (e) { fehl = /bucket|row-level|403|not found/i.test((e.message || '') + e.status) ? 'Die Bilder fehlen: Die Ablage dafür ist noch nicht eingerichtet (ANLEITUNG-SPIELANALYSE.md).' : 'Nicht alle Bilder wurden gespeichert. Hol das Spiel nochmals, deine Einordnungen bleiben.'; break; } }
+    const r = state.ex.rows.get(id); await saSpeichern(r, { bl: [...da].map(Number) }); S.paket = null; S.neu = false; S.id = id; S.i = 0; S.tab = 'ang'; S.url = {}; S.note = fehl ? '!' + fehl : 'Gespeichert. Jetzt kannst du die Szenen einordnen.';
+  } catch (e) { S.note = '!' + teFehler(e); }
+  S.busy = false; renderSa();
+}
+const saNote = () => { const n = state.sa.note; return n ? '<p class="msg ' + (n[0] === '!' ? 'err' : 'ok') + '" role="status">' + esc(n.replace(/^!/, '')) + '</p>' : ''; };
+const saTab = (K, R) => '<div class="vascroll"><table class="dtable"><thead><tr>' + K.map((k) => '<th>' + esc(k) + '</th>').join('') + '</tr></thead><tbody>' + R.map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+const saZ = (l, L) => [l, L.length, saTor(L), saQ(saTor(L), L.length), L.filter((p) => p.erg === 'gehalten' || p.erg === 'daneben').length, L.filter((p) => p.erg === 'bv').length], SA_K = ['', 'Angriffe', 'Tore', 'Erfolg', 'Fehlwürfe', 'Ballverluste'];
+function renderSa() {
+  const box = $('#zsSa'), d = data(), S = state.sa, T = zgTeams(d); if (!box || S.busy) return; const r = saR();
+  if (zgT() && !T.length) { box.innerHTML = '<div class="card"><p style="margin:0">Dir ist noch kein Team zugeteilt. Bitte melde dich bei der Leitung.</p></div>'; return; }
+  box.innerHTML = saNote() + (S.paket ? saNeuHTML(T) : r ? saSpielHTML(r, d) : saListe(T)); if (r && !S.paket && S.tab !== 'bericht') saBild(r);
+}
+function saNeuHTML(T) {
+  const x = state.sa.paket.x, n = Object.keys(state.sa.paket.bilder).length, u = (x.eigenes.match(/U\s?(\d\d)/i) || [])[1], vor = T.find((t) => u && t.label.includes('U' + u)) || T[0];
+  return '<div class="card"><h3>Neues Spiel aus Spiideo</h3><p><b>' + esc(x.eigenes + ' – ' + x.gegner + ' ' + x.stand) + '</b><br><span class="small muted">' + esc(fmtDate(x.datum)) + ' · ' + saAng(x).length + ' Positionsangriffe · ' + saAbw(x).length + ' Gegnerwürfe · ' + n + ' Bildreihen</span></p>' +
+    (T.length ? '<div class="row" style="align-items:end"><div class="field"><label for="saTeam">Zu welchem Team gehört es?</label><select id="saTeam">' + T.map((t) => '<option value="' + esc(t.id) + '"' + (t === vor ? ' selected' : '') + '>' + esc(t.label) + '</option>').join('') + '</select></div><button class="btn" data-saja>Speichern</button><button class="btn secondary" data-sanein>Verwerfen</button></div><p class="msg" id="saMsg" aria-live="polite"></p><p class="small muted">Sichtbar nur für die Leitung und die Trainer dieses Teams. Ist das Spiel schon da, bleiben alle Einordnungen erhalten.</p>' : '<p>In den Daten ist kein Team von Handball Stäfa.</p>') + '</div>';
+}
+function saListe(T) {
+  const L = exRows('spielanalyse').sort((a, b) => String(b.daten.datum).localeCompare(String(a.daten.datum))), S = state.sa, team = (x) => (T.find((t) => t.id === String(x.team)) || { label: 'früheres Team' }).label;
+  let h = '<div class="card"><h3>Spielanalyse</h3><p class="small muted" style="margin:0 0 10px">Ein Spiel aus Spiideo holen, die Szenen einordnen, Bericht lesen. Die Analysen sind nur mit Anmeldung sichtbar: für die Leitung und die Trainer des Teams.</p>' +
+    (S.neu ? '<ol class="saweg"><li>Öffne das Spiel in Spiideo am Computer und warte, bis das Video zu sehen ist.</li><li>Starte dort die Übertragung mit dem Lesezeichen <a class="btn secondary" id="saLz" href="#" title="In die Lesezeichenleiste ziehen">Spiel holen</a>. Zieh es dafür einmal von hier in die Lesezeichenleiste. <span class="small muted">Geht das Lesezeichen nicht: <button class="linkbtn" data-sakop>Skript kopieren</button>, in Spiideo F12 drücken, unter «Konsole» einfügen und Enter.</span></li><li>Nach rund vier Minuten auf «An Handball-Stats senden» klicken.</li></ol><p class="small muted">Das Skript liest nur und benutzt deine eigene Anmeldung bei Spiideo. Dein Passwort sieht es nicht.</p><div class="row"><label class="btn secondary" for="saFile">Datei laden</label><input type="file" id="saFile" class="vafile" accept=".json,application/json"><button class="btn secondary" data-sazu>Schliessen</button><span class="msg" id="saKm" aria-live="polite"></span></div>' : '<button class="btn" data-sahol>Neues Spiel holen</button>') + '</div>';
+  if (!state.ex.loaded) return h + '<div class="card"><p style="margin:0">Analysen werden geladen …</p></div>';
+  if (!L.length) return h + '<div class="card"><p class="muted" style="margin:0">Noch kein Spiel vorhanden.</p></div>';
+  h += L.map((r) => { const x = r.daten, a = saAng(x), b = saAbw(x), n = a.filter((p) => (x.sp[p.nr] || {}).k).length + b.filter((p) => (x.ab[p.nr] || {}).k).length, m = a.length + b.length; return '<button class="card salist" data-saauf="' + esc(r.id) + '"><b>' + esc(x.gegner) + ' ' + esc(x.stand) + '</b><span class="small muted">' + esc([team(x), fmtDate(x.datum)].join(' · ')) + '</span><span class="small">' + (n === m ? 'Fertig eingeordnet' : n + ' von ' + m + ' Szenen eingeordnet') + '</span></button>'; }).join('');
+  if (L.length > 1) h += '<div class="card"><h3>Verlauf</h3><p class="small muted">Erfolg im Positionsangriff (Tore pro Angriff, 7 m inbegriffen).</p>' + saTab(['Datum', 'Team', 'Gegner', 'Stäfa', 'Gegner', 'Ballverluste Stäfa'], L.map((r) => { const x = r.daten, a = saAng(x), b = x.ph.filter((p) => p.t === 'G' && p.dau > 15); return [fmtDate(x.datum), team(x), x.gegner, saQ(saTor(a), a.length), saQ(saTor(b), b.length), x.ph.filter((p) => p.t === 'S' && p.erg === 'bv').length]; })) + '</div>';
+  return h;
+}
+const saSzenen = (x) => { const S = state.sa, M = S.tab === 'abw' ? x.ab : x.sp, L = S.tab === 'abw' ? saAbw(x) : saAng(x); return S.offen ? L.filter((p) => !(M[p.nr] || {}).k || p.nr === S.halt) : L; };
+function saSpielHTML(r, d) {
+  const x = r.daten, S = state.sa, a = saAng(x), b = saAbw(x), na = a.filter((p) => (x.sp[p.nr] || {}).k).length, nb = b.filter((p) => (x.ab[p.nr] || {}).k).length;
+  let h = '<div class="toolbar"><div><h2 style="margin:0">' + esc(x.gegner) + ' ' + esc(x.stand) + '</h2><p class="small muted" style="margin:4px 0 0">' + esc(fmtDate(x.datum) + ' · Halbzeit ' + x.hzstand) + '</p></div><button class="btn secondary" data-sazur>Alle Spiele</button></div><div class="seg seg3" role="group" aria-label="Ansicht">' + [['ang', 'Angriff ' + na + '/' + a.length], ['abw', 'Abwehr ' + nb + '/' + b.length], ['bericht', 'Bericht']].map(([k, l]) => '<button data-satab="' + k + '" aria-pressed="' + (S.tab === k) + '">' + l + '</button>').join('') + '</div><p class="msg err" id="saErr" aria-live="polite">' + esc(S.err || '') + '</p>';
+  if (S.tab === 'bericht') return h + saBericht(r);
+  const L = saSzenen(x), abw = S.tab === 'abw'; S.i = Math.max(0, Math.min(S.i, L.length - 1)); const p = L[S.i];
+  h += '<div class="card sasz"><div class="row" style="align-items:center;justify-content:space-between"><button class="btn secondary" data-sago="-1"' + (S.i ? '' : ' disabled') + '>Zurück</button><b>' + (p ? S.i + 1 + ' von ' + L.length : 'Alles eingeordnet') + '</b><button class="btn" data-sago="1"' + (S.i < L.length - 1 ? '' : ' disabled') + '>Weiter</button></div><label class="small"><input type="checkbox" id="saOffen"' + (S.offen ? ' checked' : '') + '> Nur offene Szenen</label>' + (Object.keys((x.vs || {})[abw ? 'ab' : 'sp'] || {}).length ? '<label class="small" style="margin-left:14px"><input type="checkbox" id="saVs"' + (S.vs ? ' checked' : '') + '> Vorschlag schon vor der Wahl zeigen</label>' : '');
+  if (!p) return h + '</div>';
+  const w = p.w != null ? (abw ? 'Nr. ' + p.w : (x.kader[p.w] || '') + ' (' + p.w + ')') : '', e = (abw ? x.ab : x.sp)[p.nr] || {}, v = ((x.vs || {})[abw ? 'ab' : 'sp'] || {})[p.nr], vk = abw ? v && v.k : v;
+  const zone = { hoch: 'hohe Zone', tief: 'tiefe Zone', aussen: 'von aussen', '7m': '7 m' }[p.z] || '';
+  h += '<p style="margin:12px 0 8px"><b>' + esc(p.st) + '</b> · Min. ' + esc(p.min) + ' · ' + esc([SA_ERG[p.erg], zone, w].filter(Boolean).join(', ')) + (p.tw ? ' · <b>unser Torhüter draussen</b>' : '') + '<br><span class="small muted">Stand nach der Szene, Minute beim Abschluss. ' + (abw ? 'Bilder: letzte 6 Sekunden.' : 'Angriff dauerte ' + Math.round(p.dau) + ' Sekunden mit Unterbrüchen, ein Bild alle 2 Sekunden.') + '</span></p><div class="sabild" id="saBild"></div>' +
+    '<h4>' + (abw ? 'Wie war der Kontakt am Werfer?' : 'Welcher Spielzug?') + '</h4><div class="days">' + (abw ? SA_KO : SA_SP).map(([k, l]) => '<button class="chipbtn" data-sak="' + k + '" aria-pressed="' + (e.k === k) + '">' + esc(l) + '</button>').join('') + '</div>' +
+    (abw && e.k && e.k !== 'haelt' ? '<h4>Womit begann der Fehler?</h4><div class="days">' + SA_AU.map(([k, l]) => '<button class="chipbtn" data-saa="' + k + '" aria-pressed="' + (e.a === k) + '">' + esc(l) + '</button>').join('') + '</div>' : '') +
+    (vk && (S.vs || e.k) ? '<p class="small sav">Vorschlag der KI: <b>' + esc(saLbl(abw ? SA_KO : SA_SP, vk) + (abw && v.a ? ', ' + saLbl(SA_AU, v.a) : '')) + '</b>' + (e.k ? (e.k === vk ? ' · gleich wie du' : ' · anders als du, deine Wahl zählt') : '') + '</p>' : '') +
+    '<div class="field" style="margin-top:12px"><label for="saNo">Notiz</label><input type="text" id="saNo" maxlength="300" autocomplete="off" value="' + esc(e.n || '') + '"></div></div>';
+  return h;
+}
+async function saBild(r) {
+  const box = $('#saBild'), p = saSzenen(r.daten)[state.sa.i], S = state.sa; if (!box || !p) return; if (!(r.daten.bl || []).includes(p.nr)) { box.innerHTML = '<p class="small muted">Zu dieser Szene gibt es kein Bild. Schau sie in Spiideo bei Minute ' + esc(p.min) + ' an.</p>'; return; }
+  const pf = r.id + '/' + p.nr + '.jpg', zeig = (u) => { const b = $('#saBild'); if (b && b === box) b.innerHTML = '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img alt="Bildreihe der Szene ' + esc(p.st) + ', Minute ' + esc(p.min) + '" src="' + esc(u) + '"></a><p class="small muted">Antippen für die volle Grösse.</p>'; }, c = S.url[pf];
+  if (c && c.bis > Date.now()) return zeig(c.u); box.innerHTML = '<p class="small muted">Bild wird geladen …</p>'; try { const u = await zsStore().saUrl(pf); S.url[pf] = { u, bis: Date.now() + 33e5 }; zeig(u); } catch (e) { box.innerHTML = '<p class="msg err">Das Bild liess sich nicht laden.</p>'; }
+}
+function saBefunde(x) {
+  const F = [], a = saAng(x), im = a.filter((p) => !p.tw), aus = a.filter((p) => p.tw), bv = (L) => L.filter((p) => p.erg === 'bv').length;
+  if (aus.length >= 5 && im.length >= 5 && bv(aus) / aus.length - bv(im) / im.length >= 0.2) F.push(['Ballverluste mit Torhüter draussen', bv(aus) + ' in ' + aus.length + ' Angriffen, mit Torhüter im Tor ' + bv(im) + ' in ' + im.length + '.', '6 gegen 6 mit Torhüter draussen: Ball sichern bis zur klaren Chance.']);
+  const B = saAbw(x).filter((p) => (x.ab[p.nr] || {}).k), ohne = B.filter((p) => ['spaet', 'geloest', 'kreis', 'kein'].includes(x.ab[p.nr].k)); if (B.length >= 10 && ohne.length / B.length >= 0.5) F.push(['Zu wenig wirksamer Kontakt am Werfer', ohne.length + ' von ' + B.length + ' Gegnerwürfen, daraus ' + saTor(ohne) + ' Tore.', '3 gegen 3 mit Kreisläufer: Hilfe, Verschieben, Übergabe.']);
+  const c = {}; for (const p of B) { const k = x.ab[p.nr].a; if (k && k !== 'unklar') c[k] = (c[k] || 0) + 1; } const top = Object.entries(c).sort((m, n) => n[1] - m[1])[0], U = { duell: 'Duell 1 gegen 1 auf 9 m.', anlauf: 'Früher heraustreten: Kontakt, bevor der Werfer Tempo hat.', sperre: 'Sperre früh ansagen und übergeben oder durchkämpfen.', uebergabe: 'Kreisläufer übergeben, mit Zuruf.' };
+  if (top && top[1] >= 4) F.push(['Häufigster Beginn des Fehlers: ' + saLbl(SA_AU, top[0]), top[1] + ' Szenen.', U[top[0]]]);
+  const W = x.wu.filter((w) => w.t === 'S' && w.z !== '7m'), q = (z) => { const L = W.filter((w) => w.z === z); return [L.filter((w) => w.tor).length, L.length]; }, ho = q('hoch'), ti = q('tief'); if (ti[1] >= 8 && ho[1] >= 8 && ho[0] / ho[1] - ti[0] / ti[1] >= 0.2) F.push(['Aus der Tiefe deutlich schwächer', ti[0] + ' von ' + ti[1] + ' tief, ' + ho[0] + ' von ' + ho[1] + ' hoch.', 'Chancen bis in die hohe Zone ausspielen oder den Wurf aus 9 m gezielt trainieren.']);
+  return F;
+}
+function saBericht(r) {
+  const x = r.daten, a = saAng(x), g = x.ph.filter((p) => p.t === 'G' && p.dau > 15), Z = [['hoch', 'Hoch (bis 7.5 m)'], ['tief', 'Tief'], ['aussen', 'Aussen'], ['7m', '7 m']], zw = (t, z) => { const L = x.wu.filter((w) => w.t === t && w.z === z), n = L.filter((w) => w.tor).length; return n + ' / ' + L.length + ' (' + saQ(n, L.length) + ')'; };
+  const te = (t, l, u) => { const L = x.ph.filter((p) => p.t === t && p.dau > l && p.dau <= u); return saTor(L) + ' / ' + L.length + ' (' + saQ(saTor(L), L.length) + ')'; }, SP = a.filter((p) => (x.sp[p.nr] || {}).k), AB = saAbw(x), AK = AB.filter((p) => (x.ab[p.nr] || {}).k), F = saBefunde(x);
+  const warn = (n, m) => (n < m ? '<p class="small"><b>Erst ' + n + ' von ' + m + ' eingeordnet.</b> Die Zahlen gelten nur für diese Szenen.</p>' : ''), summe = x.ph.filter((p) => p.t === 'S' && p.erg === 'tor').length + ':' + x.ph.filter((p) => p.t === 'G' && p.erg === 'tor').length;
+  const N = new Set(x.wu.filter((w) => w.t === 'S' && w.nr != null).map((w) => w.nr).concat(Object.keys(x.assists).map(Number))), sp = [...N].map((n) => { const L = x.wu.filter((w) => w.t === 'S' && w.nr === n), f = L.filter((w) => w.z !== '7m'), s = L.filter((w) => w.z === '7m'), t = (A) => A.filter((w) => w.tor).length; return { n, tor: t(f) + t(s), z: [(x.kader[n] || '') + ' (' + n + ')', t(f) + ' / ' + f.length, saQ(t(f), f.length), s.length ? t(s) + ' / ' + s.length : '–', x.assists[n] || 0] }; }).sort((p, q) => q.tor - p.tor || p.n - q.n);
+  const vgl = (V, M, L) => { const A = L.filter((p) => V[p.nr] && (M[p.nr] || {}).k), ok = A.filter((p) => (V[p.nr].k || V[p.nr]) === M[p.nr].k).length; return A.length ? ok + ' von ' + A.length : ''; }, v1 = vgl((x.vs || {}).sp || {}, x.sp, a), v2 = vgl((x.vs || {}).ab || {}, x.ab, AB), aus = a.filter((p) => p.tw);
+  return '<div class="card"><h3>Das fällt auf</h3>' + (F.length ? F.map(([t, z, u]) => '<div class="sabef"><b>' + esc(t) + '</b><span>' + esc(z) + '</span><span class="small">Training: ' + esc(u) + '</span></div>').join('') : '<p class="muted">Noch nichts, was sich mit genug Szenen belegen lässt.</p>') + '<details class="hint"><summary>Wann erscheint hier etwas?</summary><p class="small">Feste Regeln, keine KI. Torhüter draussen: je mindestens 5 Angriffe und 20 Prozentpunkte mehr Ballverluste. Kontakt: mindestens 10 eingeordnete Gegnerwürfe, die Hälfte ohne wirksamen Kontakt. Beginn des Fehlers: mindestens 4 Szenen. Zonen: je mindestens 8 Würfe und 20 Prozentpunkte Unterschied. Ein einzelnes Spiel ist nur ein Hinweis.</p></details>' +
+    '<div class="field" style="margin-top:12px"><label for="saZiel">Schwerpunkte fürs Training</label><textarea id="saZiel" rows="3" maxlength="2000">' + esc(x.ziel || '') + '</textarea></div></div>' +
+    '<div class="card"><h3>Unser Positionsangriff</h3>' + saTab(SA_K, [saZ('Alle', a), ...(aus.length ? [saZ('Torhüter im Tor', a.filter((p) => !p.tw)), saZ('Torhüter draussen', aus)] : [])]) + '<h4>Nach Spielzug</h4>' + warn(SP.length, a.length) + (SP.length ? saTab(SA_K, SA_SP.map(([k, l]) => [l, SP.filter((p) => x.sp[p.nr].k === k)]).filter((y) => y[1].length).map(([l, L]) => saZ(l, L))) : '') + '<p class="small muted">Positionsangriff = länger als 15 Sekunden, mit 7 m. Torhüter draussen = in mindestens 30 % der Angriffszeit, laut Spieldaten.</p></div>' +
+    '<div class="card"><h3>Unsere Abwehr gegen den Positionsangriff</h3>' + saTab(SA_K, [saZ('Alle', g)]) + '<h4>Kontakt am Werfer</h4>' + warn(AK.length, AB.length) + (AK.length ? saTab(['', 'Würfe', 'Gegentore'], SA_KO.map(([k, l]) => [l, AK.filter((p) => x.ab[p.nr].k === k)]).filter((y) => y[1].length).map(([l, L]) => [l, L.length, saTor(L)])) + saTab(['Womit begann der Fehler?', 'Würfe', 'Gegentore'], SA_AU.map(([k, l]) => [l, AK.filter((p) => x.ab[p.nr].a === k)]).filter((y) => y[1].length).map(([l, L]) => [l, L.length, saTor(L)])) : '') + '</div>' +
+    '<div class="card"><h3>Tempo und Zonen</h3>' + saTab(['Tore / Angriffe', 'Stäfa', 'Gegner'], [['Bis 6 Sekunden', te('S', -1, 6), te('G', -1, 6)], ['7 bis 15 Sekunden', te('S', 6, 15), te('G', 6, 15)], ['Über 15 Sekunden', te('S', 15, 1e9), te('G', 15, 1e9)]]) + saTab(['Tore / Würfe', 'Stäfa', 'Gegner'], Z.map(([k, l]) => [l, zw('S', k), zw('G', k)])) + '</div>' +
+    '<div class="card"><h3>Unsere Werfer</h3>' + saTab(['Spieler', 'Feldtore / Würfe', 'Quote', '7 m', 'Assists'], sp.map((p) => p.z)) + '</div>' +
+    '<div class="card"><h3>Kontrolle</h3><p class="small">' + (summe === x.stand ? 'Die Tore aller Angriffe ergeben den Endstand ' + esc(x.stand) + '.' : '<b>Achtung:</b> Die Tore aller Angriffe ergeben ' + esc(summe) + ', der Endstand ist ' + esc(x.stand) + '. Die Spieldaten haben hier eine Lücke.') + (v1 ? '<br>KI und Trainer gleich: bei ' + v1 + ' Angriffen' + (v2 ? ' und ' + v2 + ' Gegnerwürfen' : '') + '.' : '') + '</p><div class="row"><label class="btn secondary" for="saFile">Vorschläge der KI laden</label><input type="file" id="saFile" class="vafile" accept=".json,application/json">' + (!zgT() || teMein(r) ? '<button class="btn secondary" data-saweg>Analyse löschen</button>' : '') + '</div></div>';
+}
+$('#zsSa').addEventListener('click', async (e) => {
+  const c = (s) => e.target.closest(s), S = state.sa, r = saR(); let b;
+  if (c('[data-sahol]')) { S.neu = true; S.note = ''; renderSa(); try { const t = (await (await fetch('spiideo-holen.js')).text()).split('__ZIEL__').join(location.origin + location.pathname), a = $('#saLz'); S.skript = t; if (a) a.href = 'javascript:' + encodeURIComponent(t); } catch (x) { S.note = '!Das Skript liess sich nicht laden.'; renderSa(); } return; }
+  if (c('#saLz')) { e.preventDefault(); const m = $('#saKm'); m.className = 'msg'; m.textContent = 'Nicht hier klicken: Zieh den Knopf in die Lesezeichenleiste und klick ihn dann in Spiideo an.'; return; }
+  if (c('[data-sakop]')) { const ok = await kopieren(S.skript || ''), m = $('#saKm'); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = ok ? 'Skript kopiert.' : 'Das Kopieren hat nicht geklappt.'; return; }
+  if (c('[data-sazu]')) { S.neu = false; S.note = ''; return renderSa(); } if (c('[data-sanein]')) { S.paket = null; return renderSa(); } if (c('[data-saja]')) return saUebernehmen($('#saTeam').value);
+  if ((b = c('[data-saauf]'))) { Object.assign(S, { id: b.dataset.saauf, i: 0, tab: 'ang', note: '', halt: null }); renderSa(); return window.scrollTo(0, 0); }
+  if (c('[data-sazur]')) { S.id = ''; S.note = ''; return renderSa(); } if ((b = c('[data-satab]'))) { S.tab = b.dataset.satab; S.i = 0; S.halt = null; S.note = ''; return renderSa(); }
+  if ((b = c('[data-sago]'))) { const L = saSzenen(r.daten), p = L[S.i + Number(b.dataset.sago)]; S.halt = null; S.note = ''; S.i = p ? Math.max(0, saSzenen(r.daten).findIndex((q) => q.nr === p.nr)) : S.i; return renderSa(); }
+  if ((b = c('[data-sak], [data-saa]')) && r) { const p = saSzenen(r.daten)[S.i], f = S.tab === 'abw' ? 'ab' : 'sp', o = r.daten[f][p.nr] || {}, n = { ...o }; if (b.dataset.sak) { n.k = o.k === b.dataset.sak ? '' : b.dataset.sak; if (n.k === 'haelt' || !n.k) n.a = ''; } else n.a = o.a === b.dataset.saa ? '' : b.dataset.saa; S.halt = p.nr; S.note = ''; saSpeichern(r, { [f]: { ...r.daten[f], [p.nr]: n } }); return renderSa(); }
+  if ((b = c('[data-saweg]'))) { if (!exArm(b)) return; try { if ((r.daten.bl || []).length) await zsStore().saDel(r.daten.bl.map((n) => r.id + '/' + n + '.jpg')); await exJetztWeg(r.id); S.id = ''; S.note = 'Analyse und Bilder sind gelöscht.'; } catch (x) { S.note = '!' + teFehler(x); } renderSa(); }
+});
+$('#zsSa').addEventListener('change', (e) => {
+  const t = e.target, S = state.sa, r = saR(); if (t.id === 'saFile' && t.files[0]) return saDatei(t.files[0]); if (t.id === 'saOffen') { S.offen = t.checked; S.i = 0; S.halt = null; return renderSa(); } if (t.id === 'saVs') { S.vs = t.checked; return renderSa(); }
+  if (t.id === 'saZiel' && r) saSpeichern(r, { ziel: t.value.trim() }); if (t.id === 'saNo' && r) { const p = saSzenen(r.daten)[S.i], f = S.tab === 'abw' ? 'ab' : 'sp'; saSpeichern(r, { [f]: { ...r.daten[f], [p.nr]: { ...(r.daten[f][p.nr] || {}), n: t.value.trim() } } }); }
+});
+// Fenster, das spiideo-holen.js geöffnet hat: melden, dass wir bereit sind, und das Spiel nur von Spiideo annehmen
+if (window.opener && window.name === 'handballstats-empfang') {
+  const SPI = 'https://app.spiideo.net', ruf = setInterval(() => { try { window.opener.postMessage({ hs: 'bereit' }, SPI); } catch (e) { /* zu */ } }, 1000); setTimeout(() => clearInterval(ruf), 60000);
+  window.addEventListener('message', (e) => { if (e.origin !== SPI || e.source !== window.opener || !e.data || e.data.hs !== 'paket') return; clearInterval(ruf); window.opener.postMessage({ hs: 'erhalten' }, SPI); const B = {}; for (const [k, v] of Object.entries(e.data.bilder || {})) if (/^\d+$/.test(k) && v instanceof Blob && v.type === 'image/jpeg') B[k] = v; saAnnehmen(e.data.paket, B); });
 }
 
 /* ---------- Start ---------- */
