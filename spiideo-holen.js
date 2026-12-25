@@ -42,21 +42,23 @@
     const kader = {}; for (const p of Object.values(spieler)) if (p.contenderId === st.id && p.number != null) kader[p.number] = p.name || '';
     const paket = { format: 'spielanalyse-v1', spiideo: G, datum: new Date(game.startTime / 1e3).toISOString(), ort: game.sceneTitle || '', eigenes: st.teamName, gegner: geg.teamName, stand: (tore[tore.length - 1] || { st: '0:0' }).st, hzstand: (tore.filter((t) => t.s < beginn2).pop() || { st: '0:0' }).st, kader, phasen, wuerfe, assists };
 
-    // Bilder: Angriffe alle 2 Sekunden (höchstens die letzten 24 Bilder), Gegnerwürfe die letzten 6 Sekunden
+    // Bilder: Zeitpunkte in Sekunden vor (-) oder nach dem Ende der Szene, als Läufe [Beginn, Schritt, Anzahl]. Sie gehen als «bz» mit, damit die Website den Film im richtigen Tempo zeigt.
+    // Angriffe: zuerst alle 2, dann jede Sekunde, am Schluss doppelt so dicht. Gegnerwürfe: vor dem Wurf vier Bilder pro Sekunde. Dazu alle eigenen Ballverluste, auch aus schnellen Angriffen.
+    const laeufe = (p) => { const bv = p.t === 'S' && p.erg === 'bv', ab = p.t === 'G' ? -99 : p.von - p.end + (p.dau > 15 ? 3 : 0); return (p.t === 'G' ? [[-5.5, 0.5, 7], [-2.25, 0.25, 12]] : [[-44, 2, 12], [-20, 1, 17], [-3, 0.5, bv ? 10 : 8]]).map(([a, s, n]) => { while (n > 0 && a < ab) { a += s; n--; } return [a, s, n]; }).filter((l) => l[2] > 0); };
     const v = document.querySelector('video'), pano = streams.find((s) => s.projection === 'spd' && s.streamName === 'Virtual Panorama') || streams.find((s) => s.projection === 'spd'), bilder = {};
     const frohberg = game.sceneId === '2999d239-1438-4622-a3f1-cb1cca072e3e' && v && v.videoWidth === 3840;
     if (v && v.videoWidth && pano) {
       const off = (pano.startTime - game.startTime) / 1e6, W = v.videoWidth, H = v.videoHeight; v.pause();
       const seek = async (ct) => { await new Promise((ok, nein) => { const t = setTimeout(() => nein(new Error('Das Video lädt zu langsam. Versuch es nochmals.')), 15000); v.addEventListener('seeked', () => { clearTimeout(t); ok(); }, { once: true }); v.currentTime = ct; }); for (let i = 0; i < 50 && v.readyState < 2; i++) await new Promise((x) => setTimeout(x, 100)); await new Promise((x) => setTimeout(x, 60)); };
       const seite = {}; for (const p of phasen) if (p.y != null) { const k = p.t + p.hz; seite[k] = (seite[k] || 0) + Math.sign(p.y); }
-      const L = phasen.filter((p) => p.dau > 15 && (p.t === 'S' || p.w != null)); balken.max = L.length;
+      const L = phasen.filter((p) => (p.dau > 15 && (p.t === 'S' || p.w != null)) || (p.t === 'S' && p.erg === 'bv')); balken.max = L.length;
       for (let i = 0; i < L.length; i++) {
         if (stopp) return; const p = L[i], links = (seite[p.t + p.hz] || 0) > 0, ang = p.t === 'S'; text.textContent = 'Bilder: Szene ' + (i + 1) + ' von ' + L.length + '. Lass dieses Fenster offen und sichtbar, klick das Video nicht an.'; balken.value = i;
-        const Z = []; if (ang) { for (let s = p.end; s >= p.von + 3 && Z.length < 24; s -= 2) Z.unshift(s); } else for (let s = p.end - 5.6; s <= p.end + 0.9; s += 0.8) Z.push(s);
-        const F = !frohberg ? [0, 0, W, H] : ang ? (links ? [340, 170, 2000, 796] : [1700, 1210, 2000, 796]) : links ? [350, 180, 1760, 990] : [2080, 1170, 1760, 990];
-        const cw = 550, ch = Math.round((cw * F[3]) / F[2]), c = document.createElement('canvas'); c.width = cw * 3; c.height = ch * Math.ceil(Z.length / 3); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.font = '600 22px system-ui';
-        for (let n = 0; n < Z.length; n++) { if (stopp) return; await seek(Z[n] - off); const x = (n % 3) * cw, y = Math.floor(n / 3) * ch; g.drawImage(v, F[0], F[1], F[2], F[3], x, y, cw, ch); g.fillStyle = '#000'; g.fillRect(x, y, 84, 30); g.fillStyle = '#fff'; g.fillText(uhr(Z[n]), x + 8, y + 23); }
-        bilder[p.nr] = await new Promise((ok, nein) => c.toBlob((x) => (x ? ok(x) : nein(new Error('Bild liess sich nicht speichern'))), 'image/jpeg', 0.62));
+        const bz = laeufe(p), Z = bz.flatMap(([a, s, n]) => Array.from({ length: n }, (_, k) => p.end + a + k * s)); p.bz = bz;
+        const A1 = [340, 170, 2000, 796], A2 = [1700, 1210, 2000, 796], F = !frohberg ? [[0, 0, W, H]] : ang ? (p.dau > 15 ? [links ? A1 : A2] : links ? [A1, A2] : [A2, A1]) : [links ? [350, 180, 1760, 990] : [2080, 1170, 1760, 990]]; // schnelle Angriffe: beide Hälften untereinander, unsere Angriffshälfte oben
+        const cw = ang ? 880 : 1100, eh = Math.round((cw * F[0][3]) / F[0][2]), ch = eh * F.length, c = document.createElement('canvas'); c.width = cw * 3; c.height = ch * Math.ceil(Z.length / 3); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.font = '600 26px system-ui';
+        for (let n = 0; n < Z.length; n++) { if (stopp) return; await seek(Z[n] - off); const x = (n % 3) * cw, y = Math.floor(n / 3) * ch; F.forEach((f, k) => g.drawImage(v, f[0], f[1], f[2], f[3], x, y + k * eh, cw, eh)); g.fillStyle = '#000'; g.fillRect(x, y, 98, 36); g.fillStyle = '#fff'; g.fillText(uhr(Z[n]), x + 10, y + 27); }
+        const jpg = (q) => new Promise((ok, nein) => c.toBlob((x) => (x ? ok(x) : nein(new Error('Bild liess sich nicht speichern'))), 'image/jpeg', q)); let b = await jpg(0.55); for (const q of [0.4, 0.3]) if (b.size > 3e6) b = await jpg(q); bilder[p.nr] = b; // Die Ablage nimmt höchstens 3 MB
       }
       balken.value = L.length;
     }

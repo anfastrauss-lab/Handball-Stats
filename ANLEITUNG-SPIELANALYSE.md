@@ -63,14 +63,18 @@ notify pgrst, 'reload schema';
 ## Ein Spiel holen
 
 1. In Handball-Stats unter «Spielanalyse» auf «Neues Spiel holen» klicken und den Knopf «Spiel holen» einmal in die Lesezeichenleiste ziehen.
-2. Das Spiel in Spiideo öffnen, warten, bis das Video zu sehen ist, und das Lesezeichen anklicken. Das dauert rund vier Minuten.
+2. Das Spiel in Spiideo öffnen, warten, bis das Video zu sehen ist, und das Lesezeichen anklicken. Das dauert rund sechs Minuten. Lass das Fenster dabei offen und sichtbar.
 3. «An Handball-Stats senden» anklicken, Team wählen, speichern.
+
+Das Lesezeichen enthält das ganze Skript. Nach einer Verbesserung am Holen (zuletzt am 25.12.2026: schärfere Bilder, Ballverluste) musst du das alte löschen und das neue hineinziehen. Die Website warnt dich, wenn es veraltet ist.
+
+Ein Spiel kannst du jederzeit nochmals holen: Die Bilder werden ersetzt, die Antworten bleiben.
 
 Das geht an jedem Computer mit einer eigenen Anmeldung bei Spiideo. Danach sind Analyse und Bilder jederzeit und auf jedem Gerät da. Das Skript liest nur und speichert kein Passwort.
 
 ## Gut zu wissen
 
-- Ein Spiel braucht rund 16 MB Speicherplatz.
+- Ein Spiel braucht rund 90 MB Speicherplatz (Bilder seit dem 25.12.2026, vorher 16 MB). Alte Analysen löschen, wenn der Platz bei Supabase knapp wird.
 - Dasselbe Spiel sollten nicht zwei Personen gleichzeitig einordnen: Es zählt, was zuletzt gespeichert wurde.
 - Die Bildausschnitte stimmen für die Halle Frohberg. Für andere Hallen zeigen die Bilder das ganze Feld.
 - Die tägliche Sicherung enthält die Einordnungen, aber keine Bilder.
