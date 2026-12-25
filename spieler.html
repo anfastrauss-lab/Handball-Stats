@@ -20,7 +20,7 @@ main, header { max-width: 640px; margin: 0 auto; padding: 0 18px; } header { pad
 button, input { font: inherit; color: inherit; } .btn { border: 0; border-radius: 12px; padding: 13px 20px; min-height: 48px; background: var(--gelb); color: #161616; font-weight: 700; cursor: pointer; } .btn.z2 { background: var(--fl2); color: var(--ink); } .btn:disabled { opacity: .55; } .li { border: 0; background: none; padding: 8px 0; text-decoration: underline; cursor: pointer; }
 label { display: block; font-weight: 600; margin: 14px 0; } input { display: block; width: 100%; margin-top: 5px; min-height: 50px; padding: 10px 14px; border: 1px solid var(--li); border-radius: 12px; background: var(--fl); font-weight: 400; } :focus-visible { outline: 3px solid var(--gelb); outline-offset: 2px; }
 .f { color: var(--rot); font-weight: 600; min-height: 1.5em; } video { display: block; width: 100%; max-height: 70vh; border-radius: 12px; background: #000; margin-top: 12px; }
-nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 4px; background: var(--fl); border-top: 1px solid var(--li); padding: 7px 10px calc(env(safe-area-inset-bottom, 0px) + 7px); } nav button { flex: 1 1 0; max-width: 200px; min-height: 52px; border: 0; border-radius: 12px; background: none; font-weight: 600; font-size: 15.5px; cursor: pointer; } nav button[aria-current="page"] { background: var(--gelb); color: #161616; }
+nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 4px; background: var(--fl); border-top: 1px solid var(--li); padding: 7px 10px calc(env(safe-area-inset-bottom, 0px) + 7px); } nav button { flex: 1 1 0; min-width: 0; max-width: 200px; min-height: 52px; padding: 0 4px; border: 0; border-radius: 12px; background: none; font-weight: 600; font-size: 15.5px; cursor: pointer; } nav button[aria-current="page"] { background: var(--gelb); color: #161616; }
 .b { background: var(--gelb); color: #161616; text-align: center; padding: 8px 14px; font-size: 15px; } .balken { height: 10px; border-radius: 9px; background: var(--fl2); overflow: hidden; margin: 8px 0 6px; } .balken i { display: block; height: 100%; background: var(--gelb); }
 details summary { cursor: pointer; font-weight: 600; padding: 6px 0; } dl { margin: 0; } dt { font-weight: 600; margin-top: 8px; } dd { margin: 0; white-space: pre-wrap; }
 </style>
@@ -29,7 +29,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 6px 0; } dl { marg
 <div class="b" id="bsp" hidden>Beispiel mit erfundenen Angaben</div>
 <header id="kopf" hidden><h1 id="name"></h1><p class="g" id="team"></p></header>
 <main id="seite"><p class="g" style="margin-top:40px">Wird geladen …</p></main>
-<nav id="nav" aria-label="Bereiche" hidden><button data-v="training">Training</button><button data-v="ziele">Meine Ziele</button><button data-v="videos">Videos</button></nav>
+<nav id="nav" aria-label="Bereiche" hidden><button data-v="training">Training</button><button data-v="kraft">Kraft</button><button data-v="ziele">Ziele</button><button data-v="videos">Videos</button></nav>
 <script>
 /* Seite für Spieler. Alles kommt aus der einen Funktion «spieler_ich» im Zentralspeicher, die nur eigene, freigegebene Angaben herausgibt.
    Hier wird nichts gespeichert ausser der Anmeldung und dem eigenen Passwort. Einrichtung: ANLEITUNG-SPIELER.md */
@@ -37,7 +37,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 6px 0; } dl { marg
 'use strict';
 const $ = (s) => document.querySelector(s), esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DOM = '@spieler.handballstaefa.ch', LS = 'spieler.sitzung', TAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], GR = { krank: 'krank', verletzt: 'verletzt', schule: 'Schule oder Arbeit', ferien: 'Ferien', anderes: 'anderer Grund', unent: 'unentschuldigt' };
-let cfg = null, sz = null, ich = null, sicht = 'training', bsp = false, urls = {};
+let cfg = null, sz = null, ich = null, kraftPlan = null, sicht = 'training', bsp = false, urls = {};
 const lese = () => { try { return JSON.parse(localStorage.getItem(LS)); } catch (e) { return null; } }, merke = (s) => { sz = s; try { if (s) localStorage.setItem(LS, JSON.stringify(s)); else localStorage.removeItem(LS); } catch (e) { /* privates Fenster */ } };
 const iso = (t) => new Date(t).toLocaleDateString('sv-SE'), datum = (s, lang) => (s ? new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString('de-CH', lang ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' }) : ''), zeit = (s) => { const m = /^(\d{1,2}):(\d\d)/.exec(s || ''); return m ? m[1].padStart(2, '0') + ':' + m[2] : ''; };
 const netz = (e) => !e.status, text = (e) => (netz(e) ? 'Keine Verbindung. Prüfe dein Internet und versuch es nochmals.' : e.message);
@@ -63,7 +63,8 @@ function neuesPasswort(zuerst, hinweis) {
 async function laden() {
   try { ich = bsp ? beispiel() : await mit('/rest/v1/rpc/spieler_ich', { body: {} }); } catch (e) { if (e.still) return; $('#seite').innerHTML = '<div class="k" style="margin-top:40px"><p>' + esc(text(e)) + '</p><button class="btn" data-neu>Nochmals versuchen</button></div>'; return; }
   if (!ich) { merke(null); return anmelden('Dieser Zugang ist gesperrt oder gehört nicht zu einem Spieler. Frag deinen Trainer.'); }
-  if (ich.neu && !bsp) return neuesPasswort(true); zeigen();
+  if (ich.neu && !bsp) return neuesPasswort(true); kraftPlan = bsp ? ich.kraft : null; zeigen();
+  if (!bsp) try { kraftPlan = await mit('/rest/v1/rpc/spieler_kraft', { body: {} }); if (sicht === 'kraft' && $('#seite') && !$('#pw')) zeigen(); } catch (e) { /* noch nicht eingerichtet oder kein Netz: ohne Plan */ }
 }
 // Trainings an einem Tag: Plan des Teams, dazu eigene Ausnahmen (gleiche Regeln wie im Trainingsplan der Trainer)
 function tag(t) {
@@ -86,11 +87,15 @@ function ziele() {
   const d = (l, t) => (t ? '<dt>' + l + '</dt><dd>' + esc(t) + '</dd>' : '');
   return '<h2>Deine Ziele</h2>' + (off.length ? off.map(z).join('') : '<div class="k">Noch keine Ziele. Ihr legt sie beim nächsten Gespräch fest.</div>') + (fer.length ? '<h2>Schon erreicht</h2>' + fer.map(z).join('') : '') + '<h2>Deine Gespräche</h2>' + (ich.gespraeche.length ? ich.gespraeche.map((g) => '<div class="k"><b>' + esc(datum(g.datum)) + '</b><dl>' + d('Das läuft gut', g.gut) + d('Daran arbeiten wir', g.arbeit) + d('Das brauchst du von uns', g.braucht) + '</dl></div>').join('') : '<div class="k">Noch keine Gespräche.</div>');
 }
+function kraft() {
+  const k = kraftPlan; if (!k || !Array.isArray(k.einheiten)) return '<h2>Dein Krafttraining</h2><div class="k">Noch kein Plan. Dein Trainer kann hier einen für dich eintragen.</div>';
+  return '<h2>Dein Krafttraining</h2><div class="k"><b>' + esc(k.titel) + '</b><p class="g">' + (k.eigen ? 'Dein eigener Plan' : 'Plan deines Teams') + (k.bis ? ' · bis ' + esc(datum(k.bis)) : '') + '</p>' + (k.hinweis ? '<p style="white-space:pre-wrap">' + esc(k.hinweis) + '</p>' : '') + '</div>' + k.einheiten.map((e) => '<h2>' + esc(e.name) + '</h2>' + (e.ueb || []).map((u) => '<div class="k"><div class="z"><b>' + esc(u.u) + '</b><b>' + esc([u.s, u.w].filter(Boolean).join(' × ')) + '</b></div>' + (u.g || u.p ? '<p class="g">' + esc([u.g && 'Gewicht: ' + u.g, u.p && 'Pause: ' + u.p].filter(Boolean).join(' · ')) + '</p>' : '') + (u.h ? '<p>' + esc(u.h) + '</p>' : '') + '</div>').join('')).join('') + '<p class="g">«3 × 8» heisst: 3 Sätze mit je 8 Wiederholungen. Hör bei Schmerzen auf und melde dich bei deinem Trainer.</p>';
+}
 const videos = () => '<h2>Deine Videos</h2>' + (ich.videos.length ? ich.videos.map((v) => '<div class="k"><b>' + esc(v.titel) + '</b><p class="g">' + esc(datum(new Date(v.am).toLocaleDateString('sv-SE')) + (v.von ? ' · von ' + v.von : '')) + '</p>' + (v.notiz ? '<p style="white-space:pre-wrap">' + esc(v.notiz) + '</p>' : '') + (urls[v.id] ? '<video controls playsinline preload="metadata" src="' + esc(urls[v.id]) + '"></video>' : '<button class="btn z2" data-vid="' + esc(v.id) + '">Video ansehen</button>') + '</div>').join('') : '<div class="k">Noch keine Videos. Dein Trainer kann dir hier Szenen mit Tipps schicken.</div>') + '<p class="g">Die Videos sind nur für dich. Bitte schick sie nicht weiter, auch andere sind darauf zu sehen.</p>';
 function zeigen() {
   $('#kopf').hidden = $('#nav').hidden = false; $('#name').textContent = ich.name; $('#team').textContent = ['Handball Stäfa', team(ich.team)].filter(Boolean).join(' · ');
   document.querySelectorAll('#nav button').forEach((b) => { if (b.dataset.v === sicht) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  $('#seite').innerHTML = (sicht === 'ziele' ? ziele() : sicht === 'videos' ? videos() : training()) + (bsp ? '' : '<p style="margin-top:34px"><button class="li" data-pw>Passwort ändern</button> &nbsp; <button class="li" data-ab>Abmelden</button></p>');
+  $('#seite').innerHTML = (sicht === 'ziele' ? ziele() : sicht === 'kraft' ? kraft() : sicht === 'videos' ? videos() : training()) + (bsp ? '' : '<p style="margin-top:34px"><button class="li" data-pw>Passwort ändern</button> &nbsp; <button class="li" data-ab>Abmelden</button></p>');
 }
 document.addEventListener('submit', async (e) => {
   e.preventDefault(); const f = e.target, b = f.querySelector('.btn'), m = f.querySelector('.f'); m.textContent = '';
@@ -103,12 +108,13 @@ document.addEventListener('submit', async (e) => {
 });
 document.addEventListener('click', async (e) => {
   const c = (q) => e.target.closest(q); let b; if (c('[data-neu]')) return laden(); if ((b = c('[data-v]'))) { sicht = b.dataset.v; zeigen(); return window.scrollTo(0, 0); }
-  if (c('[data-pw]')) return neuesPasswort(false); if (c('[data-ab]')) { const t = sz && sz.a; merke(null); ich = null; urls = {}; anmelden(); if (t) hole('/auth/v1/logout?scope=local', { token: t, body: {} }).catch(() => {}); return; }
+  if (c('[data-pw]')) return neuesPasswort(false); if (c('[data-ab]')) { const t = sz && sz.a; merke(null); ich = null; kraftPlan = null; urls = {}; anmelden(); if (t) hole('/auth/v1/logout?scope=local', { token: t, body: {} }).catch(() => {}); return; }
   if ((b = c('[data-vid]'))) { const v = ich.videos.find((x) => x.id === b.dataset.vid); if (bsp) { b.textContent = 'Im Beispiel gibt es kein Video'; return; } b.disabled = true; try { const j = await mit('/storage/v1/object/sign/spielervideos/' + v.pfad.split('/').map(encodeURIComponent).join('/'), { body: { expiresIn: 3600 } }); urls[v.id] = cfg.url + '/storage/v1' + (j.signedURL || j.signedUrl); zeigen(); } catch (x) { if (!x.still) { b.disabled = false; b.textContent = 'Geht gerade nicht, nochmals versuchen'; } } }
 });
 function beispiel() {
   const p = (n) => iso(Date.now() + n * 864e5), war = []; for (let n = -3; n > -60; n -= 2) war.push({ datum: p(n), da: n % 7 !== 0, grund: n % 14 ? 'krank' : 'schule' });
   return { name: 'Max Beispiel', team: '1', teams: { 1: 'U17 Elite', 2: 'U19 Elite' }, termin: p(12), training: [['1', 'Mo', '20:30', '22:00', 'Halle Obstgarten'], ['1', 'Di', '19:00', '20:30', 'Halle Frohberg'], ['1', 'Fr', '19:00', '20:30', 'Halle Frohberg'], ['2', 'Do', '19:30', '21:00', 'Halle Frohberg']].map(([team, tag, von, bis, ort]) => ({ team, tag, von, bis, ort })), ausnahmen: [{ modus: 'zusatz', tag: 'Do', team: '2' }], ausfall: [{ grund: 'schule', von: p(4), bis: p(5) }], faelltaus: [], gemeldet: [], war,
+    kraft: { titel: 'Beispielplan Winter', eigen: false, bis: p(70), hinweis: 'Vorher 10 Minuten aufwärmen.', einheiten: [{ name: 'Montag', ueb: [{ u: 'Kniebeuge', s: '3', w: '8', g: 'leicht', p: '2 Min.', h: 'Rücken gerade, Fersen am Boden' }, { u: 'Liegestütz', s: '3', w: '12', p: '1 Min.' }] }, { name: 'Mittwoch', ueb: [{ u: 'Klimmzug', s: '3', w: '6', p: '2 Min.', h: 'Mit Band, wenn nötig' }, { u: 'Unterarmstütz', s: '3', w: '40 Sek.', p: '1 Min.' }] }] },
     ziele: [{ bereich: 'Technik', ziel: 'Sprungwurf aus dem Rückraum verbessern', weg: 'Zweimal pro Woche 20 Würfe nach dem Training', messung: 'Jeder zweite Wurf im Spiel ist ein Tor', bis: p(60), stand: 'dran' }, { bereich: 'Athletik', ziel: 'Rumpfkraft aufbauen', weg: 'Kraftplan, dreimal pro Woche', bis: p(90), stand: 'offen' }, { bereich: 'Taktik', ziel: 'Nach Ballgewinn sofort nach vorne laufen', stand: 'erreicht', erreicht: p(-20) }],
     gespraeche: [{ datum: p(-40), gut: 'Einsatz und Lernwille im Training', arbeit: 'Ruhe im Abschluss', braucht: 'Kurze Rückmeldung nach jedem Spiel' }], videos: [{ id: 'a', titel: '1 gegen 1 auf der linken Seite', notiz: 'Guter erster Schritt. Achte darauf, dass du nach der Täuschung sofort zum Tor gehst.', am: new Date(Date.now() - 3 * 864e5).toISOString(), von: 'Trainer' }] };
 }

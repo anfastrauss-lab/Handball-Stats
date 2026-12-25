@@ -5,6 +5,7 @@ Jeder Spieler bekommt einen eigenen Zugang zu einer eigenen, einfachen Seite: `s
 - seine Trainings und seine Anwesenheit
 - Ziele und Gespräche, die ein Trainer für ihn freigegeben hat
 - Videos, die ein Trainer ihm geschickt hat
+- seinen Kraftplan (Teil 4)
 
 Er sieht **nie**: Noten und Lernziel-Bewertungen, Statistiken, Notizen aus der Akte, den Kaderplaner und andere Spieler. Ändern kann er nur sein Passwort.
 
@@ -214,6 +215,43 @@ Deno.serve(async (req) => {
 4. Beim ersten Anmelden wählt jeder Spieler sein eigenes Passwort.
 
 Hat jemand sein Passwort vergessen, erstellst du dort mit **Neues Passwort** einen neuen Zettel. **Sperren** wirkt sofort und lässt sich rückgängig machen.
+
+## Teil 4: Krafttraining (einmal)
+
+Damit sehen die Spieler ihren Kraftplan, und Trainer können Pläne für ihre Teams und Spieler schreiben. Voraussetzung ist Teil 1. Im **SQL Editor** einfügen und auf **Run** klicken. Wenn du später das SQL aus `ANLEITUNG-TRAINER.md` neu ausführst, führe danach auch diesen Block wieder aus.
+
+```sql
+begin;
+-- Ein Plan gehört einem Team (ohne Spieler) oder einem einzelnen Spieler. Die Leitung darf ohnehin alles.
+create or replace function public.kraft_erlaubt(art text, pid bigint, daten jsonb) returns boolean language sql stable security definer set search_path = public as $$
+  select art = 'kraft' and case when pid is null then public.mein_team(daten ->> 'team') else public.mein_spieler(pid) end
+$$;
+drop policy if exists "kraft lesen"    on public.eintraege;
+drop policy if exists "kraft anlegen"  on public.eintraege;
+drop policy if exists "kraft aendern"  on public.eintraege;
+drop policy if exists "kraft loeschen" on public.eintraege;
+create policy "kraft lesen"    on public.eintraege for select to authenticated using (public.kraft_erlaubt(art, player_id, daten));
+create policy "kraft anlegen"  on public.eintraege for insert to authenticated with check (public.kraft_erlaubt(art, player_id, daten));
+create policy "kraft aendern"  on public.eintraege for update to authenticated using (public.kraft_erlaubt(art, player_id, daten)) with check (public.kraft_erlaubt(art, player_id, daten));
+create policy "kraft loeschen" on public.eintraege for delete to authenticated using (public.kraft_erlaubt(art, player_id, daten));
+
+-- Der Plan, der für den angemeldeten Spieler gilt: der eigene, sonst der seines Teams
+create or replace function public.spieler_kraft() returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare pid bigint := public.spieler_pid(); heim text; e eintraege;
+begin
+  if pid is null then return null; end if;
+  select daten ->> 'team' into heim from eintraege where art = 'tspieler' and player_id = pid and daten ->> 'modus' = 'stamm' and coalesce(daten ->> 'team', '') <> '' order by geaendert_am desc limit 1;
+  if heim is null then select team into heim from spielerzugang where player_id = pid; end if;
+  select * into e from eintraege where art = 'kraft' and daten -> 'sichtbar' = 'true'::jsonb and (coalesce(daten ->> 'bis', '') = '' or daten ->> 'bis' >= current_date::text)
+    and (player_id = pid or (player_id is null and daten ->> 'team' = heim)) order by player_id is null, geaendert_am desc limit 1;
+  if not found then return null; end if;
+  return jsonb_build_object('titel', e.daten ->> 'titel', 'hinweis', e.daten ->> 'hinweis', 'bis', e.daten ->> 'bis', 'eigen', e.player_id is not null, 'einheiten', e.daten -> 'einheiten');
+end $$;
+revoke execute on function public.kraft_erlaubt(text, bigint, jsonb), public.spieler_kraft() from public, anon;
+grant execute on function public.kraft_erlaubt(text, bigint, jsonb), public.spieler_kraft() to authenticated;
+commit;
+notify pgrst, 'reload schema';
+```
 
 ## Platz für Videos
 
