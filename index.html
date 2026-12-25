@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Handball Scouting</title>
-<script>try { var th = JSON.parse(localStorage.getItem('scouting.theme')); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) {}</script>
+<script>if (window.top !== window.self) document.documentElement.style.display = "none"; /* nicht in fremde Seiten einbetten */ try { var th = JSON.parse(localStorage.getItem('scouting.theme')); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) {}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -960,8 +960,8 @@ body.vorrat #zsSub, body.vorrat #zsAddBtn, body.vorrat #zsAdd, body.vorrat #zsEx
       </div>
       <details class="hint" id="zsSicherung">
         <summary>Sicherung wiederherstellen</summary>
-        <p class="small muted">Jeden Tag legt ein automatischer Job eine verschlüsselte Sicherung im Projekt ab (Ordner «sicherung»). Mit dieser Funktion spielst du eine solche Datei zurück in den Zentralspeicher, zum Beispiel nach einem Versehen. Das Passwort ist der Schlüssel, der auf GitHub als SICHERUNG_SCHLUESSEL hinterlegt ist. Für Sicherungen bis zum 23.12.2026 gilt noch das Scouting-Passwort. Zurückgespielt werden Akten und Techniktests.</p>
-        <div class="row" style="align-items:end"><div class="field"><label for="zsRestoreFile">Sicherungsdatei (.enc)</label><input type="file" id="zsRestoreFile" accept=".enc,application/json"></div><div class="field"><label for="zsRestorePw">Passwort</label><input type="password" id="zsRestorePw" autocomplete="off"></div><button class="btn secondary" id="zsRestoreCheck">Prüfen</button><button class="btn" id="zsRestoreGo" disabled>Einspielen</button></div>
+        <p class="small muted">Jeden Tag legt ein automatischer Job eine verschlüsselte Sicherung im privaten GitHub-Projekt «Handball-Stats-Sicherung» ab (Ordner «sicherung»). Mit dieser Funktion spielst du eine solche Datei zurück in den Zentralspeicher, zum Beispiel nach einem Versehen. Das Passwort ist der Schlüssel, der auf GitHub als SICHERUNG_SCHLUESSEL hinterlegt ist. Für Sicherungen bis zum 23.12.2026 gilt noch das Scouting-Passwort. Zurückgespielt werden Akten und Techniktests.</p>
+        <div class="row" style="align-items:end"><div class="field"><label for="zsRestoreFile">Sicherungsdatei (.enc)</label><input type="file" id="zsRestoreFile" accept=".enc,application/json"></div><div class="field"><label for="zsRestorePw">Schlüssel</label><input type="password" id="zsRestorePw" autocomplete="off"></div><button class="btn secondary" id="zsRestoreCheck">Prüfen</button><button class="btn" id="zsRestoreGo" disabled>Einspielen</button></div>
         <p class="msg" id="zsRestoreInfo" aria-live="polite"></p>
       </details>
     </div>
@@ -3990,7 +3990,7 @@ function wsManageHTML(d) {
     G.map((g) => '<tr><td class="left">' + esc(fmtDate(g.datum)) + '</td><td class="left">' + esc(g.spiel) + (g.liga ? ' <span class="small muted">' + esc(g.liga) + '</span>' : '') + '</td><td>' + g.n + '</td><td class="left small">' + esc([...g.von].join(', ')) + '</td><td><button class="btn secondary warn small" data-wsdelgame="' + esc(g.id) + '">Löschen</button></td></tr>').join('') + '</tbody></table></div>' +
     '<h3 style="margin-top:14px">Teams</h3><p class="small muted" style="margin:0 0 6px">Löscht alle Würfe, die dieses Team geworfen hat (in allen Spielen).</p><div style="overflow-x:auto"><table class="dtable"><tbody>' +
     T.map((t) => '<tr><td class="left">' + esc(t.label) + '</td><td>' + t.n + ' Würfe</td><td><button class="btn secondary warn small" data-wsdelteam="' + esc(t.id) + '">Löschen</button></td></tr>').join('') + '</tbody></table></div>' +
-    '<p class="small muted" style="margin:10px 0 0">Einzelne Würfe löschst du im Bereich «Erfassen» beim jeweiligen Spiel mit ✕. Gelöschte Würfe lassen sich nicht wiederherstellen' + (ws.store === 'shared' ? ' (ausser über die wöchentliche Sicherung)' : '') + '.</p></details>';
+    '<p class="small muted" style="margin:10px 0 0">Einzelne Würfe löschst du im Bereich «Erfassen» beim jeweiligen Spiel mit ✕. Gelöschte Würfe lassen sich nicht wiederherstellen' + (ws.store === 'shared' ? ' (ausser über die tägliche Sicherung)' : '') + '.</p></details>';
 }
 function wsAnalysisHTML(d) {
   const ws = state.ws, a = ws.ana, S = ws.shots;
@@ -4943,7 +4943,7 @@ async function zsDownloadExcel() {
   } catch (e) { msg.className = 'msg err'; msg.textContent = 'Der Export hat nicht geklappt: ' + (e.message || 'Fehler'); }
 }
 async function zsRestoreCheck() {
-  const f = $('#zsRestoreFile').files[0], pw = $('#zsRestorePw').value, info = $('#zsRestoreInfo'); state.zs.restoreData = null; $('#zsRestoreGo').disabled = true; info.className = 'msg';
+  const f = $('#zsRestoreFile').files[0], pw = $('#zsRestorePw').value.trim(), info = $('#zsRestoreInfo'); state.zs.restoreData = null; $('#zsRestoreGo').disabled = true; info.className = 'msg';
   if (!f || !pw) { info.className = 'msg err'; info.textContent = 'Bitte die Sicherungsdatei wählen und das Passwort eintragen.'; return; }
   try {
     const j = JSON.parse(await decryptData(await readText(f), pw));

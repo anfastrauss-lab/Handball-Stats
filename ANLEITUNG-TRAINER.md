@@ -245,10 +245,10 @@ notify pgrst, 'reload schema';
 
 ## Schlüssel für die tägliche Sicherung
 
-Die Sicherung läuft jeden Tag und liegt verschlüsselt im Projekt. Sie braucht einen eigenen Schlüssel, den nur die Leitung kennt. Das Scouting-Passwort geht dafür nicht, denn das kennen auch die Trainer.
+Die Sicherung läuft jeden Tag im privaten GitHub-Projekt «Handball-Stats-Sicherung» und ist dort zusätzlich verschlüsselt. Dieses Projekt muss privat bleiben. Sie braucht einen eigenen Schlüssel, den nur die Leitung kennt. Das Scouting-Passwort geht dafür nicht, denn das kennen auch die Trainer.
 
 1. Denk dir einen Schlüssel mit mindestens 16 Zeichen aus oder lass ihn vom Passwort-Manager erzeugen. **Bewahre ihn sicher auf.** Ohne ihn lässt sich keine Sicherung öffnen.
-2. Öffne auf GitHub im Projekt **Settings → Secrets and variables → Actions** und klicke auf **New repository secret**.
+2. Öffne auf GitHub im Projekt «Handball-Stats-Sicherung» **Settings → Secrets and variables → Actions** und klicke auf **New repository secret**.
 3. Name: `SICHERUNG_SCHLUESSEL`, bei «Secret» den Schlüssel eintragen und speichern.
 4. Unter **Actions → Sicherung → Run workflow** einmal von Hand starten. Der Lauf muss grün werden.
 

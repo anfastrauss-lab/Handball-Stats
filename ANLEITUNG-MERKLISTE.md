@@ -163,7 +163,7 @@ Ohne die Spalte zeigt das Tool beim Speichern einer Position einen Hinweis. Stat
 
 ## Sicherung
 
-Die wöchentliche Sicherung (sonntags) nimmt die Merklisten mit, sobald die Tabellen eingerichtet sind. Damit sie **alle** Listen sieht und nicht nur eigene, braucht der Sicherungs-Zugang in der Tabelle **«personen»** bei **«rolle»** den Wert **«Sicherung»**:
+Die tägliche Sicherung nimmt die Merklisten mit, sobald die Tabellen eingerichtet sind. Damit sie **alle** Listen sieht und nicht nur eigene, braucht der Sicherungs-Zugang in der Tabelle **«personen»** bei **«rolle»** den Wert **«Sicherung»**:
 
 1. In Supabase links auf **«Table Editor»**, dann auf die Tabelle **«personen»**.
 2. In der Zeile des Sicherungs-Zugangs (die E-Mail, die im GitHub-Secret `SICHERUNG_EMAIL` steht) bei **rolle** «Sicherung» eintragen und speichern.

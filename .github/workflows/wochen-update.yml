@@ -9,7 +9,7 @@ on:
   workflow_dispatch:       # Knopf «Run workflow» im Reiter Actions
   push:                    # nur Website neu veröffentlichen, keine Abfrage bei handball.ch
     branches: [main]
-    paths: ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-*.png', 'config.json', 'app-config.json', 'daten.enc', 'tools/**', 'update.mjs', 'crypto.mjs', '.github/workflows/**']
+    paths: ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-*.png', 'config.json', 'app-config.json', 'daten.enc', 'tools/**', 'update.mjs', 'crypto.mjs', 'schutz.mjs', '.github/workflows/**']
 
 permissions:
   contents: write
@@ -65,7 +65,7 @@ jobs:
       - name: Website zusammenstellen
         run: |
           mkdir _site
-          cp index.html _site/
+          node schutz.mjs index.html _site/index.html app-config.json   # Sperre gegen fremden Code einbauen
           if [ -f daten.enc ]; then cp daten.enc _site/; fi
           if [ -f app-config.json ]; then cp app-config.json _site/; fi
           for f in sw.js spiideo-holen.js manifest.webmanifest icon-192.png icon-512.png; do if [ -f "$f" ]; then cp "$f" _site/; fi; done

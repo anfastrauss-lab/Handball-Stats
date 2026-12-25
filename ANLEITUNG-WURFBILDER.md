@@ -142,5 +142,5 @@ Die Rechte bleiben wie sie sind. Solange die Spalten fehlen, bricht der Import m
 
 - **Wer darf?** Alle Personen aus der Tabelle «personen», also dieselben wie für die Spielerübersicht Stäfa. Alle sehen alle Würfe.
 - **Falsch erfasst?** In der Liste «Würfe in diesem Spiel» mit ✕ löschen und neu erfassen.
-- **Sicherung:** Die wöchentliche Sicherung nimmt die Würfe mit, sobald die Tabelle eingerichtet ist.
+- **Sicherung:** Die tägliche Sicherung nimmt die Würfe mit, sobald die Tabelle eingerichtet ist.
 - Der Text lässt sich gefahrlos ein zweites Mal ausführen, bestehende Würfe bleiben erhalten.
