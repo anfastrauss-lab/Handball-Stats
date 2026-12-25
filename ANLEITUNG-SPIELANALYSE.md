@@ -63,10 +63,10 @@ notify pgrst, 'reload schema';
 ## Ein Spiel holen
 
 1. In Handball-Stats unter «Spielanalyse» auf «Neues Spiel holen» klicken und den Knopf «Spiel holen» einmal in die Lesezeichenleiste ziehen.
-2. Das Spiel in Spiideo öffnen, warten, bis das Video zu sehen ist, und das Lesezeichen anklicken. Das dauert rund sechs Minuten. Lass das Fenster dabei offen und sichtbar.
+2. Das Spiel in Spiideo öffnen, warten, bis das Video zu sehen ist, und das Lesezeichen anklicken. Das dauert rund acht Minuten. Lass das Fenster dabei offen und sichtbar.
 3. «An Handball-Stats senden» anklicken, Team wählen, speichern.
 
-Das Lesezeichen enthält das ganze Skript. Nach einer Verbesserung am Holen (zuletzt am 25.12.2026: schärfere Bilder, Ballverluste) musst du das alte löschen und das neue hineinziehen. Die Website warnt dich, wenn es veraltet ist.
+Das Lesezeichen enthält das ganze Skript. Nach einer Verbesserung am Holen (zuletzt am 25.12.2026: Zeitstrafen und Laufwege) musst du das alte löschen und das neue hineinziehen. Die Website warnt dich, wenn es veraltet ist.
 
 Ein Spiel kannst du jederzeit nochmals holen: Die Bilder werden ersetzt, die Antworten bleiben.
 
@@ -77,5 +77,7 @@ Das geht an jedem Computer mit einer eigenen Anmeldung bei Spiideo. Danach sind 
 - Ein Spiel braucht rund 90 MB Speicherplatz (Bilder seit dem 25.12.2026, vorher 16 MB). Alte Analysen löschen, wenn der Platz bei Supabase knapp wird.
 - Dasselbe Spiel sollten nicht zwei Personen gleichzeitig einordnen: Es zählt, was zuletzt gespeichert wurde.
 - Die Bildausschnitte stimmen für die Halle Frohberg. Für andere Hallen zeigen die Bilder das ganze Feld.
+- Im Frohberg misst das Skript ausserdem, wo unsere Spieler stehen (nur mit gelbem Trikot). Daraus entstehen das Taktikboard und der Hinweis auf Lemgo und «1». Gespeichert werden nur Punkte auf dem Feld, keine Namen. Der Hinweis erscheint erst nach deiner Antwort, und deine Antwort zählt.
+- Das Zahlenverhältnis (zum Beispiel 6 gegen 5) wird aus den Zeitstrafen in Spiideo berechnet, in jeder Halle.
 - Die tägliche Sicherung enthält die Einordnungen, aber keine Bilder.
 - Auf den Bildern sind Jugendliche zu sehen. Lösche Analysen, die ihr nicht mehr braucht: Bericht → «Analyse löschen» entfernt auch die Bilder.
