@@ -18,6 +18,7 @@ const regel = [
   "style-src 'unsafe-inline' https://fonts.googleapis.com",
   'font-src https://fonts.gstatic.com',
   "img-src 'self' data: blob: " + speicher,
+  "media-src blob: " + speicher,
   "connect-src 'self' " + speicher,
   "worker-src 'self'",
   "manifest-src 'self'",

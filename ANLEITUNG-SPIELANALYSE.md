@@ -38,13 +38,13 @@ create or replace function public.eintrag_schreiben(art text, pid bigint, daten 
     else false end
 $$;
 
--- 2. Ablage für die Bildreihen: nicht öffentlich, nur JPEG, höchstens 3 MB pro Bild
+-- 2. Ablage für die Szenen: nicht öffentlich, nur Videos (MP4) und die älteren Bilder (JPEG), höchstens 15 MB pro Szene
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('spielanalyse', 'spielanalyse', false, 3145728, array['image/jpeg'])
+values ('spielanalyse', 'spielanalyse', false, 15728640, array['image/jpeg', 'video/mp4'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 -- Ein Bild gehört immer zu genau einer Analyse: Der Ordner ist deren Nummer
 create or replace function public.analysebild_erlaubt(n text, schreiben boolean) returns boolean language sql stable security definer set search_path = public as $$
-  select n ~ '^[0-9a-f-]{36}/[0-9]{1,4}\.jpg$' and exists (select 1 from eintraege e where e.art = 'spielanalyse' and e.id::text = split_part(n, '/', 1)
+  select n ~ '^[0-9a-f-]{36}/[0-9]{1,4}\.(jpg|mp4)$' and exists (select 1 from eintraege e where e.art = 'spielanalyse' and e.id::text = split_part(n, '/', 1)
     and case when schreiben then public.eintrag_schreiben(e.art, e.player_id, e.daten, e.erstellt_email) else public.eintrag_lesen(e.art, e.player_id, e.daten, e.erstellt_email) end)
 $$;
 drop policy if exists "analysebild lesen"    on storage.objects;
@@ -60,23 +60,37 @@ commit;
 notify pgrst, 'reload schema';
 ```
 
+## Umstellen auf Videos (einmal nötig, wenn die Spielanalyse schon vor dem 26.12.2026 eingerichtet war)
+
+Im Supabase SQL Editor ausführen. Vorhandene Spiele, Bilder und Antworten bleiben unverändert.
+
+```sql
+begin;
+update storage.buckets set file_size_limit = 15728640, allowed_mime_types = array['image/jpeg', 'video/mp4'] where id = 'spielanalyse';
+create or replace function public.analysebild_erlaubt(n text, schreiben boolean) returns boolean language sql stable security definer set search_path = public as $$
+  select n ~ '^[0-9a-f-]{36}/[0-9]{1,4}\.(jpg|mp4)$' and exists (select 1 from eintraege e where e.art = 'spielanalyse' and e.id::text = split_part(n, '/', 1)
+    and case when schreiben then public.eintrag_schreiben(e.art, e.player_id, e.daten, e.erstellt_email) else public.eintrag_lesen(e.art, e.player_id, e.daten, e.erstellt_email) end)
+$$;
+commit;
+```
+
 ## Ein Spiel holen
 
 1. In Handball-Stats unter «Spielanalyse» auf «Neues Spiel holen» klicken und den Knopf «Spiel holen» einmal in die Lesezeichenleiste ziehen.
-2. Das Spiel in Spiideo öffnen, warten, bis das Video zu sehen ist, und das Lesezeichen anklicken. Das dauert rund acht Minuten. Lass das Fenster dabei offen und sichtbar.
+2. Das Spiel in Spiideo öffnen, warten, bis das Video zu sehen ist, und das Lesezeichen anklicken. Das dauert je nach Halle und Internet etwa 15 bis 30 Minuten. Lass das Fenster dabei offen und sichtbar.
 3. «An Handball-Stats senden» anklicken, Team wählen, speichern.
 
-Das Lesezeichen enthält das ganze Skript. Nach einer Verbesserung am Holen (zuletzt am 25.12.2026: Zeitstrafen und Laufwege) musst du das alte löschen und das neue hineinziehen. Die Website warnt dich, wenn es veraltet ist.
+Das Lesezeichen enthält das ganze Skript. Nach einer Verbesserung am Holen (zuletzt am 26.12.2026: scharfe Videos statt Einzelbilder, Laufwege in allen Hallen) musst du das alte löschen und das neue hineinziehen. Die Website warnt dich, wenn es veraltet ist.
 
-Ein Spiel kannst du jederzeit nochmals holen: Die Bilder werden ersetzt, die Antworten bleiben.
+Ein Spiel kannst du jederzeit nochmals holen: Die Videos ersetzen die alten Bilder, die Antworten bleiben.
 
 Das geht an jedem Computer mit einer eigenen Anmeldung bei Spiideo. Danach sind Analyse und Bilder jederzeit und auf jedem Gerät da. Das Skript liest nur und speichert kein Passwort.
 
 ## Gut zu wissen
 
-- Ein Spiel braucht rund 90 MB Speicherplatz (Bilder seit dem 25.12.2026, vorher 16 MB). Alte Analysen löschen, wenn der Platz bei Supabase knapp wird.
+- Ein Spiel braucht rund 130 MB Speicherplatz (Videos seit dem 26.12.2026, vorher Bilder mit 16 bis 90 MB). Alte Analysen löschen, wenn der Platz bei Supabase knapp wird.
 - Dasselbe Spiel sollten nicht zwei Personen gleichzeitig einordnen: Es zählt, was zuletzt gespeichert wurde.
-- Die Bildausschnitte stimmen für die Halle Frohberg. Für andere Hallen zeigen die Bilder das ganze Feld.
+- Der Ausschnitt um das Tor wird in jeder Halle aus den Kameradaten von Spiideo berechnet. Fehlen sie, zeigt das Video das ganze Feld.
 - Im Frohberg misst das Skript ausserdem, wo unsere Spieler stehen (nur mit gelbem Trikot). Daraus entstehen das Taktikboard und der Hinweis auf Lemgo und «1». Gespeichert werden nur Punkte auf dem Feld, keine Namen. Der Hinweis erscheint erst nach deiner Antwort, und deine Antwort zählt.
 - Das Zahlenverhältnis (zum Beispiel 6 gegen 5) wird aus den Zeitstrafen in Spiideo berechnet, in jeder Halle.
 - Die tägliche Sicherung enthält die Einordnungen, aber keine Bilder.
