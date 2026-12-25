@@ -1,0 +1,220 @@
+# Spieler-Zugang einrichten
+
+Jeder Spieler bekommt einen eigenen Zugang zu einer eigenen, einfachen Seite: `spieler.html`. Er sieht dort nur sich selbst:
+
+- seine Trainings und seine Anwesenheit
+- Ziele und Gespräche, die ein Trainer für ihn freigegeben hat
+- Videos, die ein Trainer ihm geschickt hat
+
+Er sieht **nie**: Noten und Lernziel-Bewertungen, Statistiken, Notizen aus der Akte, den Kaderplaner und andere Spieler. Ändern kann er nur sein Passwort.
+
+**Bevor echte Spieler einen Zugang bekommen**, müssen die Eltern informiert sein und zustimmen.
+
+## Teil 1: Speicher vorbereiten (einmal)
+
+Voraussetzung: `ANLEITUNG-TRAINER.md` ist eingerichtet.
+
+1. Öffne Supabase und dort den **SQL Editor**.
+2. Füge den ganzen Block ein und klicke auf **Run**.
+
+Du kannst den Block jederzeit erneut ausführen, vorhandene Zugänge und Videos bleiben erhalten. Wenn du später das SQL aus einer anderen Anleitung noch einmal ausführst, führe danach auch dieses hier wieder aus.
+
+```sql
+begin;
+
+-- 1. Tabellen
+create table if not exists public.spielerzugang (
+  player_id   bigint primary key,
+  user_id     uuid not null unique references auth.users (id) on delete cascade,
+  benutzer    text not null unique,
+  name        text not null default '',
+  team        text not null default '',
+  neu         boolean not null default true,   -- Startpasswort noch nicht geändert
+  aktiv       boolean not null default true,
+  erstellt_am timestamptz not null default now()
+);
+create table if not exists public.spielerteam (team text primary key, name text not null);
+create table if not exists public.spielervideo (
+  id             uuid primary key,
+  player_id      bigint not null,
+  titel          text not null default '',
+  notiz          text not null default '',
+  pfad           text not null unique,
+  groesse        bigint not null default 0,
+  fertig         boolean not null default false,  -- erst sichtbar, wenn das Hochladen geklappt hat
+  erstellt_von   text not null default '',
+  erstellt_email text not null default '',
+  erstellt_am    timestamptz not null default now(),
+  check (pfad = player_id::text || '/' || id::text || '.mp4')
+);
+create index if not exists spielervideo_spieler on public.spielervideo (player_id);
+
+-- 2. Ein Spieler gilt nirgends als Trainer, auch wenn er die E-Mail-Adresse seines Zugangs ändern würde
+create or replace function public.ich() returns text language sql stable security definer set search_path = public as $$
+  select case when exists (select 1 from spielerzugang s where s.user_id = auth.uid()) then '' else lower(coalesce(auth.jwt() ->> 'email', '')) end
+$$;
+-- Spieler gehören nicht in die Liste der Personen
+create or replace function public.spieler_keine_person() returns trigger language plpgsql set search_path = public as $$
+begin if lower(new.email) like '%@spieler.handballstaefa.ch' then return null; end if; return new; end $$;
+drop trigger if exists spieler_keine_person on public.personen;
+create trigger spieler_keine_person before insert on public.personen for each row execute function public.spieler_keine_person();
+
+create or replace function public.spieler_pid() returns bigint language sql stable security definer set search_path = public as $$
+  select player_id from spielerzugang where user_id = auth.uid() and aktiv
+$$;
+
+-- 3. Alles, was ein Spieler sehen darf, kommt aus dieser einen Funktion. Jedes Feld ist einzeln aufgezählt.
+create or replace function public.spieler_ich() returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare s spielerzugang; pid bigint; heim text; T text[]; ab text := (extract(year from now() - interval '6 months')::int)::text || '-07-01'; gestern text := (current_date - 1)::text;
+begin
+  select * into s from spielerzugang where user_id = auth.uid() and aktiv; if not found then return null; end if; pid := s.player_id;
+  select daten ->> 'team' into heim from eintraege where art = 'tspieler' and player_id = pid and daten ->> 'modus' = 'stamm' and coalesce(daten ->> 'team', '') <> '' order by geaendert_am desc limit 1;
+  heim := coalesce(heim, s.team);
+  select array_agg(distinct x) into T from (select heim x union select daten ->> 'team' from eintraege where art = 'tspieler' and player_id = pid union select daten ->> 'team' from eintraege where art = 'anwesend' and player_id = pid) y where coalesce(x, '') <> '';
+  return jsonb_build_object('name', s.name, 'neu', s.neu, 'team', heim,
+    'teams', (select coalesce(jsonb_object_agg(team, name), '{}'::jsonb) from spielerteam where team = any (T)),
+    'training', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'tag', daten ->> 'tag', 'von', daten ->> 'von', 'bis', daten ->> 'bis', 'ort', daten ->> 'ort')), '[]'::jsonb) from eintraege where art = 'training' and daten ->> 'team' = any (T)),
+    'ausnahmen', (select coalesce(jsonb_agg(jsonb_build_object('modus', daten ->> 'modus', 'tag', daten ->> 'tag', 'datum', daten ->> 'datum', 'team', daten ->> 'team', 'von', daten ->> 'von', 'bis', daten ->> 'bis')), '[]'::jsonb) from eintraege where art = 'tspieler' and player_id = pid and daten ->> 'modus' <> 'stamm'),
+    'ausfall', (select coalesce(jsonb_agg(jsonb_build_object('grund', daten ->> 'grund', 'von', daten ->> 'von', 'bis', daten ->> 'bis')), '[]'::jsonb) from eintraege where art = 'ausfall' and player_id = pid and (coalesce(daten ->> 'bis', '') = '' or daten ->> 'bis' >= gestern)),
+    'faelltaus', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'datum', daten ->> 'datum', 'von', daten ->> 'von')), '[]'::jsonb) from eintraege where art = 'trainingda' and daten ->> 'aus' = 'true' and daten ->> 'team' = any (T) and daten ->> 'datum' >= gestern),
+    'gemeldet', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'datum', daten ->> 'datum', 'von', daten ->> 'von', 's', daten ->> 's', 'grund', daten ->> 'grund', 'gast', daten ->> 'gast' = 'true')), '[]'::jsonb) from eintraege where art = 'anwesend' and player_id = pid and daten ->> 'datum' >= gestern),
+    'war', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'datum', daten ->> 'datum', 'von', daten ->> 'von', 'bis', daten ->> 'bis', 'da', (daten -> 'ab' -> pid::text) is null, 'grund', daten -> 'ab' ->> pid::text) order by daten ->> 'datum' desc), '[]'::jsonb)
+      from eintraege where art = 'trainingda' and coalesce(daten ->> 'aus', '') <> 'true' and daten ->> 'datum' >= ab and (daten -> 'soll') @> to_jsonb(pid)),
+    'ziele', (select coalesce(jsonb_agg(jsonb_build_object('bereich', daten ->> 'bereich', 'ziel', daten ->> 'ziel', 'weg', daten ->> 'weg', 'messung', daten ->> 'messung', 'bis', daten ->> 'bis', 'stand', daten ->> 'stand', 'erreicht', daten ->> 'erreicht') order by daten ->> 'bis'), '[]'::jsonb) from eintraege where art = 'ziel' and player_id = pid and daten -> 'frei' = 'true'::jsonb),
+    'gespraeche', (select coalesce(jsonb_agg(jsonb_build_object('datum', daten ->> 'datum', 'gut', daten ->> 'gut', 'arbeit', daten ->> 'arbeit', 'braucht', daten ->> 'braucht') order by daten ->> 'datum' desc), '[]'::jsonb) from eintraege where art = 'gespraech' and player_id = pid and daten -> 'frei' = 'true'::jsonb and coalesce(daten ->> 'geplant', '') <> 'true'),
+    'termin', (select min(x) from (select daten ->> case when daten ->> 'geplant' = 'true' then 'datum' else 'naechstes' end x from eintraege where art = 'gespraech' and player_id = pid) y where x >= current_date::text),
+    'videos', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'titel', titel, 'notiz', notiz, 'pfad', pfad, 'am', erstellt_am, 'von', erstellt_von) order by erstellt_am desc), '[]'::jsonb) from spielervideo where player_id = pid and fertig));
+end $$;
+-- Nach dem ersten Ändern des Passworts
+create or replace function public.spieler_fertig() returns void language sql security definer set search_path = public as $$
+  update spielerzugang set neu = false where user_id = auth.uid()
+$$;
+
+-- 4. Für die Website der Trainer und die Kontoverwaltung
+create or replace function public.spieler_verwalten() returns boolean language sql stable security definer set search_path = public as $$ select public.ist_leitung() $$;
+create or replace function public.spielerzugang_liste() returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.ist_person() then raise exception 'Kein Zugriff' using errcode = '42501'; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('player_id', s.player_id, 'benutzer', s.benutzer, 'team', s.team, 'neu', s.neu, 'aktiv', s.aktiv, 'zuletzt', u.last_sign_in_at)), '[]'::jsonb)
+    from spielerzugang s join auth.users u on u.id = s.user_id where public.ist_leitung() or public.mein_spieler(s.player_id));
+end $$;
+-- Die Leitung meldet beim Öffnen, wer in welchem Team spielt und wie die Teams heissen
+create or replace function public.spielerzugang_stand(p_spieler jsonb, p_teams jsonb) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.ist_leitung() then raise exception 'Kein Zugriff' using errcode = '42501'; end if;
+  update spielerzugang s set team = x ->> 't' from jsonb_array_elements(p_spieler) x where s.player_id = (x ->> 'p')::bigint and coalesce(x ->> 't', '') <> '' and s.team is distinct from x ->> 't';
+  insert into spielerteam (team, name) select key, value from jsonb_each_text(p_teams) on conflict (team) do update set name = excluded.name;
+end $$;
+create or replace function public.spielerzugang_aktiv(p_player bigint, p_da boolean) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.ist_leitung() then raise exception 'Kein Zugriff' using errcode = '42501'; end if;
+  update spielerzugang set aktiv = p_da where player_id = p_player;
+end $$;
+
+-- 5. Regeln: Die Zugänge sind nur über die Funktionen erreichbar, Videos nur für Leitung, Trainer des Spielers und den Spieler selbst
+alter table public.spielerzugang enable row level security;
+alter table public.spielerteam   enable row level security;
+alter table public.spielervideo  enable row level security;
+revoke all on public.spielerzugang, public.spielerteam, public.spielervideo from anon, authenticated;
+grant select, insert, update, delete on public.spielervideo to authenticated;
+grant all on public.spielerzugang, public.spielerteam, public.spielervideo to service_role;
+create or replace function public.video_verwalten(pid bigint) returns boolean language sql stable security definer set search_path = public as $$
+  select public.ist_leitung() or public.mein_spieler(pid)
+$$;
+create or replace function public.videodatei(n text, schreiben boolean) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from spielervideo v where v.pfad = n and (public.video_verwalten(v.player_id) or (not schreiben and v.fertig and v.player_id = public.spieler_pid())))
+$$;
+do $$ declare r record; begin
+  for r in select policyname from pg_policies where schemaname = 'public' and tablename = 'spielervideo' loop execute format('drop policy %I on public.spielervideo', r.policyname); end loop;
+end $$;
+create policy "spielervideo lesen"    on public.spielervideo for select to authenticated using (public.video_verwalten(player_id) or public.ist_sicherung());
+create policy "spielervideo anlegen"  on public.spielervideo for insert to authenticated with check (public.video_verwalten(player_id) and erstellt_email = public.ich());
+create policy "spielervideo aendern"  on public.spielervideo for update to authenticated using (public.video_verwalten(player_id)) with check (public.video_verwalten(player_id));
+create policy "spielervideo loeschen" on public.spielervideo for delete to authenticated using (public.video_verwalten(player_id));
+
+revoke execute on function public.spieler_pid(), public.spieler_ich(), public.spieler_fertig(), public.spieler_verwalten(), public.spielerzugang_liste(), public.spielerzugang_stand(jsonb, jsonb), public.spielerzugang_aktiv(bigint, boolean), public.video_verwalten(bigint), public.videodatei(text, boolean) from public, anon;
+grant execute on function public.spieler_pid(), public.spieler_ich(), public.spieler_fertig(), public.spieler_verwalten(), public.spielerzugang_liste(), public.spielerzugang_stand(jsonb, jsonb), public.spielerzugang_aktiv(bigint, boolean), public.video_verwalten(bigint), public.videodatei(text, boolean) to authenticated;
+
+-- 6. Ablage für die Videos: nicht öffentlich, höchstens 50 MB pro Video
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('spielervideos', 'spielervideos', false, 52428800, array['video/mp4', 'video/quicktime'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists "spielervideo datei lesen"    on storage.objects;
+drop policy if exists "spielervideo datei ablegen"  on storage.objects;
+drop policy if exists "spielervideo datei loeschen" on storage.objects;
+create policy "spielervideo datei lesen"    on storage.objects for select to authenticated using (bucket_id = 'spielervideos' and public.videodatei(name, false));
+create policy "spielervideo datei ablegen"  on storage.objects for insert to authenticated with check (bucket_id = 'spielervideos' and public.videodatei(name, true));
+create policy "spielervideo datei loeschen" on storage.objects for delete to authenticated using (bucket_id = 'spielervideos' and public.videodatei(name, true));
+
+commit;
+notify pgrst, 'reload schema';
+```
+
+## Teil 2: Kontoverwaltung einrichten (einmal)
+
+Die Website selbst darf keine Logins anlegen, das wäre zu gefährlich. Das macht ein kleines Programm bei Supabase. Es gehorcht nur der Leitung.
+
+1. Klicke in Supabase links auf **Edge Functions**, dann auf **Deploy a new function** und **Via Editor**.
+2. Name der Funktion: `spieler-zugang` (genau so geschrieben).
+3. Lösche den vorgeschlagenen Code, füge diesen ein und klicke auf **Deploy function**.
+
+```ts
+// Legt Logins für Spieler an, setzt Passwörter neu und löscht Zugänge. Nur für die Leitung.
+const env = (k: string) => Deno.env.get(k) || '';
+const aus = (k: string) => { try { return JSON.parse(env(k) || '{}').default || ''; } catch { return ''; } };
+const URL_ = env('SUPABASE_URL'), GEHEIM = aus('SUPABASE_SECRET_KEYS') || env('SUPABASE_SERVICE_ROLE_KEY');
+const KOPF = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+const antwort = (j: unknown, status = 200) => new Response(JSON.stringify(j), { status, headers: { ...KOPF, 'Content-Type': 'application/json' } });
+async function chef(pfad: string, method = 'GET', body?: unknown) {
+  const r = await fetch(URL_ + pfad, { method, headers: { apikey: GEHEIM, Authorization: 'Bearer ' + GEHEIM, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const t = await r.text(), j = t ? JSON.parse(t) : null; if (!r.ok) throw Object.assign(new Error((j && (j.msg || j.message || j.error_code)) || 'Fehler ' + r.status), { status: r.status, code: j && (j.error_code || j.code) }); return j;
+}
+// Startpasswort ohne leicht verwechselbare Zeichen, z. B. hk7m-4rpx-9tnw
+function passwort() { const Z = 'abcdefghkmnpqrstuvwxyz23456789', o: string[] = []; while (o.length < 12) for (const b of crypto.getRandomValues(new Uint8Array(24))) if (b < 240 && o.length < 12) o.push(Z[b % 30]); return [0, 4, 8].map((i) => o.slice(i, i + 4).join('')).join('-'); }
+const schlicht = (s: string) => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: KOPF });
+  try {
+    if (req.method !== 'POST') return antwort({ fehler: 'Nicht erlaubt' }, 405);
+    const wer = req.headers.get('Authorization') || '', key = req.headers.get('apikey') || '';
+    const darf = await fetch(URL_ + '/rest/v1/rpc/spieler_verwalten', { method: 'POST', headers: { apikey: key, Authorization: wer, 'Content-Type': 'application/json' }, body: '{}' });
+    if (!darf.ok || (await darf.json()) !== true) return antwort({ fehler: 'Nur die Leitung darf Zugänge verwalten.' }, 403);
+    const b = await req.json(), tun = String(b.tun || '');
+    if (tun === 'anlegen') {
+      const L = Array.isArray(b.spieler) ? b.spieler.slice(0, 10) : [], fertig = [], fehler = [];
+      const da = new Set((await chef('/rest/v1/spielerzugang?select=player_id')).map((x: { player_id: number }) => Number(x.player_id)));
+      const namen = new Set((await chef('/rest/v1/spielerzugang?select=benutzer')).map((x: { benutzer: string }) => x.benutzer));
+      for (const s of L) {
+        const pid = Number(s.player_id), name = String(s.name || '').slice(0, 80); if (!Number.isSafeInteger(pid) || !name || da.has(pid)) continue;
+        const basis = [s.vorname, s.nachname].map((x) => schlicht(String(x || ''))).filter(Boolean).join('.') || 'spieler' + Math.abs(pid);
+        let benutzer = basis; for (let n = 2; namen.has(benutzer); n++) benutzer = basis + n;
+        const pw = passwort(); let user = '';
+        try {
+          const u = await chef('/auth/v1/admin/users', 'POST', { email: benutzer + '@spieler.handballstaefa.ch', password: pw, email_confirm: true }); user = u.id;
+          await chef('/rest/v1/spielerzugang', 'POST', { player_id: pid, user_id: user, benutzer, name, team: String(s.team || '') });
+          namen.add(benutzer); da.add(pid); fertig.push({ player_id: pid, benutzer, passwort: pw });
+        } catch (e) { if (user) await chef('/auth/v1/admin/users/' + user, 'DELETE').catch(() => {}); fehler.push({ player_id: pid, fehler: (e as Error).message }); }
+      }
+      return antwort({ fertig, fehler });
+    }
+    const pid = Number(b.player_id); if (!Number.isSafeInteger(pid)) return antwort({ fehler: 'Spieler fehlt' }, 400);
+    const [z] = await chef('/rest/v1/spielerzugang?select=user_id,benutzer&player_id=eq.' + pid); if (!z) return antwort({ fehler: 'Dieser Spieler hat keinen Zugang.' }, 404);
+    if (tun === 'passwort') { const pw = passwort(); await chef('/auth/v1/admin/users/' + z.user_id, 'PUT', { password: pw }); await chef('/rest/v1/spielerzugang?player_id=eq.' + pid, 'PATCH', { neu: true }); return antwort({ player_id: pid, benutzer: z.benutzer, passwort: pw }); }
+    if (tun === 'loeschen') { await chef('/auth/v1/admin/users/' + z.user_id, 'DELETE'); return antwort({ ok: true }); }
+    return antwort({ fehler: 'Unbekannt' }, 400);
+  } catch (e) { return antwort({ fehler: (e as Error).message || 'Fehler' }, 500); }
+});
+```
+
+## Teil 3: Zugänge verteilen
+
+1. Lade die Website neu und öffne **Stäfa → Zugänge → Spieler-Zugänge**.
+2. Wähle das Team und klicke auf **Zugänge erstellen**. Vorgeschlagen werden die Spieler aus dem Kaderplaner dieser Saison.
+3. Drucke die Zettel **sofort** aus. Die Startpasswörter werden nur dieses eine Mal angezeigt und nirgends gespeichert.
+4. Beim ersten Anmelden wählt jeder Spieler sein eigenes Passwort.
+
+Hat jemand sein Passwort vergessen, erstellst du dort mit **Neues Passwort** einen neuen Zettel. **Sperren** wirkt sofort und lässt sich rückgängig machen.
+
+## Platz für Videos
+
+Supabase bietet gratis 1 GB Speicher und 5 GB Abruf pro Monat, für alles zusammen. Lösche alte Videos und alte Spielanalysen, wenn der Platz knapp wird. Die Videos sind nicht in der Sicherung.

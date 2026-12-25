@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Meine Seite · Handball Stäfa</title>
+<script>if (window.top !== window.self) document.documentElement.style.display = 'none';</script>
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: light dark; --bg: #F4F4F2; --fl: #FFFFFF; --fl2: #ECECE9; --ink: #161616; --ink2: #5C5C59; --li: #E2E2DE; --gelb: #FFDC1C; --gut: #1F7A47; --rot: #B03A2A; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121211; --fl: #1D1D1B; --fl2: #2B2B28; --ink: #F3F3EF; --ink2: #ABABA4; --li: #363632; --gut: #5CC38A; --rot: #E88572; } }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16.5px/1.5 "Instrument Sans", system-ui, "Segoe UI", sans-serif; padding: env(safe-area-inset-top, 0) 0 calc(env(safe-area-inset-bottom, 0px) + 84px); }
+main, header { max-width: 640px; margin: 0 auto; padding: 0 18px; } header { padding-top: 26px; } h1 { font-size: 28px; line-height: 1.15; margin: 0; letter-spacing: -.02em; } h2 { font-size: 20px; margin: 30px 0 10px; } p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.k { background: var(--fl); border-radius: 16px; padding: 16px 18px; margin-bottom: 10px; overflow-wrap: anywhere; } .k p:last-child { margin: 0; } .g { color: var(--ink2); font-size: 15px; } .z { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; } .z > :last-child { text-align: right; flex: none; }
+.m { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 14px; font-weight: 600; background: var(--fl2); } .m.ab { background: var(--gelb); color: #161616; } .m.ok { color: var(--gut); }
+button, input { font: inherit; color: inherit; } .btn { border: 0; border-radius: 12px; padding: 13px 20px; min-height: 48px; background: var(--gelb); color: #161616; font-weight: 700; cursor: pointer; } .btn.z2 { background: var(--fl2); color: var(--ink); } .btn:disabled { opacity: .55; } .li { border: 0; background: none; padding: 8px 0; text-decoration: underline; cursor: pointer; }
+label { display: block; font-weight: 600; margin: 14px 0; } input { display: block; width: 100%; margin-top: 5px; min-height: 50px; padding: 10px 14px; border: 1px solid var(--li); border-radius: 12px; background: var(--fl); font-weight: 400; } :focus-visible { outline: 3px solid var(--gelb); outline-offset: 2px; }
+.f { color: var(--rot); font-weight: 600; min-height: 1.5em; } video { display: block; width: 100%; max-height: 70vh; border-radius: 12px; background: #000; margin-top: 12px; }
+nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 4px; background: var(--fl); border-top: 1px solid var(--li); padding: 7px 10px calc(env(safe-area-inset-bottom, 0px) + 7px); } nav button { flex: 1 1 0; max-width: 200px; min-height: 52px; border: 0; border-radius: 12px; background: none; font-weight: 600; font-size: 15.5px; cursor: pointer; } nav button[aria-current="page"] { background: var(--gelb); color: #161616; }
+.b { background: var(--gelb); color: #161616; text-align: center; padding: 8px 14px; font-size: 15px; } .balken { height: 10px; border-radius: 9px; background: var(--fl2); overflow: hidden; margin: 8px 0 6px; } .balken i { display: block; height: 100%; background: var(--gelb); }
+details summary { cursor: pointer; font-weight: 600; padding: 6px 0; } dl { margin: 0; } dt { font-weight: 600; margin-top: 8px; } dd { margin: 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div class="b" id="bsp" hidden>Beispiel mit erfundenen Angaben</div>
+<header id="kopf" hidden><h1 id="name"></h1><p class="g" id="team"></p></header>
+<main id="seite"><p class="g" style="margin-top:40px">Wird geladen …</p></main>
+<nav id="nav" aria-label="Bereiche" hidden><button data-v="training">Training</button><button data-v="ziele">Meine Ziele</button><button data-v="videos">Videos</button></nav>
+<script>
+/* Seite für Spieler. Alles kommt aus der einen Funktion «spieler_ich» im Zentralspeicher, die nur eigene, freigegebene Angaben herausgibt.
+   Hier wird nichts gespeichert ausser der Anmeldung und dem eigenen Passwort. Einrichtung: ANLEITUNG-SPIELER.md */
+(() => {
+'use strict';
+const $ = (s) => document.querySelector(s), esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DOM = '@spieler.handballstaefa.ch', LS = 'spieler.sitzung', TAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], GR = { krank: 'krank', verletzt: 'verletzt', schule: 'Schule oder Arbeit', ferien: 'Ferien', anderes: 'anderer Grund', unent: 'unentschuldigt' };
+let cfg = null, sz = null, ich = null, sicht = 'training', bsp = false, urls = {};
+const lese = () => { try { return JSON.parse(localStorage.getItem(LS)); } catch (e) { return null; } }, merke = (s) => { sz = s; try { if (s) localStorage.setItem(LS, JSON.stringify(s)); else localStorage.removeItem(LS); } catch (e) { /* privates Fenster */ } };
+const iso = (t) => new Date(t).toLocaleDateString('sv-SE'), datum = (s, lang) => (s ? new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString('de-CH', lang ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' }) : ''), zeit = (s) => { const m = /^(\d{1,2}):(\d\d)/.exec(s || ''); return m ? m[1].padStart(2, '0') + ':' + m[2] : ''; };
+const netz = (e) => !e.status, text = (e) => (netz(e) ? 'Keine Verbindung. Prüfe dein Internet und versuch es nochmals.' : e.message);
+async function hole(pfad, o = {}) {
+  const r = await fetch(cfg.url + pfad, { method: o.body !== undefined ? o.method || 'POST' : 'GET', headers: { apikey: cfg.key, 'Content-Type': 'application/json', ...(o.token ? { Authorization: 'Bearer ' + o.token } : {}) }, body: o.body !== undefined ? JSON.stringify(o.body) : undefined });
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { /* leer */ } if (!r.ok) throw Object.assign(new Error((j && (j.msg || j.message || j.error_description)) || 'Fehler ' + r.status), { status: r.status, code: j && (j.error_code || j.code) }); return j;
+}
+const sitzung = (j) => merke({ a: j.access_token, r: j.refresh_token, bis: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600) });
+let erneut = null;
+const erneuern = () => (erneut = erneut || hole('/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: sz.r } }).then(sitzung).finally(() => { erneut = null; }));
+async function mit(pfad, o = {}) { // mit Anmeldung, abgelaufene wird erneuert
+  try { if (sz.bis - Date.now() / 1000 < 60) await erneuern(); try { return await hole(pfad, { ...o, token: sz.a }); } catch (e) { if (e.status !== 401) throw e; await erneuern(); return await hole(pfad, { ...o, token: sz.a }); } }
+  catch (e) { if (e.status === 401 || /refresh_token|session/.test(e.code || '')) { merke(null); ich = null; anmelden('Bitte melde dich neu an.'); throw Object.assign(e, { still: true }); } throw e; }
+}
+function anmelden(hinweis) {
+  $('#kopf').hidden = $('#nav').hidden = true;
+  $('#seite').innerHTML = '<h1 style="margin-top:12vh">Meine Seite</h1><p class="g">Handball Stäfa Nachwuchs</p><form id="an"><label>Benutzername<input name="u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="vorname.nachname"></label><label>Passwort<input name="p" type="password" autocomplete="current-password" required></label><p class="f" role="alert">' + esc(hinweis || '') + '</p><button class="btn">Anmelden</button></form><p class="g" style="margin-top:26px">Passwort vergessen? Dein Trainer besorgt dir ein neues.</p>';
+}
+function neuesPasswort(zuerst, hinweis) {
+  if (zuerst) $('#kopf').hidden = $('#nav').hidden = true;
+  $('#seite').innerHTML = '<h1 style="margin-top:' + (zuerst ? '10vh' : '30px') + '">' + (zuerst ? 'Wähle dein eigenes Passwort' : 'Passwort ändern') + '</h1><p class="g" style="margin-top:8px">Mindestens 10 Zeichen. Nimm eines, das du sonst nirgends benutzt, und gib es niemandem weiter.</p><form id="pw"><label>Neues Passwort<input name="a" type="password" autocomplete="new-password" minlength="10" required></label><label>Nochmals<input name="b" type="password" autocomplete="new-password" minlength="10" required></label><p class="f" role="alert">' + esc(hinweis || '') + '</p><button class="btn">Speichern</button> ' + (zuerst ? '' : '<button type="button" class="btn z2" data-v="training">Abbrechen</button>') + '</form>';
+}
+async function laden() {
+  try { ich = bsp ? beispiel() : await mit('/rest/v1/rpc/spieler_ich', { body: {} }); } catch (e) { if (e.still) return; $('#seite').innerHTML = '<div class="k" style="margin-top:40px"><p>' + esc(text(e)) + '</p><button class="btn" data-neu>Nochmals versuchen</button></div>'; return; }
+  if (!ich) { merke(null); return anmelden('Dieser Zugang ist gesperrt oder gehört nicht zu einem Spieler. Frag deinen Trainer.'); }
+  if (ich.neu && !bsp) return neuesPasswort(true); zeigen();
+}
+// Trainings an einem Tag: Plan des Teams, dazu eigene Ausnahmen (gleiche Regeln wie im Trainingsplan der Trainer)
+function tag(t) {
+  const g = TAGE[(new Date(t).getDay() + 6) % 7], ds = iso(t), von = (team) => ich.training.filter((x) => x.team === team && x.tag === g); let L = von(ich.team);
+  const A = ich.ausnahmen.filter((a) => (a.datum ? a.datum === ds : a.tag === g)).sort((a, b) => (a.datum ? 1 : 0) - (b.datum ? 1 : 0));
+  for (const a of A) { const s = a.von && a.bis ? [{ team: a.team, von: a.von, bis: a.bis, ort: (von(a.team)[0] || {}).ort }] : von(a.team); L = a.modus === 'frei' ? [] : a.modus === 'statt' ? s : L.concat(s); }
+  for (const m of ich.gemeldet) if (m.gast && m.datum === ds && !L.some((x) => x.team === m.team && zeit(x.von) === zeit(m.von))) L = L.concat(von(m.team).filter((x) => zeit(x.von) === zeit(m.von)));
+  return L.map((x) => { const gl = (y) => y.team === x.team && y.datum === ds && zeit(y.von) === zeit(x.von), weg = ich.faelltaus.some(gl), m = ich.gemeldet.find(gl), a = ich.ausfall.find((y) => (!y.von || y.von <= ds) && (!y.bis || y.bis >= ds)); return { ...x, ds, st: weg ? 'aus' : m ? (m.s === 'ab' ? 'ab' : '') : a ? 'ab' : '', grund: m ? m.grund : a && a.grund }; }).sort((a, b) => zeit(a.von).localeCompare(zeit(b.von)));
+}
+const team = (t) => ich.teams[t] || '';
+function training() {
+  const heute = new Date(); heute.setHours(12, 0, 0, 0); const L = []; for (let i = 0; i < 14; i++) { const t = new Date(heute); t.setDate(t.getDate() + i); L.push(...tag(t.getTime())); }
+  const W = ich.war, da = W.filter((x) => x.da).length, wort = (ds) => (ds === iso(heute) ? 'Heute' : datum(ds, true));
+  return (ich.termin ? '<div class="k"><b>Nächstes Gespräch</b><br>' + esc(datum(ich.termin, true)) + '</div>' : '') + '<h2>Deine nächsten Trainings</h2>' + (L.length ? L.map((x) => '<div class="k z"><div><b>' + esc(wort(x.ds)) + '</b><br>' + esc(zeit(x.von) + (x.bis ? ' bis ' + zeit(x.bis) : '')) + (x.ort ? '<br><span class="g">' + esc(x.ort) + '</span>' : '') + (x.team !== ich.team && team(x.team) ? '<br><span class="g">mit ' + esc(team(x.team)) + '</span>' : '') + '</div><div>' + (x.st === 'aus' ? '<span class="m ab">Fällt aus</span>' : x.st === 'ab' ? '<span class="m ab">Abgemeldet</span>' + (GR[x.grund] ? '<br><span class="g">' + GR[x.grund] + '</span>' : '') : '') + '</div></div>').join('') : '<div class="k">In den nächsten zwei Wochen ist kein Training eingetragen.</div>') +
+    '<p class="g">Kannst du nicht kommen? Melde dich wie bisher bei deinem Trainer ab.</p><h2>Deine Anwesenheit</h2>' + (W.length ? '<div class="k"><p style="margin:0"><b>' + da + ' von ' + W.length + '</b> Trainings in dieser Saison</p><div class="balken"><i style="width:' + Math.round((100 * da) / W.length) + '%"></i></div><details><summary>Alle anzeigen</summary>' + W.map((x) => '<p class="z" style="margin:6px 0"><span>' + esc(datum(x.datum)) + '</span><span class="m' + (x.da ? ' ok' : ' ab') + '">' + (x.da ? 'dabei' : GR[x.grund] || 'abgemeldet') + '</span></p>').join('') + '</details></div>' : '<div class="k">Noch keine bestätigten Trainings.</div>');
+}
+function ziele() {
+  const S = { offen: 'offen', dran: 'in Arbeit', erreicht: 'erreicht' }, Z = ich.ziele, off = Z.filter((x) => x.stand !== 'erreicht'), fer = Z.filter((x) => x.stand === 'erreicht');
+  const z = (x) => '<div class="k"><div class="z"><b>' + esc(x.ziel) + '</b><span class="m' + (x.stand === 'erreicht' ? ' ok' : '') + '">' + (S[x.stand] || 'offen') + '</span></div><p class="g">' + esc([x.bereich, x.stand === 'erreicht' ? (x.erreicht ? 'erreicht am ' + datum(x.erreicht) : '') : x.bis ? 'bis ' + datum(x.bis) : ''].filter(Boolean).join(' · ')) + '</p>' + (x.weg ? '<p><b>So übst du:</b> ' + esc(x.weg) + '</p>' : '') + (x.messung ? '<p><b>Erreicht, wenn:</b> ' + esc(x.messung) + '</p>' : '') + '</div>';
+  const d = (l, t) => (t ? '<dt>' + l + '</dt><dd>' + esc(t) + '</dd>' : '');
+  return '<h2>Deine Ziele</h2>' + (off.length ? off.map(z).join('') : '<div class="k">Noch keine Ziele. Ihr legt sie beim nächsten Gespräch fest.</div>') + (fer.length ? '<h2>Schon erreicht</h2>' + fer.map(z).join('') : '') + '<h2>Deine Gespräche</h2>' + (ich.gespraeche.length ? ich.gespraeche.map((g) => '<div class="k"><b>' + esc(datum(g.datum)) + '</b><dl>' + d('Das läuft gut', g.gut) + d('Daran arbeiten wir', g.arbeit) + d('Das brauchst du von uns', g.braucht) + '</dl></div>').join('') : '<div class="k">Noch keine Gespräche.</div>');
+}
+const videos = () => '<h2>Deine Videos</h2>' + (ich.videos.length ? ich.videos.map((v) => '<div class="k"><b>' + esc(v.titel) + '</b><p class="g">' + esc(datum(new Date(v.am).toLocaleDateString('sv-SE')) + (v.von ? ' · von ' + v.von : '')) + '</p>' + (v.notiz ? '<p style="white-space:pre-wrap">' + esc(v.notiz) + '</p>' : '') + (urls[v.id] ? '<video controls playsinline preload="metadata" src="' + esc(urls[v.id]) + '"></video>' : '<button class="btn z2" data-vid="' + esc(v.id) + '">Video ansehen</button>') + '</div>').join('') : '<div class="k">Noch keine Videos. Dein Trainer kann dir hier Szenen mit Tipps schicken.</div>') + '<p class="g">Die Videos sind nur für dich. Bitte schick sie nicht weiter, auch andere sind darauf zu sehen.</p>';
+function zeigen() {
+  $('#kopf').hidden = $('#nav').hidden = false; $('#name').textContent = ich.name; $('#team').textContent = ['Handball Stäfa', team(ich.team)].filter(Boolean).join(' · ');
+  document.querySelectorAll('#nav button').forEach((b) => { if (b.dataset.v === sicht) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $('#seite').innerHTML = (sicht === 'ziele' ? ziele() : sicht === 'videos' ? videos() : training()) + (bsp ? '' : '<p style="margin-top:34px"><button class="li" data-pw>Passwort ändern</button> &nbsp; <button class="li" data-ab>Abmelden</button></p>');
+}
+document.addEventListener('submit', async (e) => {
+  e.preventDefault(); const f = e.target, b = f.querySelector('.btn'), m = f.querySelector('.f'); m.textContent = '';
+  if (f.id === 'an') {
+    const u = f.elements.u.value.trim().toLowerCase(); if (!/^[a-z0-9.]+$/.test(u)) { m.textContent = 'Der Benutzername steht auf deinem Zettel, zum Beispiel vorname.nachname.'; return; } b.disabled = true;
+    try { sitzung(await hole('/auth/v1/token?grant_type=password', { body: { email: u + DOM, password: f.elements.p.value } })); await laden(); } catch (x) { m.textContent = netz(x) ? text(x) : x.status === 429 ? 'Zu viele Versuche. Warte ein paar Minuten.' : 'Benutzername oder Passwort stimmt nicht.'; } b.disabled = false; return;
+  }
+  const p = f.elements.a.value; if (p !== f.elements.b.value) { m.textContent = 'Die beiden Passwörter sind nicht gleich.'; return; } if (p.length < 10) { m.textContent = 'Das Passwort braucht mindestens 10 Zeichen.'; return; } b.disabled = true;
+  try { await mit('/auth/v1/user', { method: 'PUT', body: { password: p } }); await mit('/rest/v1/rpc/spieler_fertig', { body: {} }); sicht = 'training'; await laden(); } catch (x) { if (!x.still) { b.disabled = false; m.textContent = x.code === 'same_password' ? 'Wähle ein anderes Passwort als bisher.' : x.code === 'weak_password' ? 'Dieses Passwort ist zu einfach. Nimm ein anderes.' : text(x); } }
+});
+document.addEventListener('click', async (e) => {
+  const c = (q) => e.target.closest(q); let b; if (c('[data-neu]')) return laden(); if ((b = c('[data-v]'))) { sicht = b.dataset.v; zeigen(); return window.scrollTo(0, 0); }
+  if (c('[data-pw]')) return neuesPasswort(false); if (c('[data-ab]')) { const t = sz && sz.a; merke(null); ich = null; urls = {}; anmelden(); if (t) hole('/auth/v1/logout?scope=local', { token: t, body: {} }).catch(() => {}); return; }
+  if ((b = c('[data-vid]'))) { const v = ich.videos.find((x) => x.id === b.dataset.vid); if (bsp) { b.textContent = 'Im Beispiel gibt es kein Video'; return; } b.disabled = true; try { const j = await mit('/storage/v1/object/sign/spielervideos/' + v.pfad.split('/').map(encodeURIComponent).join('/'), { body: { expiresIn: 3600 } }); urls[v.id] = cfg.url + '/storage/v1' + (j.signedURL || j.signedUrl); zeigen(); } catch (x) { if (!x.still) { b.disabled = false; b.textContent = 'Geht gerade nicht, nochmals versuchen'; } } }
+});
+function beispiel() {
+  const p = (n) => iso(Date.now() + n * 864e5), war = []; for (let n = -3; n > -60; n -= 2) war.push({ datum: p(n), da: n % 7 !== 0, grund: n % 14 ? 'krank' : 'schule' });
+  return { name: 'Max Beispiel', team: '1', teams: { 1: 'U17 Elite', 2: 'U19 Elite' }, termin: p(12), training: [['1', 'Mo', '20:30', '22:00', 'Halle Obstgarten'], ['1', 'Di', '19:00', '20:30', 'Halle Frohberg'], ['1', 'Fr', '19:00', '20:30', 'Halle Frohberg'], ['2', 'Do', '19:30', '21:00', 'Halle Frohberg']].map(([team, tag, von, bis, ort]) => ({ team, tag, von, bis, ort })), ausnahmen: [{ modus: 'zusatz', tag: 'Do', team: '2' }], ausfall: [{ grund: 'schule', von: p(4), bis: p(5) }], faelltaus: [], gemeldet: [], war,
+    ziele: [{ bereich: 'Technik', ziel: 'Sprungwurf aus dem Rückraum verbessern', weg: 'Zweimal pro Woche 20 Würfe nach dem Training', messung: 'Jeder zweite Wurf im Spiel ist ein Tor', bis: p(60), stand: 'dran' }, { bereich: 'Athletik', ziel: 'Rumpfkraft aufbauen', weg: 'Kraftplan, dreimal pro Woche', bis: p(90), stand: 'offen' }, { bereich: 'Taktik', ziel: 'Nach Ballgewinn sofort nach vorne laufen', stand: 'erreicht', erreicht: p(-20) }],
+    gespraeche: [{ datum: p(-40), gut: 'Einsatz und Lernwille im Training', arbeit: 'Ruhe im Abschluss', braucht: 'Kurze Rückmeldung nach jedem Spiel' }], videos: [{ id: 'a', titel: '1 gegen 1 auf der linken Seite', notiz: 'Guter erster Schritt. Achte darauf, dass du nach der Täuschung sofort zum Tor gehst.', am: new Date(Date.now() - 3 * 864e5).toISOString(), von: 'Trainer' }] };
+}
+(async () => {
+  if (location.hash === '#beispiel') { bsp = true; $('#bsp').hidden = false; return laden(); }
+  try { const j = await (await fetch('app-config.json')).json(); cfg = { url: new URL(j.supabaseUrl).origin, key: j.supabaseAnonKey }; } catch (e) { $('#seite').innerHTML = '<div class="k" style="margin-top:40px"><p>Keine Verbindung. Prüfe dein Internet und lade die Seite neu.</p></div>'; return; }
+  sz = lese(); if (sz && sz.a && sz.r) laden(); else anmelden();
+})();
+})();
+</script>
+</body>
+</html>
