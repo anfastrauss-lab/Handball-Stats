@@ -267,8 +267,10 @@ begin
   if heim is null then select team into heim from spielerzugang where player_id = pid; end if;
   select array_agg(distinct x) into T from (select heim x union select daten ->> 'team' from eintraege where art = 'tspieler' and player_id = pid union select daten ->> 'team' from eintraege where art = 'anwesend' and player_id = pid) y where coalesce(x, '') <> '';
   return jsonb_build_object(
-    'aend', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'datum', daten ->> 'datum', 'alt', daten ->> 'alt', 'von', daten ->> 'von', 'bis', daten ->> 'bis', 'ort', daten ->> 'ort', 'text', daten ->> 'text', 'normal', daten ->> 'normal' = 'true', 'plus', daten ->> 'plus' = 'true', 'trotz', daten ->> 'trotz' = 'true') order by geaendert_am desc), '[]'::jsonb)
+    'aend', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'datum', daten ->> 'datum', 'alt', daten ->> 'alt', 'von', daten ->> 'von', 'bis', daten ->> 'bis', 'ort', daten ->> 'ort', 'text', daten ->> 'text', 'teile', daten -> 'teile', 'normal', daten ->> 'normal' = 'true', 'plus', daten ->> 'plus' = 'true', 'trotz', daten ->> 'trotz' = 'true') order by geaendert_am desc), '[]'::jsonb)
       from eintraege where art = 'training' and daten ->> 'team' = any (T) and daten ->> 'datum' >= gestern),
+    'teile', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'tag', daten ->> 'tag', 'von', daten ->> 'von', 'teile', daten -> 'teile')), '[]'::jsonb)
+      from eintraege where art = 'training' and coalesce(daten ->> 'tag', '') <> '' and daten -> 'teile' is not null and daten ->> 'team' = any (T)),
     'ferien', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'ab', daten ->> 'ab', 'bis', daten ->> 'fbis', 'titel', daten ->> 'titel') order by daten ->> 'ab'), '[]'::jsonb)
       from eintraege where art = 'training' and daten ->> 'ferien' = 'true' and daten ->> 'team' = any (T) and daten ->> 'fbis' >= gestern),
     'aus', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'datum', daten ->> 'datum', 'von', daten ->> 'von', 'text', daten ->> 'text')), '[]'::jsonb)
@@ -279,6 +281,146 @@ grant execute on function public.spieler_training() to authenticated;
 commit;
 notify pgrst, 'reload schema';
 ```
+
+## Teil 6: Benachrichtigungen aufs Handy (einmal)
+
+Voraussetzung sind Teil 1 und Teil 5.
+
+**Schritt 1:** Im **SQL Editor** einfügen und auf **Run** klicken.
+
+```sql
+begin;
+-- Geräte, auf denen ein Spieler Benachrichtigungen eingeschaltet hat. Nur Adressen der bekannten Dienste von Google, Apple, Mozilla und Microsoft.
+create table if not exists public.spielerpush (
+  endpoint  text primary key check (length(endpoint) < 1000 and endpoint ~ '^https://([a-z0-9-]+\.)+(googleapis\.com|google\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)/'),
+  player_id bigint not null references public.spielerzugang (player_id) on delete cascade,
+  p256dh    text not null check (length(p256dh) between 80 and 100),
+  auth      text not null check (length(auth) between 20 and 30),
+  am        timestamptz not null default now()
+);
+create index if not exists spielerpush_spieler on public.spielerpush (player_id);
+-- Das Schlüsselpaar für den Versand. Das kleine Programm legt es beim ersten Mal selbst an.
+create table if not exists public.pushschluessel (id int primary key default 1 check (id = 1), oeffentlich text not null, geheim jsonb not null);
+alter table public.spielerpush    enable row level security;
+alter table public.pushschluessel enable row level security;
+revoke all on public.spielerpush, public.pushschluessel from anon, authenticated;
+grant all on public.spielerpush, public.pushschluessel to service_role;
+
+-- Für den Spieler: öffentlicher Schlüssel, Gerät anmelden (höchstens fünf), Gerät abmelden
+create or replace function public.spieler_push_key() returns text language sql stable security definer set search_path = public as $$
+  select oeffentlich from pushschluessel where public.spieler_pid() is not null
+$$;
+create or replace function public.spieler_push_an(p_endpoint text, p_p256dh text, p_auth text) returns void language plpgsql security definer set search_path = public as $$
+declare pid bigint := public.spieler_pid();
+begin
+  if pid is null then raise exception 'Kein Zugriff' using errcode = '42501'; end if;
+  insert into spielerpush (endpoint, player_id, p256dh, auth) values (p_endpoint, pid, p_p256dh, p_auth)
+    on conflict (endpoint) do update set player_id = excluded.player_id, p256dh = excluded.p256dh, auth = excluded.auth, am = now();
+  delete from spielerpush where player_id = pid and endpoint not in (select endpoint from spielerpush where player_id = pid order by am desc limit 5);
+end $$;
+create or replace function public.spieler_push_aus(p_endpoint text) returns void language sql security definer set search_path = public as $$
+  delete from spielerpush where endpoint = p_endpoint and player_id = public.spieler_pid()
+$$;
+-- Wem darf die angemeldete Person etwas schicken? Leitung: allen. Trainer: Spielern ihrer Teams und Gästen in ihren Trainings.
+create or replace function public.push_erlaubt(p_team text, p_spieler bigint[]) returns bigint[] language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(z.player_id), '{}') from spielerzugang z where z.aktiv and z.player_id = any (p_spieler)
+    and (public.ist_leitung() or public.mein_spieler(z.player_id) or (public.mein_team(p_team)
+      and exists (select 1 from eintraege e where e.player_id = z.player_id and e.art in ('tspieler', 'anwesend') and e.daten ->> 'team' = p_team)))
+$$;
+-- Welche Spieler haben es eingeschaltet? Nur die Nummern, keine Geräteangaben.
+create or replace function public.push_stand() returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(distinct p.player_id), '[]'::jsonb) from spielerpush p where public.ist_leitung() or public.mein_spieler(p.player_id)
+$$;
+revoke execute on function public.spieler_push_key(), public.spieler_push_an(text, text, text), public.spieler_push_aus(text), public.push_erlaubt(text, bigint[]), public.push_stand() from public, anon;
+grant execute on function public.spieler_push_key(), public.spieler_push_an(text, text, text), public.spieler_push_aus(text), public.push_erlaubt(text, bigint[]), public.push_stand() to authenticated;
+commit;
+notify pgrst, 'reload schema';
+```
+
+**Schritt 2:** Klicke in Supabase links auf **Edge Functions**, dann auf **Deploy a new function** und **Via Editor**. Name der Funktion: `spieler-melden` (genau so geschrieben). Lösche den vorgeschlagenen Code, füge diesen ein und klicke auf **Deploy function**.
+
+```ts
+// Schickt Benachrichtigungen auf die Handys der Spieler. Wer wem etwas schicken darf, entscheidet der Speicher (push_erlaubt).
+const env = (k: string) => Deno.env.get(k) || '';
+const aus = (k: string) => { try { return JSON.parse(env(k) || '{}').default || ''; } catch { return ''; } };
+const URL_ = env('SUPABASE_URL'), GEHEIM = aus('SUPABASE_SECRET_KEYS') || env('SUPABASE_SERVICE_ROLE_KEY');
+const SEITE = 'https://anfastrauss-lab.github.io/Handball-Stats/';
+const KOPF = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+const antwort = (j: unknown, status = 200) => new Response(JSON.stringify(j), { status, headers: { ...KOPF, 'Content-Type': 'application/json' } });
+async function rest(pfad: string, kopf: Record<string, string>, method = 'GET', body?: unknown) {
+  const r = await fetch(URL_ + '/rest/v1/' + pfad, { method, headers: { 'Content-Type': 'application/json', ...kopf }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const t = await r.text(), j = t ? JSON.parse(t) : null; if (!r.ok) throw Object.assign(new Error((j && j.message) || 'Fehler ' + r.status), { status: r.status }); return j;
+}
+const chef = (pfad: string, method = 'GET', body?: unknown, mehr = {}) => rest(pfad, { apikey: GEHEIM, Authorization: 'Bearer ' + GEHEIM, ...mehr }, method, body);
+const txt = (s: string) => new TextEncoder().encode(s);
+const zu64 = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const von64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const kette = (...L: Uint8Array[]) => { const o = new Uint8Array(L.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of L) { o.set(x, i); i += x.length; } return o; };
+const EC = { name: 'ECDSA', namedCurve: 'P-256' }, DH = { name: 'ECDH', namedCurve: 'P-256' };
+
+// Schlüsselpaar des Vereins: einmal anlegen, danach immer dasselbe
+async function schluessel() {
+  const lies = async () => (await chef('pushschluessel?select=oeffentlich,geheim&id=eq.1'))[0]; let s = await lies();
+  if (!s) {
+    const k = await crypto.subtle.generateKey(EC, true, ['sign', 'verify']) as CryptoKeyPair;
+    await chef('pushschluessel', 'POST', { id: 1, oeffentlich: zu64(new Uint8Array(await crypto.subtle.exportKey('raw', k.publicKey))), geheim: await crypto.subtle.exportKey('jwk', k.privateKey) }, { Prefer: 'resolution=ignore-duplicates' });
+    s = await lies();
+  }
+  return s;
+}
+async function ausweis(ziel: string, k: CryptoKey) { // zeigt Google oder Apple, dass die Nachricht von uns kommt
+  const t = zu64(txt(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + zu64(txt(JSON.stringify({ aud: ziel, exp: Math.floor(Date.now() / 1000) + 43200, sub: SEITE })));
+  return t + '.' + zu64(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, txt(t))));
+}
+async function ableiten(salz: Uint8Array, basis: Uint8Array, info: Uint8Array, n: number) {
+  const k = await crypto.subtle.importKey('raw', basis, 'HKDF', false, ['deriveBits']); return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: salz, info }, k, n * 8));
+}
+// Verschlüsselt so, dass nur das Gerät des Spielers die Nachricht lesen kann (RFC 8291)
+async function verschluesseln(p256dh: string, auth: string, inhalt: Uint8Array) {
+  const ua = von64(p256dh), ich = await crypto.subtle.generateKey(DH, true, ['deriveBits']) as CryptoKeyPair, mein = new Uint8Array(await crypto.subtle.exportKey('raw', ich.publicKey));
+  const gem = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', ua, DH, false, []) }, ich.privateKey, 256));
+  const basis = await ableiten(von64(auth), gem, kette(txt('WebPush: info\0'), ua, mein), 32), salz = crypto.getRandomValues(new Uint8Array(16));
+  const k = await crypto.subtle.importKey('raw', await ableiten(salz, basis, txt('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['encrypt']), iv = await ableiten(salz, basis, txt('Content-Encoding: nonce\0'), 12);
+  return kette(salz, new Uint8Array([0, 0, 16, 0, 65]), mein, new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, kette(inhalt, new Uint8Array([2])))));
+}
+const DIENST = /^https:\/\/([a-z0-9-]+\.)+(googleapis\.com|google\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
+async function schicken(pids: number[], nachricht: unknown) {
+  if (!pids.length) return { spieler: 0, fehler: 0 };
+  const G = await chef('spielerpush?select=endpoint,player_id,p256dh,auth&player_id=in.(' + pids.join(',') + ')'); if (!G.length) return { spieler: 0, fehler: 0 };
+  const s = await schluessel(), k = await crypto.subtle.importKey('jwk', s.geheim, EC, false, ['sign']), P = new Map<string, Promise<string>>(), da = new Set<number>(); let fehler = 0;
+  await Promise.all(G.map(async (g: { endpoint: string; player_id: number; p256dh: string; auth: string }) => {
+    try {
+      if (!DIENST.test(g.endpoint)) return; const ziel = new URL(g.endpoint).origin; if (!P.has(ziel)) P.set(ziel, ausweis(ziel, k));
+      const r = await fetch(g.endpoint, { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000), headers: { Authorization: 'vapid t=' + (await P.get(ziel)) + ', k=' + s.oeffentlich, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high' }, body: await verschluesseln(g.p256dh, g.auth, txt(JSON.stringify(nachricht))) });
+      if (r.ok) da.add(g.player_id); else if (r.status === 404 || r.status === 410) await chef('spielerpush?endpoint=eq.' + encodeURIComponent(g.endpoint), 'DELETE'); else { fehler++; console.error(ziel, r.status, (await r.text()).slice(0, 200)); }
+    } catch (e) { fehler++; console.error((e as Error).message); }
+  }));
+  return { spieler: da.size, fehler };
+}
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: KOPF });
+  try {
+    if (req.method !== 'POST') return antwort({ fehler: 'Nicht erlaubt' }, 405);
+    const wer = { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('Authorization') || '' }, frag = async (f: string, b = {}) => { try { return await rest('rpc/' + f, wer, 'POST', b); } catch (e) { if ([401, 403, 404].includes((e as { status?: number }).status || 0)) return null; throw e; } };
+    const b = await req.json(), tun = String(b.tun || ''), kurz = (s: unknown, n: number) => String(s || '').slice(0, n);
+    if (tun === 'schluessel' || tun === 'probe') { // für den Spieler selbst
+      const pid = Number((await frag('spieler_pid')) || 0); if (!pid) return antwort({ fehler: 'Kein Zugriff' }, 403);
+      if (tun === 'schluessel') return antwort({ key: (await schluessel()).oeffentlich });
+      return antwort(await schicken([pid], { titel: 'Es klappt', text: 'So meldet sich Handball Stäfa, wenn sich ein Training ändert.', tag: 'probe' }));
+    }
+    if (tun === 'melden') {
+      const L = (Array.isArray(b.spieler) ? b.spieler : []).map(Number).filter(Number.isSafeInteger).slice(0, 300), titel = kurz(b.titel, 60), text = kurz(b.text, 180); if (!titel || !text) return antwort({ fehler: 'Text fehlt' }, 400);
+      const E = await frag('push_erlaubt', { p_team: kurz(b.team, 40), p_spieler: L }); if (!Array.isArray(E)) return antwort({ fehler: 'Kein Zugriff' }, 403);
+      return antwort(await schicken(E.map(Number), { titel, text, tag: kurz(b.tag, 80) }));
+    }
+    return antwort({ fehler: 'Unbekannt' }, 400);
+  } catch (e) { return antwort({ fehler: (e as Error).message || 'Fehler' }, 500); }
+});
+```
+
+Die Schlüssel für den Versand legt das Programm beim ersten Mal selbst an. Lösche die Tabelle `pushschluessel` nie, sonst müssen alle Spieler die Benachrichtigungen neu einschalten.
+
+**Schritt 3, jeder Spieler auf seinem Handy:** auf der eigenen Seite unter «Training» bei «Benachrichtigungen» auf **Einschalten** tippen. Auf dem iPhone (ab iOS 16.4) muss die Seite vorher über **Teilen → Zum Home-Bildschirm** installiert und über das neue Symbol geöffnet werden.
 
 ## Platz für Videos
 

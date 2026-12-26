@@ -1,0 +1,2 @@
+{ "name": "Meine Seite · Handball Stäfa", "short_name": "Stäfa", "lang": "de-CH", "id": "./spieler.html", "start_url": "./spieler.html", "scope": "./spieler.html", "display": "standalone", "background_color": "#F4F4F2", "theme_color": "#161616",
+  "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }] }
