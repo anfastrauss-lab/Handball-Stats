@@ -14,7 +14,7 @@
 @media (prefers-color-scheme: dark) { :root { --bg: #121211; --fl: #1D1D1B; --fl2: #2B2B28; --ink: #F3F3EF; --ink2: #ABABA4; --li: #363632; --gut: #5CC38A; --rot: #E88572; } }
 * { box-sizing: border-box; } [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16.5px/1.5 "Instrument Sans", system-ui, "Segoe UI", sans-serif; padding: env(safe-area-inset-top, 0) 0 calc(env(safe-area-inset-bottom, 0px) + 84px); }
-main, header { max-width: 640px; margin: 0 auto; padding: 0 18px; } header { padding-top: 26px; } h1 { font-size: 28px; line-height: 1.15; margin: 0; letter-spacing: -.02em; } h2 { font-size: 20px; margin: 30px 0 10px; } p { margin: 0 0 10px; overflow-wrap: anywhere; }
+main, header { max-width: 640px; margin: 0 auto; padding: 0 18px; } header { padding-top: 26px; position: relative; } header h1, header p { padding-right: 56px; } #konto { position: absolute; top: 24px; right: 18px; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--fl2); color: var(--ink); cursor: pointer; padding: 0; } #konto svg { width: 24px; height: 24px; margin: auto; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; } #konto[aria-current="page"] { background: var(--gelb); color: #161616; } .kt .btn { width: 100%; margin-top: 10px; } h1 { font-size: 28px; line-height: 1.15; margin: 0; letter-spacing: -.02em; } h2 { font-size: 20px; margin: 30px 0 10px; } p { margin: 0 0 10px; overflow-wrap: anywhere; }
 .k { background: var(--fl); border-radius: 16px; padding: 16px 18px; margin-bottom: 10px; overflow-wrap: anywhere; } .k p:last-child { margin: 0; } .neu { background: var(--gelb); color: #161616; margin-top: 18px; } .neu h2 { margin: 0 0 8px; } .neu .btn { background: #161616; color: #fff; margin-top: 6px; } .pkt::after { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--rot); margin-left: 6px; vertical-align: 2px; } .g { color: var(--ink2); font-size: 15px; } .z { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; } .z > :last-child { text-align: right; flex: none; }
 .m { display: inline-block; border-radius: 99px; padding: 1px 10px; font-size: 14px; font-weight: 600; background: var(--fl2); } .m.ab { background: var(--gelb); color: #161616; } .m.ok { color: var(--gut); }
 button, input { font: inherit; color: inherit; } .btn { border: 0; border-radius: 12px; padding: 13px 20px; min-height: 48px; background: var(--gelb); color: #161616; font-weight: 700; cursor: pointer; } .btn.z2 { background: var(--fl2); color: var(--ink); } .btn:disabled { opacity: .55; } .li { border: 0; background: none; padding: 8px 0; text-decoration: underline; cursor: pointer; }
@@ -27,7 +27,7 @@ details summary { cursor: pointer; font-weight: 600; padding: 6px 0; } dl { marg
 </head>
 <body>
 <div class="b" id="bsp" hidden>Beispiel mit erfundenen Angaben</div>
-<header id="kopf" hidden><h1 id="name"></h1><p class="g" id="team"></p></header>
+<header id="kopf" hidden><h1 id="name"></h1><p class="g" id="team"></p><button id="konto" data-v="konto" aria-label="Mein Konto" title="Mein Konto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button></header>
 <main id="seite"><p class="g" style="margin-top:40px">Wird geladen …</p></main>
 <nav id="nav" aria-label="Bereiche" hidden><button data-v="training">Training</button><button data-v="kraft">Kraft</button><button data-v="ziele">Ziele</button><button data-v="videos">Videos</button></nav>
 <script>
@@ -58,7 +58,7 @@ function anmelden(hinweis) {
 }
 function neuesPasswort(zuerst, hinweis) {
   if (zuerst) $('#kopf').hidden = $('#nav').hidden = true;
-  $('#seite').innerHTML = '<h1 style="margin-top:' + (zuerst ? '10vh' : '30px') + '">' + (zuerst ? 'Wähle dein eigenes Passwort' : 'Passwort ändern') + '</h1><p class="g" style="margin-top:8px">Mindestens 10 Zeichen. Nimm eines, das du sonst nirgends benutzt, und gib es niemandem weiter.</p><form id="pw"><label>Neues Passwort<input name="a" type="password" autocomplete="new-password" minlength="10" required></label><label>Nochmals<input name="b" type="password" autocomplete="new-password" minlength="10" required></label><p class="f" role="alert">' + esc(hinweis || '') + '</p><button class="btn">Speichern</button> ' + (zuerst ? '' : '<button type="button" class="btn z2" data-v="training">Abbrechen</button>') + '</form>';
+  $('#seite').innerHTML = '<h1 style="margin-top:' + (zuerst ? '10vh' : '30px') + '">' + (zuerst ? 'Wähle dein eigenes Passwort' : 'Passwort ändern') + '</h1><p class="g" style="margin-top:8px">Mindestens 10 Zeichen. Nimm eines, das du sonst nirgends benutzt, und gib es niemandem weiter.</p><form id="pw"><label>Neues Passwort<input name="a" type="password" autocomplete="new-password" minlength="10" required></label><label>Nochmals<input name="b" type="password" autocomplete="new-password" minlength="10" required></label><p class="f" role="alert">' + esc(hinweis || '') + '</p><button class="btn">Speichern</button> ' + (zuerst ? '' : '<button type="button" class="btn z2" data-v="konto">Abbrechen</button>') + '</form>';
 }
 async function laden() {
   tp = null; tpFehl = false; geladen = Date.now();
@@ -127,9 +127,9 @@ function kraft() {
 const videos = () => '<h2>Deine Videos</h2>' + (ich.videos.length ? ich.videos.map((v) => '<div class="k"><b>' + esc(v.titel) + '</b><p class="g">' + esc(datum(new Date(v.am).toLocaleDateString('sv-SE')) + (v.von ? ' · von ' + v.von : '')) + '</p>' + (v.notiz ? '<p style="white-space:pre-wrap">' + esc(v.notiz) + '</p>' : '') + (urls[v.id] ? '<video controls playsinline preload="metadata" src="' + esc(urls[v.id]) + '"></video>' : '<button class="btn z2" data-vid="' + esc(v.id) + '">Video ansehen</button>') + '</div>').join('') : '<div class="k">Noch keine Videos. Dein Trainer kann dir hier Szenen mit Tipps schicken.</div>') + '<p class="g">Die Videos sind nur für dich. Bitte schick sie nicht weiter, auch andere sind darauf zu sehen.</p>';
 function zeigen() {
   $('#kopf').hidden = $('#nav').hidden = false; $('#name').textContent = ich.name; $('#team').textContent = ['Handball Stäfa', team(ich.team)].filter(Boolean).join(' · ');
-  document.querySelectorAll('#nav button').forEach((b) => { if (b.dataset.v === sicht) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $('#konto').hidden = bsp; document.querySelectorAll('#nav button, #konto').forEach((b) => { if (b.dataset.v === sicht) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   $('#nav [data-v="training"]').classList.toggle('pkt', neues().length > 0);
-  $('#seite').innerHTML = (sicht === 'ziele' ? ziele() : sicht === 'kraft' ? kraft() : sicht === 'videos' ? videos() : training()) + (bsp ? '' : '<p style="margin-top:34px"><button class="li" data-pw>Passwort ändern</button> &nbsp; <button class="li" data-ab>Abmelden</button></p>');
+  $('#seite').innerHTML = (sicht === 'ziele' ? ziele() : sicht === 'kraft' ? kraft() : sicht === 'videos' ? videos() : sicht === 'konto' ? konto() : training());
 }
 document.addEventListener('submit', async (e) => {
   e.preventDefault(); const f = e.target, b = f.querySelector('.btn'), m = f.querySelector('.f'); m.textContent = '';
@@ -142,7 +142,7 @@ document.addEventListener('submit', async (e) => {
 });
 document.addEventListener('click', async (e) => {
   const c = (q) => e.target.closest(q); let b; if (c('[data-neu]')) return laden(); if (c('[data-ok]')) { gesehenMerken(stand()); zeigen(); return window.scrollTo(0, 0); } if ((b = c('[data-v]'))) { sicht = b.dataset.v; zeigen(); return window.scrollTo(0, 0); }
-  if (c('[data-pw]')) return neuesPasswort(false); if (c('[data-ab]')) { c('[data-ab]').disabled = true; if (push.sub) await pushAus(); Object.assign(push, { key: '', sub: null, an: false, note: '' }); const t = sz && sz.a; merke(null); ich = null; kraftPlan = null; urls = {}; tp = gesehen = null; try { localStorage.removeItem(LG); } catch (x) { /* egal */ } anmelden(); if (t) hole('/auth/v1/logout?scope=local', { token: t, body: {} }).catch(() => {}); return; }
+  if (c('[data-pw]')) return neuesPasswort(false); if (c('[data-ab]')) { c('[data-ab]').disabled = true; if (push.sub) await pushAus(); Object.assign(push, { key: '', sub: null, an: false, note: '' }); const t = sz && sz.a; merke(null); ich = null; kraftPlan = null; urls = {}; sicht = 'training'; tp = gesehen = null; try { localStorage.removeItem(LG); } catch (x) { /* egal */ } anmelden(); if (t) hole('/auth/v1/logout?scope=local', { token: t, body: {} }).catch(() => {}); return; }
   if ((b = c('[data-vid]'))) { const v = ich.videos.find((x) => x.id === b.dataset.vid); if (bsp) { b.textContent = 'Im Beispiel gibt es kein Video'; return; } b.disabled = true; try { const j = await mit('/storage/v1/object/sign/spielervideos/' + v.pfad.split('/').map(encodeURIComponent).join('/'), { body: { expiresIn: 3600 } }); urls[v.id] = cfg.url + '/storage/v1' + (j.signedURL || j.signedUrl); zeigen(); } catch (x) { if (!x.still) { b.disabled = false; b.textContent = 'Geht gerade nicht, nochmals versuchen'; } } }
 });
 // Bleibt die Seite auf dem Handy offen, holt sie beim Zurückkommen den neuen Stand
@@ -160,10 +160,12 @@ async function pushStand() {
     push.sub = await r.pushManager.getSubscription(); push.an = !!push.sub && Notification.permission === 'granted' && gleich(push.sub); if (push.an) await anmeldenGeraet(push.sub); // hält die Anmeldung frisch
   } catch (e) { /* nicht eingerichtet oder kein Netz */ } pushZeig();
 }
-function pushZeig() { const b = $('#push'); if (b) b.innerHTML = pushHTML(); }
+const pushFuss = () => (push.an ? '<button class="btn z2" data-paus>Benachrichtigungen ausschalten</button>' : '');
+const konto = () => '<h2>Mein Konto</h2><div class="k kt"><button class="btn z2" data-pw style="margin-top:0">Passwort ändern</button><div id="pushaus">' + pushFuss() + '</div><button class="btn z2" data-ab>Abmelden</button></div>';
+function pushZeig() { const b = $('#push'), f = $('#pushaus'); if (b) b.innerHTML = pushHTML(); if (f) f.innerHTML = pushFuss(); }
 function pushHTML() {
   if (!push.key) return ''; const n = push.note ? '<p role="status">' + esc(push.note) + '</p>' : '', kopf = '<h2 style="margin-top:0">Benachrichtigungen</h2>';
-  if (push.an) return '<div class="k">' + kopf + '<p>Eingeschaltet. Dieses Gerät meldet sich, wenn sich ein Training ändert.</p>' + n + '<button class="li" data-probe>Probe schicken</button> &nbsp; <button class="li" data-paus>Ausschalten</button></div>';
+  if (push.an) return n && '<div class="k">' + n + '</div>'; // eingeschaltet: kein Kasten mehr, Ausschalten steht unter «Mein Konto»
   if (ios && !alsApp) return '<div class="k">' + kopf + '<p>So meldet sich dein iPhone, wenn sich ein Training ändert:</p><ol><li>Öffne diese Seite in <b>Safari</b>.</li><li>Tippe auf <b>Teilen</b> (Quadrat mit Pfeil nach oben).</li><li>Wähle <b>«Zum Home-Bildschirm»</b>.</li><li>Öffne die Seite über das neue Symbol, melde dich dort an und schalte die Benachrichtigungen ein.</li></ol></div>';
   if (!kann) return '<div class="k">' + kopf + '<p>Dieser Browser kann keine Benachrichtigungen anzeigen. Nimm auf Android Chrome' + (ios ? ' und auf dem iPhone mindestens iOS 16.4' : '') + '.</p></div>';
   if (!bsp && Notification.permission === 'denied') return '<div class="k">' + kopf + '<p>Benachrichtigungen sind auf diesem Gerät für diese Seite gesperrt. Erlaube sie in den Einstellungen deines Handys oder Browsers und öffne die Seite neu.</p></div>';
@@ -173,14 +175,13 @@ async function pushEin() {
   if (bsp) { push.note = 'Im Beispiel geht das nicht.'; return pushZeig(); } push.note = ''; let darf; try { darf = await Notification.requestPermission(); } catch (e) { darf = 'default'; } if (darf !== 'granted') { push.note = darf === 'denied' ? '' : 'Ohne deine Erlaubnis geht es nicht. Versuch es nochmals.'; return pushZeig(); }
   push.busy = true; pushZeig(); try {
     const r = await swReg; if (!r) throw new Error(); let s = await r.pushManager.getSubscription(); if (s && !gleich(s)) { await s.unsubscribe(); s = null; }
-    s = s || (await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: roh(push.key) })); await anmeldenGeraet(s); push.sub = s; push.an = true; push.note = 'Gleich kommt eine Probe.'; melden({ tun: 'probe' }).catch(() => {});
+    s = s || (await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: roh(push.key) })); await anmeldenGeraet(s); push.sub = s; push.an = true; push.note = 'Benachrichtigungen sind eingeschaltet. Gleich kommt eine Probe.'; setTimeout(() => { if (push.an) { push.note = ''; pushZeig(); } }, 10000); melden({ tun: 'probe' }).catch(() => {});
   } catch (e) { if (!e.still) push.note = 'Das hat nicht geklappt. Prüfe dein Internet und versuch es nochmals.'; } push.busy = false; pushZeig();
 }
 async function pushAus() { const s = push.sub; push.an = false; push.sub = null; push.note = ''; if (s) { try { await mit('/rest/v1/rpc/spieler_push_aus', { body: { p_endpoint: s.endpoint } }); } catch (e) { /* das Gerät wird unten abgemeldet */ } await s.unsubscribe().catch(() => {}); } }
 if (kann) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'neu' && ich && !bsp && !$('#pw') && !$('#an')) { if (sicht !== 'videos') sicht = 'training'; laden(); } });
 document.addEventListener('click', async (e) => {
   const c = (q) => e.target.closest(q); if (c('[data-pein]')) return pushEin(); if (c('[data-paus]')) { await pushAus(); return pushZeig(); }
-  if (c('[data-probe]')) { push.note = 'Wird geschickt …'; pushZeig(); try { const r = await melden({ tun: 'probe' }); push.note = r.spieler ? 'Geschickt. Sie sollte gleich erscheinen.' : 'Das hat nicht geklappt. Schalte die Benachrichtigungen aus und wieder ein.'; } catch (x) { if (x.still) return; push.note = text(x); } pushZeig(); }
 });
 function beispiel() {
   const p = (n) => iso(Date.now() + n * 864e5), war = []; for (let n = -3; n > -60; n -= 2) war.push({ datum: p(n), da: n % 7 !== 0, grund: n % 14 ? 'krank' : 'schule' });
