@@ -5280,7 +5280,7 @@ $('#expBtn').onclick = async () => {
     flash(msg, 'Fertig: daten.enc wurde heruntergeladen.', 'ok');
   } catch (e) { flash(msg, 'Das Erstellen hat nicht geklappt: ' + e.message, 'err'); }
 };
-$('#tabStaefa').onclick = () => setView('staefa');
+$('#tabStaefa').onclick = () => { if (!matchMedia('(max-width: 860px)').matches && state.zsub !== 'uebersicht') { state.zsub = 'uebersicht'; lsSet('scouting.zsub', state.zsub); } setView('staefa'); }; // Am PC führt der Menüpunkt immer zur Übersicht, auf dem Handy zum zuletzt offenen Bereich
 $('#zsLoginBtn').onclick = async () => {
   const m = $('#zsLoginMsg'), e = $('#zsEmail').value.trim(), pw = $('#zsPw').value; m.className = 'msg';
   if (!e || !pw) { m.className = 'msg err'; m.textContent = 'Bitte E-Mail und Passwort eintragen.'; return; }
