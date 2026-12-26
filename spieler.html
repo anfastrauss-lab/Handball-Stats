@@ -145,6 +145,16 @@ document.addEventListener('click', async (e) => {
   if (c('[data-pw]')) return neuesPasswort(false); if (c('[data-ab]')) { c('[data-ab]').disabled = true; if (push.sub) await pushAus(); Object.assign(push, { key: '', sub: null, an: false, note: '' }); const t = sz && sz.a; merke(null); ich = null; kraftPlan = null; urls = {}; sicht = 'training'; tp = gesehen = null; try { localStorage.removeItem(LG); } catch (x) { /* egal */ } anmelden(); if (t) hole('/auth/v1/logout?scope=local', { token: t, body: {} }).catch(() => {}); return; }
   if ((b = c('[data-vid]'))) { const v = ich.videos.find((x) => x.id === b.dataset.vid); if (bsp) { b.textContent = 'Im Beispiel gibt es kein Video'; return; } b.disabled = true; try { const j = await mit('/storage/v1/object/sign/spielervideos/' + v.pfad.split('/').map(encodeURIComponent).join('/'), { body: { expiresIn: 3600 } }); urls[v.id] = cfg.url + '/storage/v1' + (j.signedURL || j.signedUrl); zeigen(); } catch (x) { if (!x.still) { b.disabled = false; b.textContent = 'Geht gerade nicht, nochmals versuchen'; } } }
 });
+// Als App behält das Handy die alte Seite länger. Darum beim Öffnen und Zurückkommen nachsehen, ob es eine neuere gibt (höchstens ein Neuladen pro Fassung).
+const tippt = () => !!$('#pw') || !!$('video') || [...document.querySelectorAll('#an input')].some((i) => i.value || i === document.activeElement);
+async function fassung() {
+  if (bsp || navigator.onLine === false || tippt()) return;
+  try {
+    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }), neu = Date.parse(r.headers.get('last-modified')); if (!r.ok || !(neu > Date.parse(document.lastModified) + 6e4) || sessionStorage.getItem('fassung') === String(neu)) return;
+    await (await fetch(location.pathname, { cache: 'reload' })).text(); if (tippt()) return; sessionStorage.setItem('fassung', String(neu)); location.reload();
+  } catch (e) { /* ohne Netz: alte Fassung weiter benutzen */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fassung(); });
 // Bleibt die Seite auf dem Handy offen, holt sie beim Zurückkommen den neuen Stand
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ich && !bsp && sicht !== 'videos' && !$('#pw') && !$('#an') && Date.now() - geladen > 3e5 && navigator.onLine !== false) laden(); });
 /* Benachrichtigungen aufs Handy. Der Schlüssel kommt aus dem Speicher; fehlt er, ist es noch nicht eingerichtet und nichts wird angezeigt. */
@@ -194,7 +204,7 @@ function beispiel() {
 (async () => {
   if (location.hash === '#beispiel') { bsp = true; $('#bsp').hidden = false; return laden(); }
   try { const j = await (await fetch('app-config.json')).json(); cfg = { url: new URL(j.supabaseUrl).origin, key: j.supabaseAnonKey }; } catch (e) { $('#seite').innerHTML = '<div class="k" style="margin-top:40px"><p>Keine Verbindung. Prüfe dein Internet und lade die Seite neu.</p></div>'; return; }
-  sz = lese(); if (sz && sz.a && sz.r) laden(); else anmelden();
+  sz = lese(); if (sz && sz.a && sz.r) laden(); else anmelden(); fassung();
 })();
 })();
 </script>
