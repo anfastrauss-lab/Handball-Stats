@@ -38,7 +38,7 @@ const Q_GAMES = 'query getGames($groupId: Int) { games(groupId: $groupId) { obje
 const Q_CLUBS = '{ club { clubId name zipCode city canton latitude longitude } }';
 const Q_HALLEN = '{ venue { venueId name address zipCode city latitude longitude } }';
 const Q_PSTATS = 'query getPlayerStats($groupId: Int) { playerStats(groupId: $groupId) { playerId playerYear position hand } }';
-const Q_KADER = 'query getPlayerStaff($teamId: Int) { playerStaff(teamId: $teamId) { player { playerId year position hand } } }';
+const Q_KADER = 'query getPlayerStaff($teamId: Int) { playerStaff(teamId: $teamId) { player { playerId firstName lastName year position hand } } }';
 const Q_STATS = 'query getGamePlayerStats($gameId: Int, $isLive: Boolean) { gamePlayerStats(gameId: $gameId, isLive: $isLive) { gameId teamId playerId dressNr playerName totalScore totalShots totalScore7m totalShots7m technicalErrors total2Minutes totalSuspension totalWarnings function totalSaves totalShotsGK totalSaves7m totalShots7mGK } }';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -78,7 +78,7 @@ console.log('Bisher: ' + data.groups.length + ' Gruppen, ' + data.games.length +
 // 2) Gruppen der gewünschten Ligen über das Menü der aktuellen Saison finden
 const gruppenInfo = new Map(), proLiga = new Map(), vorsaisonGruppen = new Set(), aktuelleGruppen = new Set();
 // Cups: Die Cup-Nummer dient als Gruppe (die Nummern der einzelnen Runden sind für die Abfrage zu gross), die Runde steht beim Spiel.
-const cupInfo = new Map(), cupsGewuenscht = new Set();
+const cupInfo = new Map(), cupsGewuenscht = new Set(); let saisonJetzt = '';
 for (const g of data.groups) if (istCup(g)) cupInfo.set(g.groupId, { name: g.category, org: g.name, season: g.season });
 try {
   const saison = liste(((await abfrage(null, Q_SEASON, {})) || {}).season);
@@ -93,7 +93,7 @@ try {
   };
   gehe(baum && baum.menuItem, null, proLiga);
   for (const id of gruppenInfo.keys()) aktuelleGruppen.add(id);
-  const saisonText = aktuell.objectId + '/' + String(aktuell.objectId + 1).slice(-2);
+  const saisonText = aktuell.objectId + '/' + String(aktuell.objectId + 1).slice(-2); saisonJetzt = saisonText;
   const cups = (knoten, org) => {
     for (const m of liste(knoten)) {
       if (m.objectType === 'cuporg') org = m.name;
@@ -210,6 +210,20 @@ for (const groupId of alle) {
   }
   if (vorbei && failed === fehlerVorher) fertig.add(groupId);
 }
+// Gemeldete Kader der eigenen Teams: auch Spieler, die noch kein Spiel gemacht haben. Scheitert eine Abfrage, bleibt der bisherige Kader des Teams.
+const eigene = new Set(), gruppeVon = new Map([...data.groups, ...neu.groups].map((g) => [g.groupId, g]));
+for (const g of [...data.games, ...neu.games, ...neu.fixtures]) if (saisonJetzt && String((gruppeVon.get(g.groupId) || {}).season) === saisonJetzt) for (const [id, name] of [[g.homeTeamId, g.homeName], [g.awayTeamId, g.awayName]]) if (id != null && !platzhalter(name) && VEREINE.some((m) => normT(name).includes(m))) eigene.add(id);
+const kader = []; let ohneAntwort = 0;
+for (const teamId of eigene) {
+  const a = await abfrage('getPlayerStaff', Q_KADER, { teamId }), L = liste(a && a.playerStaff).flatMap((e) => (e && e.player) || []).filter((p) => p && p.playerId != null && p.lastName);
+  if (!L.length) { if (!a) ohneAntwort++; kader.push(...(Array.isArray(data.kader) ? data.kader : []).filter((k) => k.teamId === teamId)); continue; }
+  for (const p of L) {
+    kader.push({ teamId, playerId: p.playerId, name: (String(p.lastName).toUpperCase() + ' ' + String(p.firstName || '')).trim() });
+    const alt = spieler.get(p.playerId) || { year: 0, position: '', hand: '' }; spieler.set(p.playerId, { playerId: p.playerId, year: zahl(p.year) || alt.year, position: p.position || alt.position, hand: p.hand || alt.hand });
+  }
+}
+if (!eigene.size && Array.isArray(data.kader)) kader.push(...data.kader);
+console.log('Kader: ' + kader.length + ' Einträge aus ' + eigene.size + ' eigenen Teams' + (ohneAntwort ? ', ' + ohneAntwort + ' ohne Antwort' : '') + '.');
 neu.players = [...spieler.values()]; neu.teams = [...teams.values()];
 
 // 4) Sicherheitsnetz: bei zu vielen Fehlern nichts überschreiben
@@ -232,8 +246,17 @@ if (entfernt) for (const [k, r] of st) if (!gm.has(r.gameId)) st.delete(k);
 // Spielplan: Gruppen dieses Laufs liefern ihre kommenden Spiele neu, für die übrigen bleiben die alten (nur noch künftige)
 const gelesen = new Set(neu.groups.map((g) => String(g.groupId)));
 const fixtures = (Array.isArray(data.fixtures) ? data.fixtures : []).filter((f) => !gelesen.has(String(f.groupId)) && new Date(f.date).getTime() > jetzt).concat(neu.fixtures);
-const out = { version: 4, erstellt: new Date().toISOString(), groups: [...gr.values()], games: [...gm.values()], stats: [...st.values()], players: [...pl.values()], clubs: [...cl.values()], teams: [...tm.values()], fixtures, fertig: [...fertig] };
+const out = { version: 4, erstellt: new Date().toISOString(), groups: [...gr.values()], games: [...gm.values()], stats: [...st.values()], players: [...pl.values()], clubs: [...cl.values()], teams: [...tm.values()], fixtures, kader, fertig: [...fertig] };
 
 // 6) Verschlüsselt speichern (erst in eine Zwischendatei, damit nie eine halbe Datei liegen bleibt)
 fs.writeFileSync(FILE + '.tmp', encrypt(JSON.stringify(out), PW)); fs.renameSync(FILE + '.tmp', FILE);
+// Spielplan und Resultate der eigenen Teams für die Seite der Spieler: öffentlich, ohne Namen von Spielern
+if (eigene.size) {
+  const S = [];
+  for (const g of [...gm.values(), ...fixtures.filter((f) => !gm.has(f.gameId))]) for (const heim of [true, false]) {
+    const team = heim ? g.homeTeamId : g.awayTeamId; if (!eigene.has(team) || !g.date || String((gr.get(g.groupId) || {}).season) !== saisonJetzt) continue; const h = g.hall || {};
+    S.push({ id: g.gameId, team: String(team), datum: g.date, heim, gegen: heim ? g.awayName : g.homeName, liga: (gr.get(g.groupId) || {}).category || '', ...(g.round ? { runde: g.round } : {}), ...(h.name ? { halle: h.name, adresse: [h.address, [h.zip, h.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') } : {}), ...(gm.has(g.gameId) ? { res: heim ? [g.homeScore, g.awayScore] : [g.awayScore, g.homeScore] } : {}) });
+  }
+  S.sort((a, b) => String(a.datum).localeCompare(String(b.datum))); fs.writeFileSync(process.env.SPIELE_DATEI || 'spiele.json', JSON.stringify({ stand: out.erstellt, spiele: S })); console.log('Spielplan der eigenen Teams: ' + S.length + ' Spiele.');
+}
 console.log('Fertig: ' + neu.games.length + ' neue Spiele' + (entfernt ? ', ' + entfernt + ' fremde Spiele entfernt' : '') + '. Jetzt ' + out.groups.length + ' Gruppen, ' + out.games.length + ' Spiele, ' + out.stats.length + ' Spielerzeilen, ' + out.players.length + ' Spieler, ' + out.fixtures.length + ' kommende Spiele.');

@@ -49,12 +49,14 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           if [ ! -f daten.enc ]; then echo "Keine Datei zu speichern."; exit 0; fi
           cp daten.enc "$RUNNER_TEMP/daten.enc.neu"
+          if [ -f spiele.json ]; then cp spiele.json "$RUNNER_TEMP/spiele.json.neu"; fi   # Spielplan der eigenen Teams, ohne Spielernamen
           # Zusammenstösse mit anderen Läufen vermeiden: auf den neuesten Stand wechseln, die neue Datei einsetzen, speichern.
           for versuch in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
             cp "$RUNNER_TEMP/daten.enc.neu" daten.enc
             git add daten.enc
+            if [ -f "$RUNNER_TEMP/spiele.json.neu" ]; then cp "$RUNNER_TEMP/spiele.json.neu" spiele.json; git add spiele.json; fi
             if git diff --cached --quiet; then echo "Keine Änderung zu speichern."; exit 0; fi
             git commit -m "Daten aktualisiert"
             if git push origin HEAD:main; then exit 0; fi
@@ -69,7 +71,7 @@ jobs:
           node schutz.mjs spieler.html _site/spieler.html app-config.json   # eigene Seite der Spieler
           if [ -f daten.enc ]; then cp daten.enc _site/; fi
           if [ -f app-config.json ]; then cp app-config.json _site/; fi
-          for f in sw.js spieler-sw.js spiideo-holen.js manifest.webmanifest spieler.webmanifest icon-192.png icon-512.png; do if [ -f "$f" ]; then cp "$f" _site/; fi; done
+          for f in spiele.json sw.js spieler-sw.js spiideo-holen.js manifest.webmanifest spieler.webmanifest icon-192.png icon-512.png; do if [ -f "$f" ]; then cp "$f" _site/; fi; done
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v6
