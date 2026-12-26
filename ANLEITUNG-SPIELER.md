@@ -253,6 +253,33 @@ commit;
 notify pgrst, 'reload schema';
 ```
 
+## Teil 5: Geänderte Trainings und Ferien (einmal)
+
+Damit sehen die Spieler auf ihrer Seite, wenn ein Training ausfällt, verschoben ist oder dazukommt, und wann Ferien sind. Voraussetzung ist Teil 1. Im **SQL Editor** einfügen und auf **Run** klicken. Die Trainer brauchen diesen Teil nicht, bei ihnen funktioniert es schon vorher.
+
+```sql
+begin;
+create or replace function public.spieler_training() returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare pid bigint := public.spieler_pid(); heim text; T text[]; gestern text := (current_date - 1)::text;
+begin
+  if pid is null then return null; end if;
+  select daten ->> 'team' into heim from eintraege where art = 'tspieler' and player_id = pid and daten ->> 'modus' = 'stamm' and coalesce(daten ->> 'team', '') <> '' order by geaendert_am desc limit 1;
+  if heim is null then select team into heim from spielerzugang where player_id = pid; end if;
+  select array_agg(distinct x) into T from (select heim x union select daten ->> 'team' from eintraege where art = 'tspieler' and player_id = pid union select daten ->> 'team' from eintraege where art = 'anwesend' and player_id = pid) y where coalesce(x, '') <> '';
+  return jsonb_build_object(
+    'aend', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'datum', daten ->> 'datum', 'alt', daten ->> 'alt', 'von', daten ->> 'von', 'bis', daten ->> 'bis', 'ort', daten ->> 'ort', 'text', daten ->> 'text', 'normal', daten ->> 'normal' = 'true', 'plus', daten ->> 'plus' = 'true', 'trotz', daten ->> 'trotz' = 'true') order by geaendert_am desc), '[]'::jsonb)
+      from eintraege where art = 'training' and daten ->> 'team' = any (T) and daten ->> 'datum' >= gestern),
+    'ferien', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'ab', daten ->> 'ab', 'bis', daten ->> 'fbis', 'titel', daten ->> 'titel') order by daten ->> 'ab'), '[]'::jsonb)
+      from eintraege where art = 'training' and daten ->> 'ferien' = 'true' and daten ->> 'team' = any (T) and daten ->> 'fbis' >= gestern),
+    'aus', (select coalesce(jsonb_agg(jsonb_build_object('team', daten ->> 'team', 'datum', daten ->> 'datum', 'von', daten ->> 'von', 'text', daten ->> 'text')), '[]'::jsonb)
+      from eintraege where art = 'trainingda' and daten ->> 'aus' = 'true' and daten ->> 'team' = any (T) and daten ->> 'datum' >= gestern));
+end $$;
+revoke execute on function public.spieler_training() from public, anon;
+grant execute on function public.spieler_training() to authenticated;
+commit;
+notify pgrst, 'reload schema';
+```
+
 ## Platz für Videos
 
 Supabase bietet gratis 1 GB Speicher und 5 GB Abruf pro Monat, für alles zusammen. Lösche alte Videos und alte Spielanalysen, wenn der Platz knapp wird. Die Videos sind nicht in der Sicherung.
