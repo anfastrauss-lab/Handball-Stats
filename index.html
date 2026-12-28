@@ -2540,28 +2540,35 @@ const VIEWS = ['start', 'spieler', 'teams', 'wurf', 'report', 'merk', 'daten', '
 // Verlauf: Jede Seite wird im Browser vermerkt. Der Knopf «Zurück», die Zurück-Taste am Handy und der Browser führen so zur letzten Seite.
 const nvTeam = () => state.tm.id || (zgT() && tmListe().length === 1 ? String(tmListe()[0].id) : '');
 const nvStand = () => { const v = state.view, s = { v }; if (v === 'staefa') { s.sub = zsJetzt(); s.id = state.tm.id; } else if (v === 'team') { s.id = nvTeam(); s.pid = state.tm.pid; } else if (v === 'teams') { s.modus = state.teamMode; s.team = state.team || ''; } else if (v === 'wurf') s.ws = state.ws.sub; return s; };
-let nvLauf = false, nvEben = false, nvErst = true;
+let nvLauf = false, nvEben = false, nvErst = true, nvTour = false; const nvStapel = []; // die gleichen Seiten im Arbeitsspeicher: der Browser merkt sich höchstens 50
 const nvTiefe = () => (history.state && history.state.n) || 0;
 function hashSave() {
   const v = state.view, s = nvStand(), k = JSON.stringify(s), alt = history.state || {}, h = '#' + v + (v === 'teams' && s.modus === 'liga' ? '/liga' : v === 'teams' && s.team ? '/' + encodeURIComponent(s.team) : v === 'staefa' ? '/' + s.sub : v === 'team' && s.id ? '/' + encodeURIComponent(s.id) : '');
   if (alt.k === k && location.hash === h) { nvErst = false; return; }
   try {
-    if (nvErst || nvLauf || nvEben || state.tour >= 0 || !alt.k || alt.k === k) history.replaceState({ ...alt, s, k, n: alt.n || 0 }, '', h);
-    else { history.replaceState({ ...alt, y: window.scrollY }, ''); history.pushState({ s, k, n: (alt.n || 0) + 1 }, '', h); nvEben = true; setTimeout(() => { nvEben = false; }, 60); }
+    if (nvErst || nvLauf || nvEben || nvTour || !alt.k || alt.k === k) history.replaceState({ ...alt, s, k, n: alt.n || 0 }, '', h);
+    else { history.replaceState({ ...alt, y: window.scrollY }, ''); if (nvStapel[alt.n || 0]) nvStapel[alt.n || 0].y = window.scrollY; history.pushState({ s, k, n: (alt.n || 0) + 1 }, '', h); nvEben = true; setTimeout(() => { nvEben = false; }, 60); }
+    nvStapel[nvTiefe()] = { s, k, n: nvTiefe(), y: 0 };
   } catch (e) { /* egal */ } nvErst = false;
 }
 try { history.scrollRestoration = 'manual'; } catch (e) { /* egal */ }
-window.addEventListener('popstate', () => {
+function nvZurueck(w) {
+  const n = nvTiefe(), x = nvStapel[n - 1]; if (!n) return w ? geh(w) : undefined;
+  if (history.length < 50) return history.back();
+  if (!x) return geh(w || 'v:start'); history.replaceState(x, '', location.hash); nvZeig();
+}
+window.addEventListener('popstate', () => nvZeig());
+function nvZeig() {
   const zurueck = history.state, z = state.zs, fenster = z.open || (state.open && !isDocked());
   if (fenster) { const s = nvStand(); if (z.open) closeAkte(); else closeDetail(); try { history.pushState({ s, k: JSON.stringify(s), n: ((zurueck && zurueck.n) || 0) + 1 }, '', location.hash); hashSave(); } catch (e) { /* egal */ } return; } // zuerst das offene Fenster schliessen, die Seite bleibt
   const r = hashRead(), s = (zurueck && zurueck.s) || (r && { v: r.v, sub: r.v === 'staefa' ? r.team : '', id: r.v === 'team' ? r.team : '', team: r.v === 'teams' && r.team !== 'liga' ? r.team : '', modus: r.team === 'liga' ? 'liga' : 'one' }); if (!s) return;
-  if (state.tour >= 0) tourShow(-1); nvLauf = true;
+  if (state.tour >= 0) { state.tour = -1; $('#tour').hidden = true; document.querySelectorAll('.tourhl').forEach((e) => e.classList.remove('tourhl')); lsSet('scouting.tour', true); lsSet('scouting.tourneu', TOUR_NEU); if (state.tourSub0) { state.zsub = state.tourSub0; state.tourSub0 = ''; } } nvLauf = true;
   try {
     if (s.v === 'staefa') { if (MN_T[s.sub]) { state.zsub = s.sub; lsSet('scouting.zsub', s.sub); } state.tm.id = s.id || ''; } else if (s.v === 'team') { state.tm.id = s.id || ''; state.tm.pid = s.pid == null ? null : s.pid; } else if (s.v === 'teams') { setTeamMode(s.modus || 'one'); state.team = s.team || ''; } else if (s.v === 'wurf' && s.ws) state.ws.sub = s.ws;
     setView(s.v);
   } finally { nvLauf = false; }
   const y = (zurueck && zurueck.y) || 0; window.scrollTo(0, y); if (y) setTimeout(() => window.scrollTo(0, y), 60);
-});
+}
 function hashRead() { const m = /^#([a-z]+)(?:\/(.+))?$/.exec(location.hash || ''); return m && VIEWS.includes(m[1]) ? { v: m[1], team: m[2] ? decodeURIComponent(m[2]) : null } : null; }
 function setView(v) {
   document.body.classList.remove('wslive');
@@ -5621,8 +5628,8 @@ function tourShow(i) {
   document.querySelectorAll('.tourhl').forEach((e) => e.classList.remove('tourhl'));
   const box = $('#tour');
   const L = state.tourL || TOUR;
-  if (i < 0 || i >= L.length) { state.tour = -1; box.hidden = true; lsSet('scouting.tour', true); lsSet('scouting.tourneu', TOUR_NEU); if (state.tourSub0) { state.zsub = state.tourSub0; state.tourSub0 = ''; } if (state.view !== 'start') { setView('start'); window.scrollTo(0, 0); } return; }
-  state.tour = i; const s = L[i], v = s.v || 'spieler'; if (s.pre) { if (!state.tourSub0) state.tourSub0 = state.zsub; s.pre(); } if (state.view !== v) setView(v);
+  if (i < 0 || i >= L.length) { state.tour = -1; box.hidden = true; lsSet('scouting.tour', true); lsSet('scouting.tourneu', TOUR_NEU); if (state.tourSub0) { state.zsub = state.tourSub0; state.tourSub0 = ''; } if (state.view !== 'start') { nvTour = true; setView('start'); nvTour = false; window.scrollTo(0, 0); } return; }
+  state.tour = i; const s = L[i], v = s.v || 'spieler'; if (s.pre) { if (!state.tourSub0) state.tourSub0 = state.zsub; s.pre(); } if (state.view !== v) { nvTour = true; setView(v); nvTour = false; }
   const zeig = () => {
     let el = $(s.sel()); if (!el || !el.offsetParent) el = $('.tab[aria-selected="true"]'); if (!el) return; // z. B. ohne Anmeldung
     document.querySelectorAll('.tourhl').forEach((e) => e.classList.remove('tourhl')); el.classList.add('tourhl');
@@ -6940,8 +6947,10 @@ function anCtx(d) {
   return { A, d, c: trCtx(d), P: new Map(trPeople(d).map((p) => [p.id, p.name])), aus: auMap(), E, B };
 }
 // Trainings eines Teams an einem Tag: laut Plan und bereits erfasste, falls der Plan später geändert wurde
+// Die Anwesenheit wird seit diesem Tag mit der App geführt. Frühere Trainings aus dem Plan erscheinen nicht, ausser sie wurden erfasst.
+const anAb = () => (state.demo ? '' : '2026-12-21');
 function anTrainings(x, team, ds) {
-  const L = trAm(x.c, team, ds).map((s) => ({ ...s, team, von: s.k, zv: s.von })); // «von» ist die Kennung, «zv» die Zeit, die gilt
+  const L = (ds < anAb() ? [] : trAm(x.c, team, ds)).map((s) => ({ ...s, team, von: s.k, zv: s.von })); // «von» ist die Kennung, «zv» die Zeit, die gilt
   for (const r of x.B.values()) { const b = r.daten; if (String(b.team) === String(team) && b.datum === ds && !L.some((s) => s.von === b.von)) L.push({ team, ds, von: b.von, zv: b.zeit || b.von, bis: b.bis || '', ort: '' }); }
   return L.sort((a, b) => a.zv.localeCompare(b.zv));
 }
@@ -7941,7 +7950,7 @@ function tmSetze(id) {
 const geheZu = (finde) => setTimeout(() => { const e = finde(); if (!e) return; const x = e.matches('details') ? e : e.querySelector('details'); if (x) x.open = true; e.scrollIntoView({ block: 'start', behavior: 'instant' }); }, 80);
 async function geh(z) {
   const i = z.indexOf(':'), k = i < 0 ? z : z.slice(0, i), w = i < 0 ? '' : z.slice(i + 1), hoch = () => window.scrollTo(0, 0);
-  if (k === 'zur') { if (nvTiefe()) return history.back(); return w ? geh(w) : undefined; }
+  if (k === 'zur') return nvZurueck(w);
   if (k === 'v') { if (w === 'team') { state.tm.id = ''; state.tm.pid = null; } setView(w); return hoch(); }
   if (k === 't') { state.tm.id = w; state.tm.pid = null; setView('team'); return hoch(); }
   if (k === 'p') { state.tm.pid = Number(w); setView('team'); return hoch(); }
