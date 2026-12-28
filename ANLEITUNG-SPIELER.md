@@ -422,6 +422,32 @@ Die Schlüssel für den Versand legt das Programm beim ersten Mal selbst an. Lö
 
 **Schritt 3, jeder Spieler auf seinem Handy:** auf der eigenen Seite unter «Training» bei «Benachrichtigungen» auf **Einschalten** tippen. Auf dem iPhone (ab iOS 16.4) muss die Seite vorher über **Teilen → Zum Home-Bildschirm** installiert und über das neue Symbol geöffnet werden.
 
+## Teil 7: Mitteilungen auf der Spielerseite (einmal)
+
+Damit sehen die Spieler auf ihrer Seite die Mitteilungen, die ein Trainer oder die Leitung für Spieler freigibt. Mitteilungen von früher bleiben für sie unsichtbar. Voraussetzung ist Teil 1. Im **SQL Editor** einfügen und auf **Run** klicken.
+
+```sql
+begin;
+-- Mitteilungen für den angemeldeten Spieler: nur ausdrücklich für Spieler freigegebene, für alle Teams oder für ein Team, mit dem er regelmässig trainiert.
+create or replace function public.spieler_infos() returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare pid bigint := public.spieler_pid(); heim text; T text[];
+begin
+  if pid is null then return null; end if;
+  select daten ->> 'team' into heim from eintraege where art = 'tspieler' and player_id = pid and daten ->> 'modus' = 'stamm' and coalesce(daten ->> 'team', '') <> '' order by geaendert_am desc limit 1;
+  if heim is null then select team into heim from spielerzugang where player_id = pid; end if;
+  select coalesce(array_agg(distinct x), '{}') into T from (select heim x union select daten ->> 'team' from eintraege where art = 'tspieler' and player_id = pid and daten ->> 'modus' in ('statt', 'zusatz') and coalesce(daten ->> 'datum', '') = '') y where coalesce(x, '') <> '';
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'titel', m.daten ->> 'titel', 'text', m.daten ->> 'text', 'am', m.erstellt_am, 'von', m.erstellt_von) order by m.erstellt_am desc), '[]'::jsonb)
+    from (select id, daten, erstellt_am, erstellt_von from eintraege
+      where art = 'mitteilung' and daten -> 'spieler' = 'true'::jsonb and erstellt_am > now() - interval '120 days'
+        and case when jsonb_typeof(daten -> 'teams') = 'array' then jsonb_array_length(daten -> 'teams') = 0 or exists (select 1 from jsonb_array_elements_text(daten -> 'teams') w where w = any (T)) else false end
+      order by erstellt_am desc limit 30) m);
+end $$;
+revoke execute on function public.spieler_infos() from public, anon;
+grant execute on function public.spieler_infos() to authenticated;
+commit;
+notify pgrst, 'reload schema';
+```
+
 ## Platz für Videos
 
 Supabase bietet gratis 1 GB Speicher und 5 GB Abruf pro Monat, für alles zusammen. Lösche alte Videos und alte Spielanalysen, wenn der Platz knapp wird. Die Videos sind nicht in der Sicherung.
