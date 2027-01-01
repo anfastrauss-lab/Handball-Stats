@@ -340,7 +340,7 @@ notify pgrst, 'reload schema';
 **Schritt 2:** Klicke in Supabase links auf **Edge Functions**, dann auf **Deploy a new function** und **Via Editor**. Name der Funktion: `spieler-melden` (genau so geschrieben). Lösche den vorgeschlagenen Code, füge diesen ein und klicke auf **Deploy function**.
 
 ```ts
-// Schickt Benachrichtigungen auf die Handys der Spieler. Wer wem etwas schicken darf, entscheidet der Speicher (push_erlaubt).
+// Schickt Benachrichtigungen auf die Handys der Spieler und Erinnerungen an Trainer und Leitung. Wer wem etwas schicken darf, entscheidet der Speicher (push_erlaubt).
 const env = (k: string) => Deno.env.get(k) || '';
 const aus = (k: string) => { try { return JSON.parse(env(k) || '{}').default || ''; } catch { return ''; } };
 const URL_ = env('SUPABASE_URL'), GEHEIM = aus('SUPABASE_SECRET_KEYS') || env('SUPABASE_SERVICE_ROLE_KEY');
@@ -384,18 +384,93 @@ async function verschluesseln(p256dh: string, auth: string, inhalt: Uint8Array) 
   return kette(salz, new Uint8Array([0, 0, 16, 0, 65]), mein, new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, kette(inhalt, new Uint8Array([2])))));
 }
 const DIENST = /^https:\/\/([a-z0-9-]+\.)+(googleapis\.com|google\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
+type Geraet = { endpoint: string; player_id?: number; email?: string; p256dh: string; auth: string };
 async function schicken(pids: number[], nachricht: unknown) {
   if (!pids.length) return { spieler: 0, fehler: 0 };
-  const G = await chef('spielerpush?select=endpoint,player_id,p256dh,auth&player_id=in.(' + pids.join(',') + ')'); if (!G.length) return { spieler: 0, fehler: 0 };
-  const s = await schluessel(), k = await crypto.subtle.importKey('jwk', s.geheim, EC, false, ['sign']), P = new Map<string, Promise<string>>(), da = new Set<number>(); let fehler = 0;
-  await Promise.all(G.map(async (g: { endpoint: string; player_id: number; p256dh: string; auth: string }) => {
+  return an(await chef('spielerpush?select=endpoint,player_id,p256dh,auth&player_id=in.(' + pids.join(',') + ')'), nachricht, 'spielerpush');
+}
+async function an(G: Geraet[], nachricht: unknown, tabelle: string, ttl = 86400) {
+  if (!G.length) return { spieler: 0, fehler: 0 };
+  const s = await schluessel(), k = await crypto.subtle.importKey('jwk', s.geheim, EC, false, ['sign']), P = new Map<string, Promise<string>>(), da = new Set<number | string>(); let fehler = 0;
+  await Promise.all(G.map(async (g) => {
     try {
       if (!DIENST.test(g.endpoint)) return; const ziel = new URL(g.endpoint).origin; if (!P.has(ziel)) P.set(ziel, ausweis(ziel, k));
-      const r = await fetch(g.endpoint, { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000), headers: { Authorization: 'vapid t=' + (await P.get(ziel)) + ', k=' + s.oeffentlich, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high' }, body: await verschluesseln(g.p256dh, g.auth, txt(JSON.stringify(nachricht))) });
-      if (r.ok) da.add(g.player_id); else if (r.status === 404 || r.status === 410) await chef('spielerpush?endpoint=eq.' + encodeURIComponent(g.endpoint), 'DELETE'); else { fehler++; console.error(ziel, r.status, (await r.text()).slice(0, 200)); }
+      const r = await fetch(g.endpoint, { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000), headers: { Authorization: 'vapid t=' + (await P.get(ziel)) + ', k=' + s.oeffentlich, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(ttl), Urgency: 'high' }, body: await verschluesseln(g.p256dh, g.auth, txt(JSON.stringify(nachricht))) });
+      if (r.ok) da.add(g.player_id ?? g.email ?? ''); else if (r.status === 404 || r.status === 410) await chef(tabelle + '?endpoint=eq.' + encodeURIComponent(g.endpoint), 'DELETE'); else { fehler++; console.error(ziel, r.status, (await r.text()).slice(0, 200)); }
     } catch (e) { fehler++; console.error((e as Error).message); }
   }));
   return { spieler: da.size, fehler };
+}
+// ---------- Erinnerungen für Trainer und Leitung ----------
+// Zeiten als Minuten in Schweizer Zeit, damit Sommer- und Winterzeit stimmen
+type Plan = { team: string; tag?: string; datum?: string; von: string; bis: string; ort?: string; alt?: string; normal?: unknown; plus?: unknown; trotz?: unknown; ferien?: unknown; ab?: string; fbis?: string; spiel?: number; fertig?: boolean };
+type Tr = { team: string; ds: string; k: string; von: string; bis: string; ort: string; art: string };
+type Spiel = { id: number; team: string; datum: string; heim: boolean; gegen: string; halle?: string; res?: unknown };
+type Person = { email: string; teams: string[]; faellig: string[]; wahl: Record<string, unknown> };
+type Post = { was: string; titel: string; text: string; bis: number };
+const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], WL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const z5 = (s: unknown) => String(s || '').slice(0, 5), mi = (ds: string, t: string) => Date.parse(ds + 'T' + t + ':00Z') / 60000, plusT = (ds: string, n: number) => new Date(Date.parse(ds + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const wt = (ds: string) => new Date(ds + 'T12:00:00Z').getUTCDay(), tagL = (ds: string) => WL[wt(ds)] + ', ' + Number(ds.slice(8)) + '.' + Number(ds.slice(5, 7)) + '.';
+// Gleiche Regeln wie in der App (trAm): Wochenzeiten, Änderungen an einem Datum, Zusatztrainings, Ferien, Absagen
+function trainings(P: Plan[], aus: Set<string>, team: string, ds: string): Tr[] {
+  const M = P.filter((r) => String(r.team) === team && !r.spiel), X = M.filter((r) => r.datum === ds), F = M.some((r) => r.ferien && String(r.ab) <= ds && String(r.fbis) >= ds), L: Tr[] = [];
+  for (const r of M) {
+    if (r.datum || r.ferien || r.tag !== WT[wt(ds)]) continue; const k = z5(r.von), a = X.filter((x) => !x.plus && x.alt === k).pop(), n = a && !a.normal ? a : null; if (F && !(a && a.trotz)) continue;
+    L.push({ team, ds, k, von: z5(n ? n.von : r.von), bis: z5(n ? n.bis : r.bis), ort: (n ? n.ort : r.ort) || '', art: aus.has(team + '|' + ds + '|' + k) ? 'aus' : n ? 'geändert' : '' });
+  }
+  for (const r of X) if (r.plus) { const k = z5(r.alt); L.push({ team, ds, k, von: z5(r.von), bis: z5(r.bis), ort: r.ort || '', art: aus.has(team + '|' + ds + '|' + k) ? 'aus' : 'zusätzlich' }); }
+  return L.sort((a, b) => a.von.localeCompare(b.von));
+}
+const zeit = (t: Tr) => t.von + (t.bis ? ' bis ' + t.bis : '') + (t.ort ? ', ' + t.ort : ''), kurzL = (L: string[], n: number) => L.slice(0, n).join('\n') + (L.length > n ? '\nund ' + (L.length - n) + ' weitere' : '');
+// Was ist jetzt für diese Person fällig? «was» ist die Kennung, damit jede Erinnerung nur einmal kommt.
+function faelliges(p: Person, P: Plan[], DA: { team: string; datum: string; von: string; aus: boolean }[], S: Spiel[], heute: string, uhr: string): Post[] {
+  const jetzt = mi(heute, uhr), w = p.wahl, an = (k: string) => w[k] !== false, vor = (k: string, n: number) => { const x = Number(w[k]); return x >= 15 && x <= 720 ? x : n; }, O: Post[] = [];
+  const namen = (w.namen || {}) as Record<string, string>, nm = (t: string) => String(namen[t] || 'Training').slice(0, 40), T = p.teams.map(String), aus = new Set<string>(), da = new Set<string>();
+  for (const r of DA) { const k = r.team + '|' + r.datum + '|' + z5(r.von); da.add(k); if (r.aus) aus.add(k); }
+  const am = (ds: string) => T.flatMap((t) => trainings(P, aus, t, ds)).sort((a, b) => a.von.localeCompare(b.von)), meine = S.filter((s) => T.includes(String(s.team)) && !s.res);
+  if (an('training')) for (const ds of [heute, plusT(heute, 1)]) for (const t of am(ds)) {
+    const b = mi(ds, t.von); if (t.art === 'aus' || jetzt < b - vor('vorTraining', 120) || jetzt >= b) continue;
+    O.push({ was: 'tr|' + t.team + '|' + ds + '|' + t.k + '|' + t.von + '|' + t.ort, titel: 'Training um ' + t.von + (t.art ? ' (' + t.art + ')' : ''), text: nm(t.team) + ', ' + zeit(t), bis: b });
+  }
+  if (an('spiel')) for (const s of meine) { // Spiele ohne Zeit stehen im Spielplan mit 00:00
+    const ds = s.datum.slice(0, 10), u = s.datum.slice(11, 16), b = mi(ds, u); if (u === '00:00' || jetzt < b - vor('vorSpiel', 180) || jetzt >= b) continue;
+    O.push({ was: 'sp|' + s.team + '|' + s.id + '|' + s.datum, titel: 'Spiel um ' + u, text: nm(s.team) + (s.heim ? ' gegen ' : ' bei ') + s.gegen + (s.halle ? ', ' + s.halle : ''), bis: b });
+  }
+  if (an('geaendert') && uhr >= '18:00' && uhr < '22:00') {
+    const ende = mi(heute, '23:59'), G = am(plusT(heute, 1)).filter((t) => t.art), zl = (t: Tr) => nm(t.team) + ': ' + (t.art === 'aus' ? t.von + ' fällt aus' : zeit(t) + (t.art === 'zusätzlich' ? ' (zusätzlich)' : ''));
+    if (wt(heute) === 0) { // Sonntag: die ganze kommende Woche, der Montag ist dabei
+      const W = [1, 2, 3, 4, 5, 6, 7].flatMap((i) => am(plusT(heute, i)).filter((t) => t.art)); if (W.length) O.push({ was: 'wo|' + heute, titel: W.length === 1 ? 'Kommende Woche: 1 Training anders' : 'Kommende Woche: ' + W.length + ' Trainings anders', text: kurzL(W.map((t) => WT[wt(t.ds)] + ' ' + zl(t)), 8), bis: ende });
+    } else if (G.length) O.push({ was: 'mo|' + heute, titel: G.length === 1 ? (G[0].art === 'aus' ? 'Morgen fällt ein Training aus' : 'Morgen: Training ' + G[0].art) : 'Morgen: ' + G.length + ' Trainings anders', text: kurzL(G.map(zl), 6), bis: ende });
+  }
+  if (an('offen') && uhr >= '07:30' && uhr < '22:45') {
+    for (const ds of [plusT(heute, -1), heute]) for (const t of am(ds)) {
+      const e = mi(ds, t.bis || t.von), k = t.team + '|' + ds + '|' + t.k; if (t.art === 'aus' || da.has(k) || jetzt < e + 15 || jetzt > e + 1440) continue;
+      O.push({ was: 'of|' + k, titel: 'Wer war im Training?', text: nm(t.team) + ', ' + tagL(ds) + ': Bitte die Anwesenheit bestätigen.', bis: e + 1440 });
+    }
+    for (const s of meine) { // Aufgebot: ab 18 Uhr zwei Tage vorher
+      const ds = s.datum.slice(0, 10), u = s.datum.slice(11, 16), b = mi(ds, u === '00:00' ? '23:59' : u); if (jetzt < mi(plusT(ds, -2), '18:00') || jetzt >= b || P.some((r) => Number(r.spiel) === Number(s.id) && String(r.team) === String(s.team) && r.fertig)) continue;
+      O.push({ was: 'au|' + s.team + '|' + s.id, titel: 'Aufgebot noch offen', text: nm(s.team) + ', ' + tagL(ds) + (s.heim ? ' gegen ' : ' bei ') + s.gegen, bis: b });
+    }
+    const n = (p.faellig || []).filter((x) => x <= heute).length; // Gespräche: einmal pro Woche, am Montag
+    if (n && wt(heute) === 1 && uhr >= '08:00') O.push({ was: 'ge|' + heute, titel: n === 1 ? '1 Gespräch ist fällig' : n + ' Gespräche sind fällig', text: 'In der App unter Gespräche siehst du, mit wem.', bis: mi(heute, '23:59') });
+  }
+  return O;
+}
+const geraete = (mail: string): Promise<Geraet[]> => chef('trainerpush?select=endpoint,email,p256dh,auth&email=eq.' + encodeURIComponent(mail));
+async function erinnern() {
+  const [heute, lang] = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Zurich' }).split(' '), uhr = lang.slice(0, 5), jetzt = mi(heute, uhr);
+  const d = await chef('rpc/erinnern_stand', 'POST', { p_ab: plusT(heute, -2) }); if (!d.personen.length) return { geschickt: 0, fehler: 0 };
+  let S: Spiel[] = []; try { const r = await fetch(SEITE + 'spiele.json', { signal: AbortSignal.timeout(10000) }); if (r.ok) S = (await r.json()).spiele || []; } catch { /* ohne Spiele */ }
+  let geschickt = 0, fehler = 0;
+  for (const p of d.personen as Person[]) try {
+    const F = faelliges(p, d.plan, d.da, S, heute, uhr); if (!F.length) continue;
+    const neu = new Set((await chef('rpc/erinnern_neu', 'POST', { p_email: p.email, p_was: F.map((f) => f.was) })) as string[]), G = neu.size ? await geraete(p.email) : [];
+    for (const f of F) if (neu.has(f.was)) {
+      const r = await an(G, { titel: f.titel, text: f.text, tag: f.was }, 'trainerpush', Math.max(300, Math.round((f.bis - jetzt) * 60))); geschickt += r.spieler; fehler += r.fehler;
+      if (!r.spieler && r.fehler) await chef('erinnert?email=eq.' + encodeURIComponent(p.email) + '&was=eq.' + encodeURIComponent(f.was), 'DELETE'); // beim nächsten Mal nochmals versuchen
+    }
+  } catch (e) { fehler++; console.error((e as Error).message); }
+  return { geschickt, fehler };
 }
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: KOPF });
@@ -403,6 +478,14 @@ Deno.serve(async (req) => {
     if (req.method !== 'POST') return antwort({ fehler: 'Nicht erlaubt' }, 405);
     const wer = { apikey: req.headers.get('apikey') || '', Authorization: req.headers.get('Authorization') || '' }, frag = async (f: string, b = {}) => { try { return await rest('rpc/' + f, wer, 'POST', b); } catch (e) { if ([401, 403, 404].includes((e as { status?: number }).status || 0)) return null; throw e; } };
     const b = await req.json(), tun = String(b.tun || ''), kurz = (s: unknown, n: number) => String(s || '').slice(0, n);
+    if (tun === 'erinnern') { // vom Speicher alle fünf Minuten, mit eigenem Schlüssel
+      const k = req.headers.get('x-erinnern') || '', s = k && (await chef('erinnerungsruf?select=schluessel&id=eq.1'))[0]; if (!s || s.schluessel !== k) return antwort({ fehler: 'Kein Zugriff' }, 403);
+      return antwort(await erinnern());
+    }
+    if (b.trainer && (tun === 'schluessel' || tun === 'probe')) { // für Trainer und Leitung selbst
+      const m = await frag('trainer_ich'); if (!m) return antwort({ fehler: 'Kein Zugriff' }, 403); if (tun === 'schluessel') return antwort({ key: (await schluessel()).oeffentlich });
+      return antwort(await an(await geraete(m), { titel: 'Es klappt', text: 'So erinnert dich die App an Trainings, Spiele und offene Punkte.', tag: 'probe' }, 'trainerpush'));
+    }
     if (tun === 'schluessel' || tun === 'probe') { // für den Spieler selbst
       const pid = Number((await frag('spieler_pid')) || 0); if (!pid) return antwort({ fehler: 'Kein Zugriff' }, 403);
       if (tun === 'schluessel') return antwort({ key: (await schluessel()).oeffentlich });
@@ -447,6 +530,110 @@ grant execute on function public.spieler_infos() to authenticated;
 commit;
 notify pgrst, 'reload schema';
 ```
+
+## Teil 8: Erinnerungen für Trainer und Leitung (einmal)
+
+Damit erinnert die App Trainer und Leitung auf dem Handy: vor Trainings und Spielen, bei geänderten Zeiten und Orten und wenn etwas offen ist. Der Speicher schaut alle fünf Minuten nach, was fällig ist. Voraussetzung sind Teil 1, Teil 6 und die Trainer-Zugänge.
+
+**Schritt 1:** Im **SQL Editor** einfügen und auf **Run** klicken.
+
+```sql
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+begin;
+-- Geräte von Trainern und Leitung, ihre Auswahl und was schon geschickt wurde
+create table if not exists public.trainerpush (
+  endpoint text primary key check (length(endpoint) < 1000 and endpoint ~ '^https://([a-z0-9-]+\.)+(googleapis\.com|google\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)/'),
+  email    text not null references public.zugang (email) on delete cascade,
+  p256dh   text not null check (length(p256dh) between 80 and 100),
+  auth     text not null check (length(auth) between 20 and 30),
+  am       timestamptz not null default now()
+);
+create index if not exists trainerpush_email on public.trainerpush (email);
+create table if not exists public.erinnerung (
+  email    text primary key references public.zugang (email) on delete cascade,
+  wahl     jsonb not null default '{}' check (jsonb_typeof(wahl) = 'object' and length(wahl::text) < 4000),
+  faellig  date[] not null default '{}' check (cardinality(faellig) <= 400)
+);
+create table if not exists public.erinnert (email text not null, was text not null, am timestamptz not null default now(), primary key (email, was));
+create table if not exists public.erinnerungsruf (id int primary key default 1 check (id = 1), schluessel text not null);
+insert into public.erinnerungsruf values (1, replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')) on conflict do nothing;
+alter table public.trainerpush    enable row level security;
+alter table public.erinnerung     enable row level security;
+alter table public.erinnert       enable row level security;
+alter table public.erinnerungsruf enable row level security;
+revoke all on public.trainerpush, public.erinnerung, public.erinnert, public.erinnerungsruf from anon, authenticated;
+grant all on public.trainerpush, public.erinnerung, public.erinnert, public.erinnerungsruf to service_role;
+
+-- Für die angemeldete Person: nur Leitung und Trainer, jeder nur für sich
+create or replace function public.trainer_ich() returns text language sql stable security definer set search_path = public as $$
+  select z.email from zugang z where z.email = public.ich() and public.ist_person() and not public.ist_sicherung()
+$$;
+create or replace function public.trainer_push_stand() returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('key', (select oeffentlich from pushschluessel where id = 1), 'wahl', (select e.wahl from erinnerung e where e.email = m), 'geraete', (select count(*) from trainerpush t where t.email = m))
+  from public.trainer_ich() m where m is not null
+$$;
+create or replace function public.trainer_push_an(p_endpoint text, p_p256dh text, p_auth text) returns void language plpgsql security definer set search_path = public as $$
+declare m text := public.trainer_ich();
+begin
+  if m is null then raise exception 'Kein Zugriff' using errcode = '42501'; end if;
+  insert into trainerpush (endpoint, email, p256dh, auth) values (p_endpoint, m, p_p256dh, p_auth)
+    on conflict (endpoint) do update set email = excluded.email, p256dh = excluded.p256dh, auth = excluded.auth, am = now();
+  delete from trainerpush where email = m and endpoint not in (select endpoint from trainerpush where email = m order by am desc limit 5);
+end $$;
+create or replace function public.trainer_push_aus(p_endpoint text) returns void language sql security definer set search_path = public as $$
+  delete from trainerpush where endpoint = p_endpoint and email = public.trainer_ich()
+$$;
+create or replace function public.trainer_push_wahl(p_wahl jsonb, p_faellig date[]) returns void language plpgsql security definer set search_path = public as $$
+declare m text := public.trainer_ich();
+begin
+  if m is null then raise exception 'Kein Zugriff' using errcode = '42501'; end if;
+  insert into erinnerung values (m, p_wahl, coalesce(p_faellig, '{}')) on conflict (email) do update set wahl = excluded.wahl, faellig = excluded.faellig;
+end $$;
+
+-- Nur für das kleine Programm: wer bekommt für welche Teams etwas, und was steht im Plan. Ein Trainer bekommt nie etwas zu fremden Teams.
+create or replace function public.erinnern_stand(p_ab text) returns jsonb language sql stable security definer set search_path = public as $$
+  with p as (
+    select z.email, e.wahl, e.faellig, case
+      when jsonb_typeof(e.wahl -> 'teams') = 'array' then array(select t from jsonb_array_elements_text(e.wahl -> 'teams') t where z.rolle = 'leitung' or t = any (z.teams))
+      when z.rolle = 'trainer' then z.teams else '{}' end as teams
+    from erinnerung e join zugang z on z.email = e.email
+    where exists (select 1 from trainerpush t where t.email = z.email)
+      and exists (select 1 from personen q where lower(q.email) = z.email and q.aktiv and lower(coalesce(q.rolle, '')) <> 'sicherung'))
+  select jsonb_build_object(
+    'personen', (select coalesce(jsonb_agg(jsonb_build_object('email', email, 'wahl', wahl, 'faellig', to_jsonb(faellig), 'teams', to_jsonb(teams))), '[]'::jsonb) from p),
+    'plan', (select coalesce(jsonb_agg((select jsonb_object_agg(k, v) from jsonb_each(a.daten) x(k, v) where k in ('team', 'tag', 'datum', 'von', 'bis', 'ort', 'alt', 'normal', 'plus', 'trotz', 'ferien', 'ab', 'fbis', 'spiel')) || jsonb_build_object('fertig', a.daten ? 'stand') order by a.geaendert_am), '[]'::jsonb) from eintraege a
+      where a.art = 'training' and (coalesce(a.daten ->> 'datum', '') = '' or a.daten ->> 'datum' >= p_ab) and exists (select 1 from p where a.daten ->> 'team' = any (p.teams))),
+    'da', (select coalesce(jsonb_agg(jsonb_build_object('team', a.daten ->> 'team', 'datum', a.daten ->> 'datum', 'von', a.daten ->> 'von', 'aus', a.daten ->> 'aus' = 'true')), '[]'::jsonb) from eintraege a
+      where a.art = 'trainingda' and a.daten ->> 'datum' >= p_ab and exists (select 1 from p where a.daten ->> 'team' = any (p.teams))))
+$$;
+-- Merkt sich, was geschickt wird, damit nichts doppelt kommt. Zurück kommt nur, was neu ist.
+create or replace function public.erinnern_neu(p_email text, p_was text[]) returns setof text language sql security definer set search_path = public as $$
+  insert into erinnert (email, was) select distinct p_email, w from unnest(p_was) w on conflict do nothing returning was
+$$;
+-- Alle fünf Minuten: kleines Programm wecken, aber nur wenn jemand Erinnerungen eingeschaltet hat
+create or replace function public.erinnern_ruf() returns void language plpgsql security definer set search_path = public as $$
+begin
+  delete from erinnert where am < now() - interval '60 days';
+  if not exists (select 1 from trainerpush) then return; end if;
+  perform net.http_post(url := 'https://ahzfozmayhhhprpqmvrt.supabase.co/functions/v1/spieler-melden',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', 'sb_publishable_V8W57fh6lR9DrIuWWObkrw_zQ0qq-Jv', 'x-erinnern', (select schluessel from erinnerungsruf where id = 1)),
+    body := '{"tun": "erinnern"}'::jsonb, timeout_milliseconds := 30000);
+end $$;
+revoke execute on function public.trainer_ich(), public.trainer_push_stand(), public.trainer_push_an(text, text, text), public.trainer_push_aus(text), public.trainer_push_wahl(jsonb, date[]),
+  public.erinnern_stand(text), public.erinnern_neu(text, text[]), public.erinnern_ruf() from public, anon, authenticated;
+grant execute on function public.trainer_ich(), public.trainer_push_stand(), public.trainer_push_an(text, text, text), public.trainer_push_aus(text), public.trainer_push_wahl(jsonb, date[]) to authenticated;
+grant execute on function public.erinnern_stand(text), public.erinnern_neu(text, text[]) to service_role;
+commit;
+select cron.schedule('trainer-erinnern', '*/5 * * * *', 'select public.erinnern_ruf()');
+notify pgrst, 'reload schema';
+```
+
+**Schritt 2:** Das kleine Programm erneuern. Klicke links auf **Edge Functions**, dann auf **spieler-melden** und oben auf **Code**. Lösche den ganzen Code, füge den Code aus Teil 6, Schritt 2 ein und klicke auf **Deploy updates**.
+
+**Schritt 3:** Öffne die App auf dem Handy, tippe auf **Mehr** und bei «Erinnerungen aufs Handy» auf **Auf diesem Gerät einschalten**. Die Leitung wählt danach ihre Teams. Auf dem iPhone geht es nur mit der App auf dem Home-Bildschirm.
+
+Ganz abschalten: `select cron.unschedule('trainer-erinnern');`
 
 ## Platz für Videos
 

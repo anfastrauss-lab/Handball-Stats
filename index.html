@@ -125,6 +125,7 @@ input[type="range"] { width: 100%; accent-color: var(--court); }
 .tile b { display: block; font: 700 30px/1.05 var(--font-head); } .tile span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; } .tile em { display: block; font-style: normal; font-size: 12.5px; margin-top: 4px; color: var(--ink-2); } .tile i { font-style: normal; font-weight: 700; }
 .chk { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 6px; } .chk input { width: auto; }
 .tc { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--bar); } .tc-national, .tc-regional { background: var(--court); color: var(--court-ink); } .tc-lokal { background: var(--surface-2); border: 1px solid var(--line); } .tc-beantragt { border: 1px dashed var(--ink-2); background: transparent; }
+.erz { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--line); } .erz label { display: flex; gap: 12px; align-items: flex-start; flex: 1 1 240px; cursor: pointer; } .erz input[type=checkbox] { accent-color: var(--court); width: 20px; height: 20px; margin: 1px 0 0; flex: none; } .erz small { display: block; } .erz select { width: auto; } .days + .erz, .field + .erz { margin-top: 12px; } @media (max-width: 520px) { .erz select { margin-left: 32px; } }
 .days { display: flex; flex-wrap: wrap; gap: 6px; } .day { display: inline-flex; } .day input { position: absolute; opacity: 0; width: 1px; height: 1px; } .day span { min-width: 42px; text-align: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-weight: 600; background: var(--surface); } .day input:checked + span { background: var(--court); color: var(--court-ink); border-color: var(--court); } .day input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
 .akf { margin-top: 14px; } .akf textarea, .akf input[type=text], .akf select, .testadd input { width: 100%; } .akmeta { display: block; margin-top: 4px; min-height: 16px; }
 .conf { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); } .mine { white-space: pre-wrap; display: inline-block; margin: 2px 0 6px; padding: 4px 8px; background: var(--bar); border-radius: 6px; }
@@ -4672,7 +4673,7 @@ async function loadAppConfig() {
   } catch (e) { /* kein Netz: gespeicherte Adresse behalten */ }
 }
 function zsLogout(abgelaufen) {
-  exReset(); smOff(); vorratWeg(); state.zs.vorrat = false; state.zs.ohneNetz = false; // Merkliste wieder aus diesem Browser
+  if (!abgelaufen) erWeg(); exReset(); smOff(); vorratWeg(); state.zs.vorrat = false; state.zs.ohneNetz = false; // Merkliste wieder aus diesem Browser
   const neu = lsGet('scouting.sb', null), alt = state.zs.session; state.zs.session = null; if (!abgelaufen || !neu || !alt || neu.refresh_token === alt.refresh_token) lsSet('scouting.sb', null); state.ws.loaded = false; if (state.view === 'wurf') wsLoad(); state.zs.me = null; zgSetze(null); state.zs.zgl = null; state.zs.akten = {}; state.zs.tests = []; state.zs.loaded = false; state.zs.open = null; zsStopPoll();
   $('#akteDrawer').hidden = true; if (!abgelaufen || state.view === 'staefa') { renderStaefa(); if (abgelaufen) { $('#zsLoginMsg').className = 'msg err'; $('#zsLoginMsg').textContent = 'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.'; } }
 }
@@ -5596,7 +5597,7 @@ $('#copyTable').onclick = async () => {
 /* ---------- Einführung für neue Nutzer ----------
    Erscheint einmal, sobald Daten geladen sind (gemerkt im Browser), und jederzeit über den Knopf «?» oben. */
 // v = Reiter, der für den Schritt aufgeht; neu = zeigen wir einmal auch denen, die die Einführung schon kennen
-const TOUR_NEU = 11, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
+const TOUR_NEU = 12, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
 const TOUR = [
   { neu: 10, v: 'start', sel: () => '.tabs', t: 'Das neue Menü', x: 'Die Website hat jetzt fünf Bereiche. «Übersicht» zeigt, was ansteht. Unter «Teams» findest du alles zu deinen Spielern, unter «Spiele» die Vorbereitung und Auswertung. Es ist nichts weggefallen, die Bereiche liegen nur geordnet auf Kacheln.' },
   { neu: 1, sel: () => '#askForm', t: 'Suche per Satz', x: 'Schreib einfach, wen du suchst, zum Beispiel «Linkshänder ab Jahrgang 2009, maximal 40 km entfernt». Die Filter stellen sich dann von selbst ein.' },
@@ -5618,6 +5619,7 @@ const TOUR = [
   { neu: 8, v: 'staefa', pre: tourSub('gespraeche'), sel: () => '#zsTitel', t: 'Gespräche', x: 'Hier siehst du, mit welchen Spielern ein Gespräch fällig ist, etwa alle drei Monate. Trag einen Termin ein oder öffne direkt den Entwicklungsplan und halte das Gespräch fest.' },
   { neu: 6, v: 'staefa', pre: tourSub('kontakte'), sel: () => '#zsTitel', t: 'Kontakte', x: 'Hier stehen Telefon und E-Mail von Spielern und Eltern, nach Team. Ein Tipp auf die Nummer ruft an. Du siehst nur die Kontakte deiner eigenen Spieler.' },
   { neu: 11, v: 'staefa', pre: tourSub('infos'), sel: () => '#zsTitel', t: 'Mitteilungen und Dokumente', x: 'Schreib eine Mitteilung an ein oder mehrere Teams. Spieler mit Zugang sehen sie auf ihrer Seite und bekommen auf Wunsch eine Nachricht aufs Handy. Eltern schickst du sie per E-Mail. Darunter legst du Dokumente ab, zum Beispiel ein Reglement oder den Lagerbrief.' },
+  { neu: 12, v: 'mehr', sel: () => (erHTML() ? '#erBox' : '[data-mn="mehr"]'), t: 'Erinnerungen aufs Handy', x: 'Unter «Mehr» schaltest du Erinnerungen ein: vor Trainings und Spielen, bei geänderten Zeiten und Orten und wenn etwas offen ist. Du wählst, was du bekommst und wie lange vorher.' },
   { neu: 7, v: 'staefa', pre: tourSub('analyse'), sel: () => '#zsTitel', t: 'Spielanalyse', x: 'Öffne ein Spiel, schau dir die Szenen als kurze Filme an und beantworte zu jeder eine Frage. Daraus entsteht der Bericht. Du siehst nur die Spiele deiner eigenen Teams.' },
   { neu: 2, v: 'merk', sel: () => '#prBox', t: 'Probetraining', x: 'Nach der Anmeldung begleitest du hier Spieler vom ersten Interesse bis zum Entscheid. Wählst du ein Team, schlägt die Website seine nächsten Trainings vor. Bei einer Zusage legt sie direkt die Akte an.' },
   { neu: 2, v: 'staefa', sel: () => (lsGet('scouting.zsub', '') && $('#zsAus') && !$('#zsAus').hidden ? '#zsAus' : '#zsTitel'), t: 'Verletzt oder abwesend', x: 'In der Akte trägst du ein, wer bis wann fehlt. Danach siehst du es hier oben, in der Spielerliste, im Kaderplaner und bei der Belastung.' },
@@ -6096,7 +6098,7 @@ Object.assign(MEM, {
 });
 const exMail = () => (state.demo ? 'demo@example.ch' : ((state.zs.session && state.zs.session.email) || '').toLowerCase());
 const exSaveQ = () => lsSet('scouting.exq', state.ex.queue);
-function exReset() { szReset(); state.ex.rows = new Map(); state.ex.loaded = false; state.ex.note = ''; }
+function exReset() { erWeg(true); szReset(); state.ex.rows = new Map(); state.ex.loaded = false; state.ex.note = ''; }
 function exFehler(e) { const m = e.message || ''; return e.status === 404 || /eintraege|relation|schema cache|does not exist|not find/i.test(m) ? 'fehlt' : !e.status ? 'offline' : 'fehler:' + m; }
 function exRows(art) {
   const m = new Map(state.ex.rows);
@@ -6106,7 +6108,7 @@ function exRows(art) {
 async function exLoad() {
   const x = state.ex, mode = zsMode(); if (mode !== 'demo' && mode !== 'verbunden') return;
   if (mode === 'verbunden') await exFlush(true);
-  try { const L = await zsStore().exAll(); if (zsMode() !== mode) return; x.rows = new Map(L.map((r) => [r.id, r])); x.loaded = true; if (!x.queue.length || x.note === 'offline' || x.note === 'fehlt') x.note = ''; vorratSichern(); zgAbgleich(); }
+  try { const L = await zsStore().exAll(); if (zsMode() !== mode) return; x.rows = new Map(L.map((r) => [r.id, r])); x.loaded = true; if (!x.queue.length || x.note === 'offline' || x.note === 'fehlt') x.note = ''; vorratSichern(); zgAbgleich(); if (state.er.da) erSync(); else erStand(); }
   catch (e) { if (e.status === 401) return; x.note = exFehler(e); x.loaded = true; }
   exShow();
 }
@@ -6931,6 +6933,78 @@ function melTr(key, titel, wer) {
 }
 const melEin = (pid) => melde({ team: '', spieler: [pid], titel: 'Dein Trainingsplan', text: 'Deine Trainingszeiten wurden angepasst.', tag: 'plan', bis: prPlus(7) }); // nur dieser Spieler
 const melFerien = (r, titel) => melde({ team: r.team, spieler: melWer(r.team), titel, text: melLab(r.team) + ': ' + (titel.includes('gestrichen') ? 'Die Trainings von ' + anBis(r) + ' finden statt.' : 'kein Training von ' + anBis(r) + '.'), tag: 'ferien|' + r.team + '|' + r.ab, bis: r.fbis });
+
+/* ---------- Erinnerungen aufs Handy für Trainer und Leitung (Einrichtung: ANLEITUNG-SPIELER.md, Teil 8) ----------
+   Die Auswahl gilt für die Person, eingeschaltet wird pro Gerät. Verschickt wird vom Speicher aus, auch wenn die App zu ist. */
+state.er = { da: false, fehlt: false, laedt: false, busy: false, an: false, sub: null, key: '', wahl: null, sig: '', note: '', warn: '' };
+const erRpcOk = async (n, b) => { const r = await SB.req('rpc/' + n, { method: 'POST', body: b }); if (!r.ok) throw Object.assign(new Error('Fehler ' + r.status), { status: r.status }); };
+Object.assign(SB, { erStand: () => zgRpc('trainer_push_stand'), erAn: (b) => erRpcOk('trainer_push_an', b), erAus: (e) => erRpcOk('trainer_push_aus', { p_endpoint: e }), erWahl: (w, f) => erRpcOk('trainer_push_wahl', { p_wahl: w, p_faellig: f }), erTun: (tun) => szFn({ tun, trainer: true }, 'spieler-melden') });
+Object.assign(MEM, { async erStand() { return { key: 'demo', wahl: MEM.er || null, geraete: 0 }; }, async erAn() {}, async erAus() {}, async erWahl(w, f) { MEM.er = w; MEM.erF = f; }, async erTun() { return { spieler: 0 }; } });
+const erKann = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, ER_V = { training: true, vorTraining: 120, spiel: true, vorSpiel: 180, geaendert: true, offen: true };
+const erReg = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, x) => setTimeout(() => x(new Error('sw')), 8000))]), erRoh = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const erGleich = (s) => { const a = s.options && s.options.applicationServerKey, b = erRoh(state.er.key); return !a || (a.byteLength === b.length && new Uint8Array(a).every((x, i) => x === b[i])); };
+const erMelde = (s) => { const j = s.toJSON(); return zsStore().erAn({ p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }); };
+// Für welche Teams? Trainer: ohne eigene Auswahl alle ihre Teams. Leitung: nur was sie wählt.
+function erTeams() { const T = zgTeams(data()), W = (state.er.wahl || {}).teams; return Array.isArray(W) ? T.filter((t) => W.includes(String(t.id))) : zgT() ? T : []; }
+async function erStand() {
+  const m = state.er, mode = zsMode(); if (m.da || m.laedt || m.fehlt || state.zs.vorrat || (mode !== 'demo' && mode !== 'verbunden') || (state.zs.zg && state.zs.zg.rolle === 'sicherung')) return; m.laedt = true;
+  try {
+    const r = await zsStore().erStand(), mail = exMail(); if (zsMode() !== mode) return; if (!r) { m.fehlt = true; return; } m.key = r.key || ''; m.wahl = r.wahl || null; m.da = true;
+    if (mode === 'verbunden' && erKann() && m.key && lsGet('scouting.er', '')) { const s = await (await erReg()).pushManager.getSubscription(); if (s && (lsGet('scouting.er', '') !== mail || Notification.permission !== 'granted' || !erGleich(s))) { await s.unsubscribe(); lsSet('scouting.er', ''); } else if (s) { await erMelde(s); m.sub = s; m.an = true; } else lsSet('scouting.er', ''); }
+  } catch (e) { if (e.status === 404) m.fehlt = true; } finally { m.laedt = false; }
+  erSync(); if (state.view === 'mehr' || state.view === 'start') neuAnsicht();
+}
+// Fällige Gespräche kennt nur die App: Sie legt die Daten ohne Namen ab, sobald sich etwas ändert
+async function erSync(sofort) {
+  const m = state.er; if (!m.da || !m.wahl || !state.ex.loaded || state.zs.vorrat || (state.ex.note && !sofort)) return; const d = data(); if (!trTeams(d).length) return;
+  const T = erTeams(), ids = new Set(T.map((t) => String(t.id))), heute = isoTag(refNow()), F = ggListe(d).P.filter((p) => p.T.some((t) => ids.has(String(t.id)))).map((p) => (p.art === 'termin' ? ggPlus(p.termin, 1) : p.bis === '9' ? '2000-01-01' : p.bis)).filter((x) => x && x < ggPlus(heute, 120)).sort().slice(0, 400);
+  const w = { ...m.wahl, namen: Object.fromEntries(zgTeams(d).map((t) => [String(t.id), t.label])) }, sig = JSON.stringify([w, F]); if (m.sig === sig) { if (m.warn) { m.warn = ''; erZeig(); } return; } const alt = m.sig; m.sig = sig;
+  try { await zsStore().erWahl(w, F); m.wahl = w; if (m.warn) { m.warn = ''; erZeig(); } } catch (e) { m.sig = alt; if (sofort) { m.warn = istNetz(e) ? 'Nicht gespeichert: kein Netz. Versuch es nochmals, sobald du Netz hast.' : 'Nicht gespeichert. Versuch es nochmals.'; erZeig(); } }
+}
+function erZeig() { const b = $('#erBox'); if (b) b.innerHTML = erHTML(); }
+function erHTML() {
+  const m = state.er, mode = zsMode(); if (!m.da || m.fehlt || (mode !== 'demo' && mode !== 'verbunden')) return ''; const T = zgTeams(data()); if (!T.length) return '';
+  const kopf = '<h2 style="margin-top:0">Erinnerungen aufs Handy</h2>', n = m.note ? '<p class="small" role="status">' + esc(m.note) + '</p>' : '', k = (x) => '<div class="card" style="margin-top:22px">' + kopf + x + '</div>';
+  if (!m.an) {
+    const was = '<p>Dein Handy erinnert dich an Trainings, Spiele, geänderte Zeiten und Orte und an offene Punkte. Auch wenn die App zu ist.</p>';
+    if (mode !== 'demo' && istIOS() && !istApp()) return k(was + '<p>Auf dem iPhone geht das nur mit der App auf dem Home-Bildschirm:</p><ol><li>Öffne diese Website in <b>Safari</b>.</li><li>Tippe auf <b>Teilen</b> (Quadrat mit Pfeil nach oben).</li><li>Wähle <b>«Zum Home-Bildschirm»</b>.</li><li>Öffne die App über das neue Symbol, melde dich an und schalte die Erinnerungen hier ein.</li></ol>');
+    if (mode !== 'demo' && !erKann()) return k(was + '<p>Dieser Browser kann keine Benachrichtigungen anzeigen. Nimm auf Android Chrome' + (istIOS() ? ' und auf dem iPhone mindestens iOS 16.4' : '') + '.</p>');
+    if (mode !== 'demo' && Notification.permission === 'denied') return k(was + '<p>Benachrichtigungen sind auf diesem Gerät für diese Website gesperrt. Erlaube sie in den Einstellungen deines Handys oder Browsers und öffne die App neu.</p>');
+    return k(was + n + '<button class="btn" data-er="an"' + (m.busy ? ' disabled' : '') + '>' + (m.busy ? 'Einen Moment …' : 'Auf diesem Gerät einschalten') + '</button>');
+  }
+  const w = { ...ER_V, ...(m.wahl || {}) }, E = new Set(erTeams().map((t) => String(t.id))), zl = (key, t, x, rechts) => '<div class="erz"><label><input type="checkbox" data-erk="' + key + '"' + (w[key] ? ' checked' : '') + '><span><b>' + t + '</b><small>' + x + '</small></span></label>' + (rechts || '') + '</div>';
+  const vor = (key, l, L) => '<select data-erv="' + key + '" aria-label="' + l + '">' + opts(L.map((x) => [x, x < 60 ? x + ' Minuten vorher' : x === 60 ? '1 Stunde vorher' : x / 60 + ' Stunden vorher']), w[key]) + '</select>';
+  return k((T.length > 1 ? '<div class="field"><span class="lbl">Für welche Teams?</span><div class="days">' + T.map((t) => '<label class="day"><input type="checkbox" data-ert="' + esc(t.id) + '"' + (E.has(String(t.id)) ? ' checked' : '') + '><span>' + esc(t.label) + '</span></label>').join('') + '</div></div>' : '') +
+    (E.size ? '' : '<p class="msg err" style="margin:0 0 10px">Wähle mindestens ein Team, sonst kommt keine Erinnerung.</p>') +
+    zl('training', 'Training', 'Mit Zeit und Ort, so wie es an diesem Tag gilt', vor('vorTraining', 'Wie lange vor dem Training', [30, 60, 120, 180])) + zl('spiel', 'Spiel', 'Mit Anspielzeit, Gegner und Halle', vor('vorSpiel', 'Wie lange vor dem Spiel', [60, 120, 180, 300])) +
+    zl('geaendert', 'Geänderte Trainings', 'Um 18 Uhr am Abend davor, am Sonntag für die ganze kommende Woche') + zl('offen', 'Offene Punkte', 'Anwesenheit nicht bestätigt, Aufgebot zwei Tage vor dem Spiel noch offen, Gespräche fällig (am Montag)') +
+    (m.warn ? '<p class="msg err">' + esc(m.warn) + '</p>' : '') + n + '<div class="row" style="margin-top:14px"><button class="btn secondary" data-er="probe"' + (m.busy ? ' disabled' : '') + '>Probe schicken</button><button class="btn secondary" data-er="aus">Auf diesem Gerät ausschalten</button></div>');
+}
+async function erEin() {
+  const m = state.er, demo = state.demo; m.note = ''; if (demo) { m.an = true; m.note = 'In der Demo kommen keine echten Nachrichten.'; if (!m.wahl) m.wahl = { ...ER_V }; erZeig(); return erSync(true); }
+  let darf; try { darf = await Notification.requestPermission(); } catch (e) { darf = 'default'; } if (darf !== 'granted') { m.note = darf === 'denied' ? '' : 'Ohne deine Erlaubnis geht es nicht. Versuch es nochmals.'; return erZeig(); }
+  m.busy = true; erZeig();
+  try {
+    if (!m.key) m.key = ((await SB.erTun('schluessel')) || {}).key || ''; const r = await erReg(); let s = await r.pushManager.getSubscription(); if (s && !erGleich(s)) { await s.unsubscribe(); s = null; }
+    s = s || (await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: erRoh(m.key) })); await erMelde(s); m.sub = s; m.an = true; lsSet('scouting.er', exMail()); if (!m.wahl) m.wahl = { ...ER_V }; m.note = 'Eingeschaltet. Gleich kommt eine Probe.'; await erSync(true); SB.erTun('probe').catch(() => {});
+  } catch (e) { m.note = 'Das hat nicht geklappt. Prüfe dein Internet und versuch es nochmals.'; } m.busy = false; erZeig();
+}
+async function erAus() { const m = state.er, s = m.sub; m.an = false; m.sub = null; m.note = ''; lsSet('scouting.er', ''); if (s) { try { await zsStore().erAus(s.endpoint); } catch (e) { /* das Gerät wird unten abgemeldet */ } await s.unsubscribe().catch(() => {}); } erZeig(); }
+// Beim Abmelden: Auf diesem Gerät kommt danach nichts mehr. Läuft nur die Anmeldung ab, bleiben die Erinnerungen.
+function erWeg(abgelaufen) { const m = state.er, s = m.sub; Object.assign(m, { da: false, an: false, sub: null, wahl: null, sig: '', note: '', warn: '' }); if (!abgelaufen) { lsSet('scouting.er', ''); if (s) s.unsubscribe().catch(() => {}); } }
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('[data-er]'); if (!b) return; const m = state.er, t = b.dataset.er;
+  if (t === 'an') return erEin(); if (t === 'aus') return erAus(); if (t === 'spaeter') { lsSet('scouting.erspaeter', true); return renderStart(); }
+  if (t === 'hin') { setView('mehr'); return stHin('#erBox'); }
+  m.busy = true; m.note = ''; erZeig(); try { const r = await zsStore().erTun('probe'); m.note = state.demo ? 'In der Demo kommen keine echten Nachrichten.' : r.spieler ? 'Die Probe ist unterwegs.' : 'Die Probe ging nicht hinaus. Schalte die Erinnerungen aus und wieder ein.'; } catch (x) { m.note = istNetz(x) ? 'Kein Netz.' : 'Die Probe ging nicht hinaus.'; } m.busy = false; erZeig();
+});
+document.addEventListener('change', async (e) => {
+  const t = e.target, x = t.dataset || {}, m = state.er; if (!(x.erk || x.erv || x.ert)) return; const w = { ...ER_V, ...(m.wahl || {}) }; m.note = '';
+  if (x.erk) w[x.erk] = t.checked; else if (x.erv) w[x.erv] = Number(t.value); else { const E = new Set(erTeams().map((y) => String(y.id))); if (t.checked) E.add(x.ert); else E.delete(x.ert); if (zgT() && zgTeams(data()).every((y) => E.has(String(y.id)))) delete w.teams; else w.teams = [...E]; }
+  m.wahl = w; await erSync(true); if (x.ert) { erZeig(); const i = $('[data-ert="' + x.ert + '"]'); if (i) i.focus(); }
+});
+const erHinweis = () => (state.er.da && !state.er.an && !state.er.fehlt && istHandy() && !lsGet('scouting.erspaeter', false) && zgTeams(data()).length ? '<div class="card" style="margin-top:14px"><h3>Erinnerungen aufs Handy</h3><p>Vor Trainings und Spielen, bei geänderten Zeiten und wenn etwas offen ist.</p><div class="row"><button class="btn" data-er="hin">Einrichten</button><button class="btn secondary" data-er="spaeter">Nicht jetzt</button></div></div>' : '');
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'erinnerung' && !(state.open && !isDocked()) && !document.querySelector('[data-dirty]')) setView('start'); });
 
 /* ---------- Anwesenheit: Wer kommt ins Training? Alle gelten als dabei, gespeichert werden nur Abweichungen.
    «anwesend» = Eintrag für einen Spieler (da oder ab), «trainingda» = bestätigtes oder abgesagtes Training mit Momentaufnahme für die Statistik. ---------- */
@@ -8018,7 +8092,7 @@ function renderStart() {
     const pr = exRows('probe').filter((r) => prHinweis(r)).length; if (pr) O.push(zlRow('pr', '', pr === 1 ? '1 Probetraining ist zu erledigen' : pr + ' Probetrainings sind zu erledigen', 'Einladen, bewerten oder entscheiden'));
     if (leit) { const oA = tmSpiele(d, T).filter((q) => q.s.ds <= prPlus(7) && aufTxt(x, q.s) === 'Aufgebot offen'); if (oA.length) O.push(zlRow('v:spiel', '', oA.length === 1 ? '1 Spiel ohne Aufgebot' : oA.length + ' Spiele ohne Aufgebot', 'In den nächsten sieben Tagen: ' + [...new Set(oA.map((q) => q.t.label))].join(', '))); }
     else { const ids = new Set(T.map((t) => String(t.id))), g = gbUpcoming(d).filter((q) => ids.has(q.own)).sort((a, b) => String(a.f.date).localeCompare(String(b.f.date)))[0]; if (g) O.push(zlRow('gb:' + g.own + '|' + g.opp + '|' + g.f.gameId, '', 'Gegnerbericht ' + esc(g.own === String(g.f.homeTeamId) ? g.f.awayName : g.f.homeName), 'Für das Spiel am ' + fmtWhen(g.f.date))); }
-    h += '<h2 class="sth2">Offene Punkte</h2>' + (O.length ? zlBox(O) : '<div class="card"><p style="margin:0">Zurzeit ist nichts offen.</p></div>');
+    h += erHinweis() + '<h2 class="sth2">Offene Punkte</h2>' + (O.length ? zlBox(O) : '<div class="card"><p style="margin:0">Zurzeit ist nichts offen.</p></div>');
     if (leit) { const Z = spZeilen(d, x, T, 12); if (Z.length) h += '<h2 class="sth2">Nächste Spiele</h2>' + zlBox(Z); }
     else { const W = [0, 1, 2, 3, 4, 5, 6].flatMap((i) => { const ds = prPlus(i); return [...tmTrain(x, T, ds).map((q) => [q.s, zlRow('an:' + anKey(q.s), anTag(ds).split(' ')[0].replace(/[.,]/g, '') + ' ' + q.s.zv, 'Training', [mehrere ? q.t.label : '', trz(q).was, trz(q).art].filter(Boolean).join(' · '))]), ...T.flatMap((t) => anSpiele(x, t.id, ds).map((s) => [s, zlRow('an:' + anKey(s), anTag(ds).split(' ')[0].replace(/[.,]/g, '') + ' ' + s.zv, 'Spiel ' + esc((s.spiel.heim ? 'gegen ' : 'bei ') + s.spiel.gegen), [mehrere ? t.label : '', s.ort].filter(Boolean).join(' · '))]))].sort((a, b) => a[0].zv.localeCompare(b[0].zv)); }); if (W.length) h += '<h2 class="sth2">Diese Woche</h2>' + zlBox(W.map((q) => q[1])); }
   }
@@ -8073,7 +8147,7 @@ function renderSp() {
     (R.length ? '<h2 class="sth2">Letzte Resultate</h2>' + zlBox(R.map(({ s, t }) => zlRow(x ? 'an:' + anKey(s) : 'v:report', '', (ein ? '' : '<b>' + esc(t.label) + '</b> ') + esc((s.spiel.heim ? 'gegen ' : 'bei ') + s.spiel.gegen), anTag(s.ds), '<b class="res">' + s.spiel.res.join(':') + '</b>'))) : '');
 }
 function renderMe() {
-  $('#viewMehr').innerHTML = '<h1>Mehr</h1>' + kacheln([kachel('sub:infos', 'Mitteilungen und Dokumente', 'An ein oder mehrere Teams'), kachel('sub:kontakte', 'Kontakte', 'Spieler und Eltern erreichen'), ...(zgLeitung() ? [kachel('sub:zugang', 'Zugänge', 'Trainer und Spieler freischalten')] : []), kachel('v:daten', 'Daten und App', 'Stand der Daten, App fürs Handy'), kachel('tour', 'Einführung', 'Kurz erklärt, Schritt für Schritt')]) +
+  $('#viewMehr').innerHTML = '<h1>Mehr</h1>' + kacheln([kachel('sub:infos', 'Mitteilungen und Dokumente', 'An ein oder mehrere Teams'), kachel('sub:kontakte', 'Kontakte', 'Spieler und Eltern erreichen'), ...(zgLeitung() ? [kachel('sub:zugang', 'Zugänge', 'Trainer und Spieler freischalten')] : []), kachel('v:daten', 'Daten und App', 'Stand der Daten, App fürs Handy'), kachel('tour', 'Einführung', 'Kurz erklärt, Schritt für Schritt')]) + '<div id="erBox">' + erHTML() + '</div>' +
     (zsMode() === 'verbunden' ? '<p class="small muted" style="margin-top:22px">' + (state.zs.me ? 'Angemeldet: ' + esc(state.zs.me.name + zgRolleTxt(data())) + ' · ' : '') + '<button class="linkbtn small" data-abmelden>Abmelden</button></p>' : zsMode() === 'anmelden' ? '<p style="margin-top:22px"><button class="btn" data-geh="login">Anmelden</button></p>' : '');
 }
 $('#viewMehr').addEventListener('click', (e) => { if (e.target.closest('[data-abmelden]')) { zsLogout(false); neuAnsicht(); } });
