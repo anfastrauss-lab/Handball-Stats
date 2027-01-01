@@ -22,6 +22,7 @@ label { display: block; font-weight: 600; margin: 14px 0; } input { display: blo
 .f { color: var(--rot); font-weight: 600; min-height: 1.5em; } video { display: block; width: 100%; max-height: 70vh; border-radius: 12px; background: #000; margin-top: 12px; }
 nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 4px; background: var(--fl); border-top: 1px solid var(--li); padding: 7px 10px calc(env(safe-area-inset-bottom, 0px) + 7px); } nav button { flex: 1 1 0; min-width: 0; max-width: 200px; min-height: 52px; padding: 0 4px; border: 0; border-radius: 12px; background: none; font-weight: 600; font-size: 15.5px; cursor: pointer; } nav button[aria-current="page"] { background: var(--gelb); color: #161616; }
 .b { background: var(--gelb); color: #161616; text-align: center; padding: 8px 14px; font-size: 15px; } .balken { height: 10px; border-radius: 9px; background: var(--fl2); overflow: hidden; margin: 8px 0 6px; } .balken i { display: block; height: 100%; background: var(--gelb); }
+.ks { display: grid; grid-template-columns: 58px 1fr 1fr 44px; gap: 8px; align-items: center; margin-bottom: 8px; } .ks input { margin: 0; text-align: center; } .ks .g { margin: 0; } .ks button { border: 0; background: none; min-height: 48px; cursor: pointer; font-size: 18px; color: var(--ink2); } .kzl { border-top: 1px solid var(--li); margin-top: 12px; padding-top: 12px; } .kzl .btn { min-height: 46px; padding: 10px 18px; } .kzl form label { margin: 0 0 12px; } .kbild { display: block; width: 100%; height: auto; margin: 8px 0 4px; } .kbild text { font-size: 23px; fill: var(--ink2); } @media (min-width: 560px) { .kbild text { font-size: 14px; } } .kbild path { fill: none; stroke: var(--ink2); stroke-width: 2; } .kbild circle { fill: var(--gelb); stroke: var(--ink); stroke-width: 2; }
 details summary { cursor: pointer; font-weight: 600; padding: 6px 0; } dl { margin: 0; } dt { font-weight: 600; margin-top: 8px; } dd { margin: 0; white-space: pre-wrap; }
 nav button { position: relative; } nav .pkt::after { position: absolute; top: 9px; right: calc(50% - 34px); margin: 0; } @media (max-width: 420px) { nav button { font-size: 14.5px; } }
 </style>
@@ -69,9 +70,9 @@ async function laden() {
   const holeTp = async () => { try { return (await mit('/rest/v1/rpc/spieler_training', { body: {} })) || {}; } catch (e) { if (e.status !== 404) tpFehl = true; return {}; } };
   try { if (bsp) { ich = beispiel(); tp = ich.tp; plan = ich.spiele; } else { ich = await mit('/rest/v1/rpc/spieler_ich', { body: {} }); if (ich && !ich.neu) tp = await holeTp(); if (!ich && !sz) return; } } catch (e) { if (e.still) return; $('#seite').innerHTML = '<div class="k" style="margin-top:40px"><p>' + esc(text(e)) + '</p><button class="btn" data-neu>Nochmals versuchen</button></div>'; return; }
   if (!ich) { merke(null); return anmelden('Dieser Zugang ist gesperrt oder gehört nicht zu einem Spieler. Frag deinen Trainer.'); }
-  if (ich.neu && !bsp) return neuesPasswort(true); kraftPlan = bsp ? ich.kraft : null; infos = bsp ? ich.infos : infos; zeigen();
+  if (ich.neu && !bsp) return neuesPasswort(true); kHolQ(); if (bsp) { kraftPlan = ich.kraft; kNimm(ich.kraftwerte); } else kraftPlan = null; infos = bsp ? ich.infos : infos; zeigen();
   if (!bsp) mit('/rest/v1/rpc/spieler_infos', { body: {} }).then((L) => { infos = Array.isArray(L) ? L : null; if (ich && !$('#pw') && !$('#an') && ['training', 'infos'].includes(sicht)) zeigen(); }).catch(() => {}); // noch nicht eingerichtet oder kein Netz: ohne Mitteilungen
-  pushStand(); if (!bsp) try { kraftPlan = await mit('/rest/v1/rpc/spieler_kraft', { body: {} }); if (sicht === 'kraft' && $('#seite') && !$('#pw')) zeigen(); } catch (e) { /* noch nicht eingerichtet oder kein Netz: ohne Plan */ }
+  pushStand(); if (!bsp) try { [kraftPlan] = await Promise.all([mit('/rest/v1/rpc/spieler_kraft', { body: {} }), kHolen()]); kEntwurf(); kSenden(); if (sicht === 'kraft' && $('#seite') && !$('#pw')) zeigen(); } catch (e) { /* noch nicht eingerichtet oder kein Netz: ohne Plan */ }
 }
 // Trainings an einem Tag: Plan des Teams, dazu eigene Ausnahmen (gleiche Regeln wie im Trainingsplan der Trainer)
 const liste = (k) => (tp && Array.isArray(tp[k]) ? tp[k] : []);
@@ -136,9 +137,83 @@ function ziele() {
   const d = (l, t) => (t ? '<dt>' + l + '</dt><dd>' + esc(t) + '</dd>' : '');
   return '<h2>Deine Ziele</h2>' + (off.length ? off.map(z).join('') : '<div class="k">Noch keine Ziele. Ihr legt sie beim nächsten Gespräch fest.</div>') + (fer.length ? '<h2>Schon erreicht</h2>' + fer.map(z).join('') : '') + '<h2>Deine Gespräche</h2>' + (ich.gespraeche.length ? ich.gespraeche.map((g) => '<div class="k"><b>' + esc(datum(g.datum)) + '</b><dl>' + d('Das läuft gut', g.gut) + d('Daran arbeiten wir', g.arbeit) + d('Das brauchst du von uns', g.braucht) + '</dl></div>').join('') : '<div class="k">Noch keine Gespräche.</div>');
 }
+// Gewichte: pro Übung und Tag die Sätze. kw = null heisst, im Speicher noch nicht eingerichtet, dann zeigt die Seite nur den Plan.
+let kw = null, kf = null, kBusy = false, kFehl = '', kNah = ''; const LK = 'spieler.kraftq', LE = 'spieler.kraftf';
+const kLies = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, kLeg = (k, v) => { if (!bsp) try { if (v && (!Array.isArray(v) || v.length)) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) { /* privates Fenster */ } };
+let kq = []; const kHolQ = () => { const q = kLies(LK); kq = !bsp && Array.isArray(q) ? q : []; };
+const kN = (s) => String(s || '').trim().toLowerCase(), kE = (u) => (/sek/i.test(u.w || '') ? 'Sek.' : /min/i.test(u.w || '') ? 'Min.' : 'Wdh.'), kTag = (d) => (d === iso(Date.now()) ? 'Heute' : d === iso(Date.now() - 864e5) ? 'Gestern' : datum(d));
+const kSetz = (d, u, e, s) => { const k = d + '|' + kN(u); if (s.length) kw.set(k, { d, u, e, s }); else kw.delete(k); };
+function kNimm(L) { kw = new Map(); (L || []).forEach((r) => (r.w || []).forEach((x) => kSetz(r.datum, x.u, x.e, x.s || []))); kq.filter((q) => q.n === ich.name).forEach((q) => kSetz(q.d, q.u, q.e, q.s)); }
+const kVon = (u) => [...kw.values()].filter((x) => kN(x.u) === kN(u)).sort((a, b) => a.d.localeCompare(b.d));
+function kTxt(x) { // «40 kg × 8, 8, 6» oder «12, 12, 10 Wdh.»
+  const G = []; x.s.forEach((s) => { const l = G[G.length - 1]; if (l && l.g === s.g) l.w.push(s.w); else G.push({ g: s.g, w: [s.w] }); });
+  return G.map((y) => { const W = y.w.filter((n) => n != null), wt = W.join(', ') + (x.e !== 'Wdh.' || y.g == null ? ' ' + x.e : ''); return y.g == null ? wt : y.g + ' kg' + (W.length ? ' × ' + wt : ''); }).join(' · ');
+}
+// Bestwert pro Tag: das höchste Gewicht, ohne Gewicht die meisten Wiederholungen oder Sekunden
+function kWeg(L) { const kg = L.some((x) => x.s.some((s) => s.g > 0)), P = L.map((x) => ({ d: x.d, v: Math.max(...x.s.map((s) => (kg ? s.g : s.w) || 0)) })).filter((p) => p.v > 0); return { P, e: kg ? 'kg' : (L[L.length - 1] || {}).e || '' }; }
+function kBild(L) {
+  const { P, e } = kWeg(L); if (P.length < 2) return ''; const t = (d) => Date.parse(d + 'T12:00:00'), a = t(P[0].d), b = t(P[P.length - 1].d), V = P.map((p) => p.v), lo = Math.min(...V), hi = Math.max(...V), X = (p) => 30 + 480 * (t(p.d) - a) / (b - a), Y = (p) => (hi === lo ? 64 : 100 - 66 * (p.v - lo) / (hi - lo)), l = P[P.length - 1];
+  return '<svg class="kbild" viewBox="0 0 540 146" role="img" aria-label="Verlauf: ' + esc(P.map((p) => datum(p.d) + ' ' + p.v + ' ' + e).join(', ')) + '"><path d="M' + P.map((p) => X(p).toFixed(1) + ' ' + Y(p).toFixed(1)).join('L') + '"/>' + P.map((p) => '<circle cx="' + X(p).toFixed(1) + '" cy="' + Y(p).toFixed(1) + '" r="5"><title>' + esc(datum(p.d) + ': ' + p.v + ' ' + e) + '</title></circle>').join('') + '<text x="20" y="' + (Y(P[0]) - 13).toFixed(1) + '">' + esc(P[0].v + ' ' + e) + '</text><text x="520" y="' + (Y(l) - 13).toFixed(1) + '" text-anchor="end">' + esc(l.v + ' ' + e) + '</text><text x="20" y="138">' + esc(datum(P[0].d)) + '</text><text x="520" y="138" text-anchor="end">' + esc(datum(l.d)) + '</text></svg>';
+}
+function kVerlauf(L) {
+  const { P, e } = kWeg(L), n = P.length, up = n > 1 ? Math.round((P[n - 1].v - P[0].v) * 100) / 100 : 0;
+  return '<details><summary>Verlauf' + (up > 0 ? ' <span class="m ok">+' + up + ' ' + esc(e) + '</span>' : '') + '</summary>' + kBild(L) + '<dl>' + L.slice(-12).reverse().map((x) => '<div class="z"><dt>' + esc(kTag(x.d)) + '</dt><dd>' + esc(kTxt(x)) + '</dd></div>').join('') + '</dl></details>';
+}
+function kForm() {
+  const alt = kw.get(kf.d + '|' + kN(kf.u));
+  return '<form id="kf" autocomplete="off"><label>Datum<input type="date" name="d" value="' + esc(kf.d) + '" max="' + iso(Date.now()) + '" min="' + iso(Date.now() - 59 * 864e5) + '" required></label><div class="ks" aria-hidden="true"><span></span><span class="g" style="text-align:center">kg</span><span class="g" style="text-align:center">' + esc(kf.e) + '</span></div>' +
+    kf.s.map((s, i) => '<div class="ks"><span class="g">Satz ' + (i + 1) + '</span><input inputmode="decimal" maxlength="6" data-kg="' + i + '" aria-label="Satz ' + (i + 1) + ', Gewicht in kg" value="' + esc(s.g) + '" placeholder="–"><input inputmode="decimal" maxlength="5" data-kw="' + i + '" aria-label="Satz ' + (i + 1) + ', ' + esc(kf.e) + '" value="' + esc(s.w) + '" placeholder="–">' + (kf.s.length > 1 ? '<button type="button" data-kwegs="' + i + '" aria-label="Satz ' + (i + 1) + ' entfernen">✕</button>' : '<span></span>') + '</div>').join('') +
+    (kf.s.length < 12 ? '<button type="button" class="li" data-kplus>+ Satz</button>' : '') + (kf.v ? '<p class="g">Ausgefüllt wie beim letzten Mal. Ändere, was heute anders war.</p>' : '') + '<p class="f" role="alert"></p><button class="btn">Speichern</button> <button type="button" class="btn z2" data-kzu>Abbrechen</button>' + (alt ? ' <button type="button" class="li" data-kloe>Eintrag löschen</button>' : '') + '</form>';
+}
+function kZeile(u, id) {
+  if (!kw) return ''; if (kf && kf.id === id) return '<div class="kzl">' + kForm() + '</div>';
+  const L = kVon(u.u), h = iso(Date.now()), l = L[L.length - 1], da = l && l.d === h;
+  return '<div class="kzl" id="kz' + id + '">' + (l ? '<p>' + (da ? '✓ ' : '') + '<b>' + esc(da ? 'Heute' : 'Letztes Mal') + '</b>' + (da ? '' : ', ' + esc(kTag(l.d))) + ': ' + esc(kTxt(l)) + '</p>' : '') + '<button class="btn' + (da ? ' z2' : '') + '" data-kein="' + id + '" aria-label="' + esc(u.u) + (da ? ' ändern' : ' eintragen') + '">' + (da ? 'Ändern' : 'Eintragen') + '</button>' + (kNah === id ? kStand() : '') + (l ? kVerlauf(L) : '') + '</div>';
+}
+const kStand = () => '<p class="g" role="status" style="margin-top:8px">' + esc(kFehl || (kq.some((q) => ich && q.n === ich.name) ? (kBusy ? 'Wird gespeichert …' : 'Auf diesem Gerät gemerkt. Wird geschickt, sobald du Internet hast.') : 'Gespeichert.')) + '</p>';
+const kUeb = (id) => { const [i, j] = id.split('-').map(Number), e = kraftPlan && (kraftPlan.einheiten || [])[i]; return e && (e.ueb || [])[j]; };
+function kFuell(id, d) { // die Sätze des Tages, sonst wie beim letzten Mal, sonst leere nach Plan
+  const u = kUeb(id), da = kw.get(d + '|' + kN(u.u)), l = kVon(u.u).filter((x) => x.d < d).pop(), q = da || l, z = (n) => (n == null ? '' : String(n)), n = Math.min(12, Math.max(1, parseInt(u.s, 10) || 3));
+  kf = { n: ich.name, t: Date.now(), id, u: u.u, e: q ? q.e : kE(u), d, v: !da && !!l, s: q ? q.s.map((s) => ({ g: z(s.g), w: z(s.w) })) : Array.from({ length: n }, () => ({ g: '', w: '' })) }; kLeg(LE, kf);
+}
+async function kSenden() {
+  if (bsp || kBusy || !kq.length || !ich) return; kBusy = true; const n = ich.name; let q, neu = false;
+  try { while (ich && ich.name === n && (q = kq.find((x) => x.n === n))) {
+    try { await mit('/rest/v1/rpc/spieler_kraft_ein', { body: { p_datum: q.d, p_uebung: q.u, p_einheit: q.e, p_saetze: q.s } }); }
+    catch (e) { if (e.still || netz(e) || e.status >= 500 || [401, 404, 408, 429].includes(e.status)) break; kFehl = 'Das konnte nicht gespeichert werden. ' + e.message; neu = true; }
+    kq = kq.filter((x) => x !== q); kLeg(LK, kq);
+  } } finally { kBusy = false; }
+  if (neu) await kHolen(); if (ich && sicht === 'kraft' && !kf && !$('#pw')) kZeig();
+}
+// Angefangene Eingabe nach einem Neustart der Seite weiterführen, höchstens zwölf Stunden alt und nur, wenn die Übung noch am gleichen Ort steht
+function kEntwurf() { const x = kf || kLies(LE), u = x && kUeb(String(x.id)); kf = x && kw && u && x.n === ich.name && kN(u.u) === kN(x.u) && Date.now() - x.t < 432e5 && Array.isArray(x.s) ? x : null; if (!kf) kLeg(LE, null); }
+// Werte aus dem Speicher holen. Fehlt die Funktion dort noch, bleibt es beim Plan.
+async function kHolen() { try { const L = await mit('/rest/v1/rpc/spieler_kraftwerte', { body: {} }); if (ich && Array.isArray(L)) kNimm(L); } catch (e) { if (e.status === 404 || e.still) kw = null; } }
+const kZeig = () => { const y = window.scrollY, fo = document.activeElement && document.activeElement.dataset.kein, auf = [...document.querySelectorAll('.kzl')].map((x) => !!x.querySelector('details[open]')); zeigen(); document.querySelectorAll('.kzl').forEach((x, i) => { const d = x.querySelector('details'); if (d && auf[i]) d.open = true; }); window.scrollTo(0, y); const b = fo && $('[data-kein="' + fo + '"]'); if (b) b.focus({ preventScroll: true }); };
+const kAbl = (id) => { kf = null; kLeg(LE, null); kZeig(); const b = $('[data-kein="' + id + '"]'); if (b) b.focus({ preventScroll: true }); };
+function kSpeichern(s) { const { d, u, e, id } = kf; kFehl = ''; kNah = id; kSetz(d, u, e, s); if (!bsp) { kq = kq.filter((q) => !(q.n === ich.name && q.d === d && kN(q.u) === kN(u))); kq.push({ n: ich.name, d, u, e, s }); kLeg(LK, kq); } const p = kSenden(); kAbl(id); return p; }
+function kAbsenden(f) {
+  const m = f.querySelector('.f'), zahl = (t) => { const x = String(t).trim().replace(',', '.'); return x === '' ? null : /^\d{1,3}(\.\d{1,2})?$/.test(x) ? Number(x) : NaN; }, S = kf.s.map((s) => ({ g: zahl(s.g), w: zahl(s.w) })).filter((s) => s.g !== null || s.w !== null), h = iso(Date.now());
+  if (S.some((s) => Number.isNaN(s.g) || Number.isNaN(s.w))) { m.textContent = 'Schreib nur Zahlen, zum Beispiel 42.5.'; return; } if (S.some((s) => s.g > 500)) { m.textContent = 'Das Gewicht ist zu hoch. Hast du dich vertippt?'; return; }
+  if (!S.length) { m.textContent = 'Trage mindestens einen Satz ein.'; return; } if (S.some((s) => s.w === null)) { m.textContent = 'Bei einem Satz fehlt die Zahl bei «' + kf.e + '».'; return; } if (!kf.d || kf.d > h || kf.d < iso(Date.now() - 60 * 864e5)) { m.textContent = 'Wähle ein Datum aus den letzten zwei Monaten.'; return; }
+  kSpeichern(S);
+}
+document.addEventListener('input', (e) => { if (!kf || !e.target.closest('#kf')) return; const t = e.target, i = t.dataset.kg !== undefined ? t.dataset.kg : t.dataset.kw; if (i !== undefined) { kf.s[i][t.dataset.kg !== undefined ? 'g' : 'w'] = t.value; kf.v = false; kf.a = true; kf.t = Date.now(); kLeg(LE, kf); } });
+// Anderes Datum: Werte dieses Tages zeigen, ausser er hat schon etwas getippt
+document.addEventListener('change', (e) => { if (!kf || e.target.name !== 'd' || !e.target.closest('#kf') || !e.target.value) return; if (kf.a && !kw.has(e.target.value + '|' + kN(kf.u))) { kf.d = e.target.value; kLeg(LE, kf); } else kFuell(kf.id, e.target.value); kZeig(); });
+document.addEventListener('click', (e) => {
+  const c = (q) => e.target.closest(q); let b;
+  if ((b = c('[data-kein]'))) { kNah = ''; kFehl = ''; kFuell(b.dataset.kein, iso(Date.now())); kZeig(); const i = $('#kf [data-kg="0"]'); if (i) { i.focus({ preventScroll: true }); i.closest('.k').scrollIntoView({ block: 'nearest' }); } return; }
+  if (!kf) return; if (c('[data-kzu]')) return kAbl(kf.id); if (c('[data-kplus]')) { const l = kf.s[kf.s.length - 1]; kf.s.push({ ...l }); kf.a = true; kLeg(LE, kf); return kZeig(); }
+  if ((b = c('[data-kwegs]'))) { kf.s.splice(Number(b.dataset.kwegs), 1); kf.a = true; kLeg(LE, kf); return kZeig(); }
+  if ((b = c('[data-kloe]'))) { if (b.dataset.arm) return kSpeichern([]); b.dataset.arm = '1'; b.textContent = 'Wirklich löschen?'; }
+});
+window.addEventListener('online', () => kSenden());
 function kraft() {
-  const k = kraftPlan; if (!k || !Array.isArray(k.einheiten)) return '<h2>Dein Krafttraining</h2><div class="k">Noch kein Plan. Dein Trainer kann hier einen für dich eintragen.</div>';
-  return '<h2>Dein Krafttraining</h2><div class="k"><b>' + esc(k.titel) + '</b><p class="g">' + (k.eigen ? 'Dein eigener Plan' : 'Plan deines Teams') + (k.bis ? ' · bis ' + esc(datum(k.bis)) : '') + '</p>' + (k.hinweis ? '<p style="white-space:pre-wrap">' + esc(k.hinweis) + '</p>' : '') + '</div>' + k.einheiten.map((e) => '<h2>' + esc(e.name) + '</h2>' + (e.ueb || []).map((u) => '<div class="k"><div class="z"><b>' + esc(u.u) + '</b><b>' + esc([u.s, u.w].filter(Boolean).join(' × ')) + '</b></div>' + (u.g || u.p ? '<p class="g">' + esc([u.g && 'Gewicht: ' + u.g, u.p && 'Pause: ' + u.p].filter(Boolean).join(' · ')) + '</p>' : '') + (u.h ? '<p>' + esc(u.h) + '</p>' : '') + '</div>').join('')).join('') + '<p class="g">«3 × 8» heisst: 3 Sätze mit je 8 Wiederholungen. Hör bei Schmerzen auf und melde dich bei deinem Trainer.</p>';
+  const k = kraftPlan, da = k && Array.isArray(k.einheiten), im = new Set(da ? k.einheiten.flatMap((e) => (e.ueb || []).map((u) => kN(u.u))) : []), fr = kw ? [...new Map([...kw.values()].filter((x) => !im.has(kN(x.u))).map((x) => [kN(x.u), x.u])).values()] : [];
+  const frueher = fr.length ? '<h2>Frühere Übungen</h2>' + fr.map((u) => '<div class="k"><b>' + esc(u) + '</b>' + kVerlauf(kVon(u)) + '</div>').join('') : '';
+  if (!da) return '<h2>Dein Krafttraining</h2><div class="k">Noch kein Plan. Dein Trainer kann hier einen für dich eintragen.</div>' + frueher;
+  return '<h2>Dein Krafttraining</h2><div class="k"><b>' + esc(k.titel) + '</b><p class="g">' + (k.eigen ? 'Dein eigener Plan' : 'Plan deines Teams') + (k.bis ? ' · bis ' + esc(datum(k.bis)) : '') + '</p>' + (k.hinweis ? '<p style="white-space:pre-wrap">' + esc(k.hinweis) + '</p>' : '') + '</div>' + k.einheiten.map((e, i) => '<h2>' + esc(e.name) + '</h2>' + (e.ueb || []).map((u, j) => '<div class="k"><div class="z"><b>' + esc(u.u) + '</b><b>' + esc([u.s, u.w].filter(Boolean).join(' × ')) + '</b></div>' + (u.g || u.p ? '<p class="g">' + esc([u.g && 'Gewicht: ' + u.g, u.p && 'Pause: ' + u.p].filter(Boolean).join(' · ')) + '</p>' : '') + (u.h ? '<p>' + esc(u.h) + '</p>' : '') + kZeile(u, i + '-' + j) + '</div>').join('')).join('') + frueher + '<p class="g">«3 × 8» heisst: 3 Sätze mit je 8 Wiederholungen. Hör bei Schmerzen auf und melde dich bei deinem Trainer.' + (kw ? ' Was du einträgst, sehen nur du, deine Trainer und die Leitung.' : '') + '</p>';
 }
 const videos = () => '<h2>Deine Videos</h2>' + (ich.videos.length ? ich.videos.map((v) => '<div class="k"><b>' + esc(v.titel) + '</b><p class="g">' + esc(datum(new Date(v.am).toLocaleDateString('sv-SE')) + (v.von ? ' · von ' + v.von : '')) + '</p>' + (v.notiz ? '<p style="white-space:pre-wrap">' + esc(v.notiz) + '</p>' : '') + (urls[v.id] ? '<video controls playsinline preload="metadata" src="' + esc(urls[v.id]) + '"></video>' : '<button class="btn z2" data-vid="' + esc(v.id) + '">Video ansehen</button>') + '</div>').join('') : '<div class="k">Noch keine Videos. Dein Trainer kann dir hier Szenen mit Tipps schicken.</div>') + '<p class="g">Die Videos sind nur für dich. Bitte schick sie nicht weiter, auch andere sind darauf zu sehen.</p>';
 // Mitteilungen des Teams. Welche er schon gelesen hat, weiss nur dieses Gerät.
@@ -157,7 +232,7 @@ function zeigen() {
   $('#seite').innerHTML = (sicht === 'ziele' ? ziele() : sicht === 'kraft' ? kraft() : sicht === 'videos' ? videos() : sicht === 'konto' ? konto() : sicht === 'infos' ? inhalt : infKarte() + training());
 }
 document.addEventListener('submit', async (e) => {
-  e.preventDefault(); const f = e.target, b = f.querySelector('.btn'), m = f.querySelector('.f'); m.textContent = '';
+  e.preventDefault(); if (e.target.id === 'kf') return kAbsenden(e.target); const f = e.target, b = f.querySelector('.btn'), m = f.querySelector('.f'); m.textContent = '';
   if (f.id === 'an') {
     const u = f.elements.u.value.trim().toLowerCase(); if (!/^[a-z0-9.]+$/.test(u)) { m.textContent = 'Der Benutzername steht auf deinem Zettel, zum Beispiel vorname.nachname.'; return; } b.disabled = true;
     try { sitzung(await hole('/auth/v1/token?grant_type=password', { body: { email: u + DOM, password: f.elements.p.value } })); await laden(); } catch (x) { m.textContent = netz(x) ? text(x) : x.status === 429 ? 'Zu viele Versuche. Warte ein paar Minuten.' : 'Benutzername oder Passwort stimmt nicht.'; } b.disabled = false; return;
@@ -167,11 +242,11 @@ document.addEventListener('submit', async (e) => {
 });
 document.addEventListener('click', async (e) => {
   const c = (q) => e.target.closest(q); let b; if (c('[data-neu]')) return laden(); if (c('[data-ok]')) { gesehenMerken(stand()); zeigen(); return window.scrollTo(0, 0); } if ((b = c('[data-v]'))) { sicht = b.dataset.v; zeigen(); return window.scrollTo(0, 0); }
-  if (c('[data-pw]')) return neuesPasswort(false); if (c('[data-ab]')) { c('[data-ab]').disabled = true; if (push.sub) await pushAus(); Object.assign(push, { key: '', sub: null, an: false, note: '' }); const t = sz && sz.a; merke(null); ich = null; kraftPlan = infos = infGel = null; urls = {}; sicht = 'training'; tp = gesehen = null; try { localStorage.removeItem(LG); localStorage.removeItem(LI); } catch (x) { /* egal */ } anmelden(); if (t) hole('/auth/v1/logout?scope=local', { token: t, body: {} }).catch(() => {}); return; }
+  if (c('[data-pw]')) return neuesPasswort(false); if (c('[data-ab]')) { c('[data-ab]').disabled = true; await kSenden(); kw = kf = null; kLeg(LE, null); if (push.sub) await pushAus(); Object.assign(push, { key: '', sub: null, an: false, note: '' }); const t = sz && sz.a; merke(null); ich = null; kraftPlan = infos = infGel = null; urls = {}; sicht = 'training'; tp = gesehen = null; try { localStorage.removeItem(LG); localStorage.removeItem(LI); } catch (x) { /* egal */ } anmelden(); if (t) hole('/auth/v1/logout?scope=local', { token: t, body: {} }).catch(() => {}); return; }
   if ((b = c('[data-vid]'))) { const v = ich.videos.find((x) => x.id === b.dataset.vid); if (bsp) { b.textContent = 'Im Beispiel gibt es kein Video'; return; } b.disabled = true; try { const j = await mit('/storage/v1/object/sign/spielervideos/' + v.pfad.split('/').map(encodeURIComponent).join('/'), { body: { expiresIn: 3600 } }); urls[v.id] = cfg.url + '/storage/v1' + (j.signedURL || j.signedUrl); zeigen(); } catch (x) { if (!x.still) { b.disabled = false; b.textContent = 'Geht gerade nicht, nochmals versuchen'; } } }
 });
 // Als App behält das Handy die alte Seite länger. Darum beim Öffnen und Zurückkommen nachsehen, ob es eine neuere gibt (höchstens ein Neuladen pro Fassung).
-const tippt = () => !!$('#pw') || !!$('video') || [...document.querySelectorAll('#an input')].some((i) => i.value || i === document.activeElement);
+const tippt = () => !!kf || kBusy || !!$('#pw') || !!$('video') || [...document.querySelectorAll('#an input')].some((i) => i.value || i === document.activeElement);
 async function fassung() {
   if (bsp || navigator.onLine === false || tippt()) return;
   try {
@@ -181,7 +256,7 @@ async function fassung() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) fassung(); });
 // Bleibt die Seite auf dem Handy offen, holt sie beim Zurückkommen den neuen Stand
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ich && !bsp && sicht !== 'videos' && !$('#pw') && !$('#an') && Date.now() - geladen > 3e5 && navigator.onLine !== false) laden(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ich && !bsp && !kf && sicht !== 'videos' && !$('#pw') && !$('#an') && Date.now() - geladen > 3e5 && navigator.onLine !== false) laden(); });
 /* Benachrichtigungen aufs Handy. Der Schlüssel kommt aus dem Speicher; fehlt er, ist es noch nicht eingerichtet und nichts wird angezeigt. */
 const kann = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), alsApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const swReg = kann ? navigator.serviceWorker.register('spieler-sw.js', { scope: './spieler.html' }).then(async (r) => { if (!r.active) await new Promise((ok) => { const w = r.installing || r.waiting; if (!w) return ok(); w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); }); }); return r; }).catch(() => null) : Promise.resolve(null);
@@ -223,6 +298,7 @@ function beispiel() {
   const wt = (n) => { let i = 0; while (new Date(Date.now() + i * 864e5).getDay() !== n) i++; return p(i); };
   return { name: 'Max Beispiel', team: '1', teams: { 1: 'U17 Elite', 2: 'U19 Elite' }, termin: p(12), training: [['1', 'Mo', '19:30', '22:00', 'Halle Obstgarten'], ['1', 'Di', '19:00', '20:30', 'Halle Frohberg'], ['1', 'Fr', '19:00', '20:30', 'Halle Frohberg'], ['2', 'Do', '19:30', '21:00', 'Halle Frohberg']].map(([team, tag, von, bis, ort]) => ({ team, tag, von, bis, ort })), ausnahmen: [{ modus: 'zusatz', tag: 'Do', team: '2' }], ausfall: [{ grund: 'schule', von: p(4), bis: p(5) }], faelltaus: [], gemeldet: [{ team: '1', von: 's3', datum: p(12), s: 'da', grund: 'auf' }], war, spiele: [[-13, 'HC Beispiel', true, [31, 27]], [-6, 'TV Muster', false, [25, 28]], [5, 'HSC Probe', true], [12, 'Handball Platz', false], [26, 'RTV Test', true]].map(([n, gegen, heim, res], i) => ({ id: i, team: '1', datum: p(n) + 'T16:00:00', heim, gegen, liga: 'U17 Elite', halle: heim ? 'Halle Frohberg' : 'Sporthalle Platz', ...(res ? { res } : {}) })), tp: { ferien: [], aus: [{ team: '1', datum: wt(1), von: '19:30', text: 'Die Halle ist besetzt.' }], aend: [{ team: '1', datum: wt(5), alt: '19:00', von: '18:00', bis: '19:30', ort: 'Halle Obstgarten', text: '' }], teile: [{ team: '1', tag: 'Mo', von: '19:30', teile: [{ von: '19:30', w: 'Kraft' }, { von: '20:30', w: 'Halle' }] }] },
     kraft: { titel: 'Beispielplan Winter', eigen: false, bis: p(70), hinweis: 'Vorher 10 Minuten aufwärmen.', einheiten: [{ name: 'Montag', ueb: [{ u: 'Kniebeuge', s: '3', w: '8', g: 'leicht', p: '2 Min.', h: 'Rücken gerade, Fersen am Boden' }, { u: 'Liegestütz', s: '3', w: '12', p: '1 Min.' }] }, { name: 'Mittwoch', ueb: [{ u: 'Klimmzug', s: '3', w: '6', p: '2 Min.', h: 'Mit Band, wenn nötig' }, { u: 'Unterarmstütz', s: '3', w: '40 Sek.', p: '1 Min.' }] }] },
+    kraftwerte: [[-23, 40, 8], [-16, 42.5, 8], [-9, 42.5, 10], [-2, 45, 8]].map(([n, g, w]) => ({ datum: p(n), w: [{ u: 'Kniebeuge', e: 'Wdh.', s: [{ g, w }, { g, w }, { g, w: w - 1 }] }, { u: 'Liegestütz', e: 'Wdh.', s: [{ g: null, w: 12 }, { g: null, w: 10 }, { g: null, w: 9 }] }] })),
     ziele: [{ bereich: 'Technik', ziel: 'Sprungwurf aus dem Rückraum verbessern', weg: 'Zweimal pro Woche 20 Würfe nach dem Training', messung: 'Jeder zweite Wurf im Spiel ist ein Tor', bis: p(60), stand: 'dran' }, { bereich: 'Athletik', ziel: 'Rumpfkraft aufbauen', weg: 'Kraftplan, dreimal pro Woche', bis: p(90), stand: 'offen' }, { bereich: 'Taktik', ziel: 'Nach Ballgewinn sofort nach vorne laufen', stand: 'erreicht', erreicht: p(-20) }],
     gespraeche: [{ datum: p(-40), gut: 'Einsatz und Lernwille im Training', arbeit: 'Ruhe im Abschluss', braucht: 'Kurze Rückmeldung nach jedem Spiel' }], videos: [{ id: 'a', titel: '1 gegen 1 auf der linken Seite', notiz: 'Guter erster Schritt. Achte darauf, dass du nach der Täuschung sofort zum Tor gehst.', am: new Date(Date.now() - 3 * 864e5).toISOString(), von: 'Trainer' }], infos: [{ id: 'm1', titel: 'Turnier am Samstag', text: 'Treffpunkt ist um 08.15 Uhr bei der Halle.\nNehmt beide Trikots und etwas zu essen mit.', am: new Date(Date.now() - 864e5).toISOString(), von: 'Trainer' }, { id: 'm2', titel: 'Hallenschlüssel', text: 'Die Halle ist neu ab 18.45 Uhr offen.', am: new Date(Date.now() - 9 * 864e5).toISOString(), von: 'Trainer' }] };
 }

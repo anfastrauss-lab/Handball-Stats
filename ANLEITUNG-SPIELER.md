@@ -639,6 +639,54 @@ notify pgrst, 'reload schema';
 
 Ganz abschalten: `select cron.unschedule('trainer-erinnern');`
 
+## Teil 9: Gewichte im Krafttraining (einmal)
+
+Damit tragen die Spieler auf ihrer Seite ein, was sie im Krafttraining geschafft haben. Jeder Spieler sieht und ändert nur seine eigenen Werte, Trainer sehen die ihrer Spieler, die Leitung alle. Voraussetzung sind Teil 1 und Teil 4. Im **SQL Editor** einfügen und auf **Run** klicken. Wenn du später das SQL aus `ANLEITUNG-TRAINER.md` neu ausführst, führe danach auch diesen Block wieder aus.
+
+```sql
+begin;
+-- Was die Spieler im Krafttraining geschafft haben: ein Eintrag pro Spieler und Tag. Trainer lesen es bei ihren Spielern, die Leitung bei allen.
+drop policy if exists "kraftwert lesen" on public.eintraege;
+create policy "kraftwert lesen" on public.eintraege for select to authenticated using (art = 'kraftwert' and public.mein_spieler(player_id));
+
+-- Für den angemeldeten Spieler: die eigenen Werte der letzten zwei Jahre
+create or replace function public.spieler_kraftwerte() returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare pid bigint := public.spieler_pid();
+begin
+  if pid is null then return null; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('datum', daten ->> 'datum', 'w', daten -> 'w') order by daten ->> 'datum'), '[]'::jsonb)
+    from eintraege where art = 'kraftwert' and player_id = pid and daten ->> 'datum' > (current_date - 730)::text);
+end $$;
+
+-- Eine Übung an einem Tag speichern. Ohne Sätze wird sie gelöscht. Jede Angabe wird geprüft, gespeichert wird nur beim eigenen Spieler.
+create or replace function public.spieler_kraft_ein(p_datum date, p_uebung text, p_einheit text, p_saetze jsonb) returns void language plpgsql security definer set search_path = public as $$
+declare pid bigint := public.spieler_pid(); nam text := left(btrim(coalesce(p_uebung, '')), 80); s jsonb; neu jsonb := '[]'::jsonb; g numeric; w numeric; alt eintraege; liste jsonb;
+begin
+  if pid is null then raise exception 'Kein Zugriff' using errcode = '42501'; end if;
+  if nam = '' or p_datum is null or p_datum > current_date + 1 or p_datum < current_date - 60 or coalesce(jsonb_typeof(p_saetze), '') <> 'array' then raise exception 'Diese Angabe geht nicht.' using errcode = '22023'; end if;
+  if coalesce(p_einheit, '') not in ('Wdh.', 'Sek.', 'Min.') or jsonb_array_length(p_saetze) > 12 then raise exception 'Diese Angabe geht nicht.' using errcode = '22023'; end if;
+  for s in select value from jsonb_array_elements(p_saetze) loop
+    g := case when jsonb_typeof(s -> 'g') = 'number' then round((s ->> 'g')::numeric, 2) end;
+    w := case when jsonb_typeof(s -> 'w') = 'number' then round((s ->> 'w')::numeric, 1) end;
+    if (g is null and w is null) or g < 0 or g > 500 or w < 0 or w > 999 then raise exception 'Diese Zahl geht nicht.' using errcode = '22023'; end if;
+    neu := neu || jsonb_build_array(jsonb_build_object('g', g, 'w', w));
+  end loop;
+  perform pg_advisory_xact_lock(7301, hashint8(pid));
+  select * into alt from eintraege where art = 'kraftwert' and player_id = pid and daten ->> 'datum' = p_datum::text order by erstellt_am limit 1;
+  select coalesce(jsonb_agg(x), '[]'::jsonb) into liste from jsonb_array_elements(coalesce(alt.daten -> 'w', '[]'::jsonb)) x where lower(x ->> 'u') <> lower(nam);
+  if jsonb_array_length(neu) > 0 then liste := liste || jsonb_build_array(jsonb_build_object('u', nam, 'e', p_einheit, 's', neu)); end if;
+  if jsonb_array_length(liste) > 40 then raise exception 'Zu viele Übungen an einem Tag.' using errcode = '22023'; end if;
+  if alt.id is null then
+    if jsonb_array_length(liste) > 0 then insert into eintraege (id, art, player_id, daten) values (gen_random_uuid(), 'kraftwert', pid, jsonb_build_object('datum', p_datum::text, 'w', liste)); end if;
+  elsif jsonb_array_length(liste) = 0 then delete from eintraege where id = alt.id;
+  else update eintraege set daten = jsonb_build_object('datum', p_datum::text, 'w', liste) where id = alt.id; end if;
+end $$;
+revoke execute on function public.spieler_kraftwerte(), public.spieler_kraft_ein(date, text, text, jsonb) from public, anon;
+grant execute on function public.spieler_kraftwerte(), public.spieler_kraft_ein(date, text, text, jsonb) to authenticated;
+commit;
+notify pgrst, 'reload schema';
+```
+
 ## Platz für Videos
 
 Supabase bietet gratis 1 GB Speicher und 5 GB Abruf pro Monat, für alles zusammen. Lösche alte Videos und alte Spielanalysen, wenn der Platz knapp wird. Die Videos sind nicht in der Sicherung.
