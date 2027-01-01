@@ -403,7 +403,7 @@ async function an(G: Geraet[], nachricht: unknown, tabelle: string, ttl = 86400)
 }
 // ---------- Erinnerungen für Trainer und Leitung ----------
 // Zeiten als Minuten in Schweizer Zeit, damit Sommer- und Winterzeit stimmen
-type Plan = { team: string; tag?: string; datum?: string; von: string; bis: string; ort?: string; alt?: string; normal?: unknown; plus?: unknown; trotz?: unknown; ferien?: unknown; ab?: string; fbis?: string; spiel?: number; fertig?: boolean };
+type Plan = { team: string; tag?: string; datum?: string; von: string; bis: string; ort?: string; alt?: string; normal?: unknown; plus?: unknown; trotz?: unknown; ferien?: unknown; ab?: string; fbis?: string; spiel?: number; fertig?: boolean; gegen?: string; heim?: boolean };
 type Tr = { team: string; ds: string; k: string; von: string; bis: string; ort: string; art: string };
 type Spiel = { id: number; team: string; datum: string; heim: boolean; gegen: string; halle?: string; res?: unknown };
 type Person = { email: string; teams: string[]; faellig: string[]; wahl: Record<string, unknown> };
@@ -427,14 +427,14 @@ function faelliges(p: Person, P: Plan[], DA: { team: string; datum: string; von:
   const jetzt = mi(heute, uhr), w = p.wahl, an = (k: string) => w[k] !== false, vor = (k: string, n: number) => { const x = Number(w[k]); return x >= 15 && x <= 720 ? x : n; }, O: Post[] = [];
   const namen = (w.namen || {}) as Record<string, string>, nm = (t: string) => String(namen[t] || 'Training').slice(0, 40), T = p.teams.map(String), aus = new Set<string>(), da = new Set<string>();
   for (const r of DA) { const k = r.team + '|' + r.datum + '|' + z5(r.von); da.add(k); if (r.aus) aus.add(k); }
-  const am = (ds: string) => T.flatMap((t) => trainings(P, aus, t, ds)).sort((a, b) => a.von.localeCompare(b.von)), meine = S.filter((s) => T.includes(String(s.team)) && !s.res);
+  const am = (ds: string) => T.flatMap((t) => trainings(P, aus, t, ds)).sort((a, b) => a.von.localeCompare(b.von)), EIGEN: Spiel[] = P.filter((r) => r.datum && String(r.alt)[0] === 's' && !DA.some((a) => a.aus && a.von === r.alt && String(a.team) === String(r.team))).map((r) => ({ id: Number(String(r.alt).slice(1)), team: String(r.team), datum: r.datum + 'T' + z5(r.von), heim: !!r.heim, gegen: r.gegen || '', halle: r.ort })), gg = (s: Spiel) => (s.gegen ? (s.heim ? ' gegen ' : ' bei ') + s.gegen : ''), meine = [...S, ...EIGEN].filter((s) => T.includes(String(s.team)) && !s.res);
   if (an('training')) for (const ds of [heute, plusT(heute, 1)]) for (const t of am(ds)) {
     const b = mi(ds, t.von); if (t.art === 'aus' || jetzt < b - vor('vorTraining', 120) || jetzt >= b) continue;
     O.push({ was: 'tr|' + t.team + '|' + ds + '|' + t.k + '|' + t.von + '|' + t.ort, titel: 'Training um ' + t.von + (t.art ? ' (' + t.art + ')' : ''), text: nm(t.team) + ', ' + zeit(t), bis: b });
   }
   if (an('spiel')) for (const s of meine) { // Spiele ohne Zeit stehen im Spielplan mit 00:00
     const ds = s.datum.slice(0, 10), u = s.datum.slice(11, 16), b = mi(ds, u); if (u === '00:00' || jetzt < b - vor('vorSpiel', 180) || jetzt >= b) continue;
-    O.push({ was: 'sp|' + s.team + '|' + s.id + '|' + s.datum, titel: 'Spiel um ' + u, text: nm(s.team) + (s.heim ? ' gegen ' : ' bei ') + s.gegen + (s.halle ? ', ' + s.halle : ''), bis: b });
+    O.push({ was: 'sp|' + s.team + '|' + s.id + '|' + s.datum, titel: 'Spiel um ' + u, text: nm(s.team) + gg(s) + (s.halle ? ', ' + s.halle : ''), bis: b });
   }
   if (an('geaendert') && uhr >= '18:00' && uhr < '22:00') {
     const ende = mi(heute, '23:59'), G = am(plusT(heute, 1)).filter((t) => t.art), zl = (t: Tr) => nm(t.team) + ': ' + (t.art === 'aus' ? t.von + ' fällt aus' : zeit(t) + (t.art === 'zusätzlich' ? ' (zusätzlich)' : ''));
@@ -449,7 +449,7 @@ function faelliges(p: Person, P: Plan[], DA: { team: string; datum: string; von:
     }
     for (const s of meine) { // Aufgebot: ab 18 Uhr zwei Tage vorher
       const ds = s.datum.slice(0, 10), u = s.datum.slice(11, 16), b = mi(ds, u === '00:00' ? '23:59' : u); if (jetzt < mi(plusT(ds, -2), '18:00') || jetzt >= b || P.some((r) => Number(r.spiel) === Number(s.id) && String(r.team) === String(s.team) && r.fertig)) continue;
-      O.push({ was: 'au|' + s.team + '|' + s.id, titel: 'Aufgebot noch offen', text: nm(s.team) + ', ' + tagL(ds) + (s.heim ? ' gegen ' : ' bei ') + s.gegen, bis: b });
+      O.push({ was: 'au|' + s.team + '|' + s.id, titel: 'Aufgebot noch offen', text: nm(s.team) + ', ' + tagL(ds) + gg(s), bis: b });
     }
     const n = (p.faellig || []).filter((x) => x <= heute).length; // Gespräche: einmal pro Woche, am Montag
     if (n && wt(heute) === 1 && uhr >= '08:00') O.push({ was: 'ge|' + heute, titel: n === 1 ? '1 Gespräch ist fällig' : n + ' Gespräche sind fällig', text: 'In der App unter Gespräche siehst du, mit wem.', bis: mi(heute, '23:59') });
@@ -457,10 +457,14 @@ function faelliges(p: Person, P: Plan[], DA: { team: string; datum: string; von:
   return O;
 }
 const geraete = (mail: string): Promise<Geraet[]> => chef('trainerpush?select=endpoint,email,p256dh,auth&email=eq.' + encodeURIComponent(mail));
+const kurzG = (s: unknown) => String(s || '').slice(0, 60);
 async function erinnern() {
   const [heute, lang] = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Zurich' }).split(' '), uhr = lang.slice(0, 5), jetzt = mi(heute, uhr);
   const d = await chef('rpc/erinnern_stand', 'POST', { p_ab: plusT(heute, -2) }); if (!d.personen.length) return { geschickt: 0, fehler: 0 };
   let S: Spiel[] = []; try { const r = await fetch(SEITE + 'spiele.json', { signal: AbortSignal.timeout(10000) }); if (r.ok) S = (await r.json()).spiele || []; } catch { /* ohne Spiele */ }
+  if ((d.plan as Plan[]).some((r) => String(r.alt)[0] === 's')) try { // Testspiele: Gegner dazuholen
+    const E = (await chef('eintraege?select=daten&art=eq.training&daten->>alt=like.s*&daten->>datum=gte.' + heute)) as { daten: Plan }[]; for (const r of d.plan as Plan[]) { const e = E.find((x) => x.daten.alt === r.alt && String(x.daten.team) === String(r.team)); if (e) { r.gegen = kurzG(e.daten.gegen); r.heim = !!e.daten.heim; } }
+  } catch { /* ohne Gegner */ }
   let geschickt = 0, fehler = 0;
   for (const p of d.personen as Person[]) try {
     const F = faelliges(p, d.plan, d.da, S, heute, uhr); if (!F.length) continue;
