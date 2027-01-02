@@ -687,6 +687,32 @@ commit;
 notify pgrst, 'reload schema';
 ```
 
+## Teil 10: Private Termine im Kalender (einmal)
+
+Damit können Trainer und Leitung in «Mein Kalender» private Termine eintragen. Jede Person sieht nur ihre eigenen, auch die Leitung sieht in der App keine fremden. Wer Supabase verwaltet, könnte sie dort technisch lesen. In der täglichen Sicherung sind sie nicht enthalten. Wird ein Zugang entfernt, werden auch die privaten Termine dieser Person gelöscht. Öffne in Supabase den **SQL Editor**, füge den Block ein und klicke auf **Run**.
+
+```sql
+begin;
+-- Private Termine im Kalender: jede Person liest und ändert nur ihre eigenen, auch die Leitung sieht keine fremden.
+create table if not exists public.privattermin (
+  id    uuid primary key,
+  email text not null default public.ich() references public.zugang (email) on delete cascade,
+  daten jsonb not null check (jsonb_typeof(daten) = 'object' and length(daten::text) < 6000),
+  am    timestamptz not null default now()
+);
+create index if not exists privattermin_email on public.privattermin (email);
+alter table public.privattermin enable row level security;
+revoke all on public.privattermin from anon, authenticated;
+grant select, delete on public.privattermin to authenticated;
+grant insert (id, daten), update (id, daten) on public.privattermin to authenticated;
+drop policy if exists "nur eigene Termine" on public.privattermin;
+create policy "nur eigene Termine" on public.privattermin for all to authenticated
+  using (email = public.ich() and public.ist_person() and not public.ist_sicherung())
+  with check (email = public.ich() and public.ist_person() and not public.ist_sicherung());
+commit;
+notify pgrst, 'reload schema';
+```
+
 ## Platz für Videos
 
 Supabase bietet gratis 1 GB Speicher und 5 GB Abruf pro Monat, für alles zusammen. Lösche alte Videos und alte Spielanalysen, wenn der Platz knapp wird. Die Videos sind nicht in der Sicherung.

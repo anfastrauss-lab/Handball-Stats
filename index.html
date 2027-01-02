@@ -727,6 +727,11 @@ body.vorrat #zsSub, body.vorrat #zsAddBtn, body.vorrat #zsAdd, body.vorrat #zsEx
 #viewStaefa[data-sub="training"] #blBox, #viewStaefa[data-sub="belastung"] #trBody { display: none; }
 .katabs { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: space-between; margin: 0 0 14px; } .kabrett { position: relative; max-width: 660px; margin: 0 auto 12px; border-radius: 16px; overflow: hidden; } .kabrett svg { display: block; width: 100%; height: auto; } .kabrett .fb { fill: #24588F; } .kabrett .fr { fill: #C56F35; } .kabrett .fl { fill: none; stroke: #fff; stroke-width: 3; } .kabrett .ge { stroke-dasharray: 13 11; } .kabrett .ft { fill: none; stroke: #fff; stroke-width: 6; }
 .kabp { position: absolute; transform: translate(-50%, -50%); display: grid; gap: 3px; border: 0; background: none; padding: 4px; cursor: pointer; } .kabp span, .kabtw span { background: var(--surface); color: var(--ink); border-radius: 8px; padding: 3px 10px; font-size: clamp(11.5px, 2.9vw, 15px); font-weight: 600; text-align: center; white-space: nowrap; } .kabp span { box-shadow: 0 1px 4px rgba(0, 0, 0, .3); } .kabp .weg, .kabtw .weg { opacity: .6; text-decoration: line-through; } .kabp[aria-expanded="true"] span, .kabtw[aria-expanded="true"] span { outline: 3px solid var(--signal); } .kabtw { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; max-width: 660px; margin: 0 auto 14px; border: 0; background: none; cursor: pointer; width: 100%; } .kabtw span { background: var(--surface-2); }
+.kalkopf { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; } .kalnav { display: flex; align-items: center; gap: 6px; flex: 1; } .kalnav h2 { margin: 0; min-width: 172px; text-align: center; font-size: 20px; } .kalwahl { margin: 0 0 12px; } .kalwahl summary { cursor: pointer; padding: 6px 0; } .kalteams { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; } .kaltag { margin: 20px 0 8px; font-size: 18px; }
+#zsKal { --kalp: #CFE3F3; --kalpi: #12324D; } :root[data-theme="dark"] #zsKal { --kalp: #24506B; --kalpi: #E4F1FA; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #zsKal { --kalp: #24506B; --kalpi: #E4F1FA; } }
+#kalForm { margin: 0 0 16px; } .kalg, .kalwt { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; } .kalwt { grid-column: 1 / -1; color: var(--ink-2); font-size: 13px; font-weight: 600; } .kalwt span { padding: 0 8px; } .kald { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; min-height: 104px; padding: 6px; border: 0; border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; } .kald > b { align-self: flex-start; min-width: 26px; height: 26px; line-height: 26px; padding: 0 4px; border-radius: 13px; text-align: center; font-size: 14px; } .kald.fremd { background: none; } .kald.fremd > b { color: var(--ink-2); font-weight: 400; } .kald.heute > b { background: #FFDC1C; color: #161616; } .kald[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); } .kald small { font-size: 12px; color: var(--ink-2); padding: 0 6px; }
+.kalc { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 2px 6px; border-radius: 6px; font-size: 12.5px; } .kalc i { font-style: normal; font-weight: 600; } .kalc.t { background: var(--surface-2); } .kalc.s { background: #FFDC1C; color: #161616; } .kalc.p { background: var(--kalp); color: var(--kalpi); } .kalaus { text-decoration: line-through; } .kalaus small { text-decoration: none; display: inline-block; } .kalpt { display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--ink-2); } .kalpt.s { background: #FFDC1C; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); } .kalpt.p { background: var(--kalp); border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--kalpi); } .kalleg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; } .kalleg span { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 860px) { .kalnav { flex: 1 0 100%; } .kalnav h2 { flex: 1; min-width: 0; font-size: 18px; } .kalkopf > .seg { flex: 1; } .kalg, .kalwt { gap: 3px; } .kalwt span { padding: 0; text-align: center; } .kald { flex-direction: row; flex-wrap: wrap; align-content: flex-start; justify-content: center; min-height: 56px; padding: 4px 2px; } .kald > b { align-self: auto; flex: 0 0 auto; margin: 0 20%; } .kalc { flex: none; width: 9px; height: 9px; padding: 0; border-radius: 50%; font-size: 0; } .kalc.t { background: var(--ink-2); } .kalc.s { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); } .kalc.p { border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--kalpi); } .kalc.kalaus { opacity: .35; } .kald small { display: none; } }
 </style>
 </head>
 <body>
@@ -1017,7 +1022,7 @@ body.vorrat #zsSub, body.vorrat #zsAddBtn, body.vorrat #zsAdd, body.vorrat #zsEx
       <div id="zsAnw" hidden></div>
       <div id="zsKader" hidden></div>
       <div id="zsZug" hidden></div>
-      <div id="zsKr" hidden></div><div id="zsGg" hidden></div><div id="zsKon" hidden></div>
+      <div id="zsKal" hidden></div><div id="zsKr" hidden></div><div id="zsGg" hidden></div><div id="zsKon" hidden></div>
       <div id="zsInf" hidden></div>
       <div id="zsSa" hidden></div>
       <div id="zsUeb">
@@ -4673,7 +4678,7 @@ async function loadAppConfig() {
   } catch (e) { /* kein Netz: gespeicherte Adresse behalten */ }
 }
 function zsLogout(abgelaufen) {
-  if (!abgelaufen) erWeg(); exReset(); smOff(); vorratWeg(); state.zs.vorrat = false; state.zs.ohneNetz = false; // Merkliste wieder aus diesem Browser
+  if (!abgelaufen) erWeg(); exReset(); state.kal = kalLeer(); $('#zsKal').innerHTML = ''; smOff(); vorratWeg(); state.zs.vorrat = false; state.zs.ohneNetz = false; // Merkliste wieder aus diesem Browser
   const neu = lsGet('scouting.sb', null), alt = state.zs.session; state.zs.session = null; if (!abgelaufen || !neu || !alt || neu.refresh_token === alt.refresh_token) lsSet('scouting.sb', null); state.ws.loaded = false; if (state.view === 'wurf') wsLoad(); state.zs.me = null; zgSetze(null); state.zs.zgl = null; state.zs.akten = {}; state.zs.tests = []; state.zs.loaded = false; state.zs.open = null; zsStopPoll();
   $('#akteDrawer').hidden = true; if (!abgelaufen || state.view === 'staefa') { renderStaefa(); if (abgelaufen) { $('#zsLoginMsg').className = 'msg err'; $('#zsLoginMsg').textContent = 'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.'; } }
 }
@@ -5597,7 +5602,7 @@ $('#copyTable').onclick = async () => {
 /* ---------- Einführung für neue Nutzer ----------
    Erscheint einmal, sobald Daten geladen sind (gemerkt im Browser), und jederzeit über den Knopf «?» oben. */
 // v = Reiter, der für den Schritt aufgeht; neu = zeigen wir einmal auch denen, die die Einführung schon kennen
-const TOUR_NEU = 14, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
+const TOUR_NEU = 15, tourSub = (s) => () => { state.zsub = s; if (state.view === 'staefa' && !$('#zsMain').hidden && state.zs.loaded) renderZsSub(); };
 const TOUR = [
   { neu: 10, v: 'start', sel: () => '.tabs', t: 'Das neue Menü', x: 'Die Website hat jetzt fünf Bereiche. «Übersicht» zeigt, was ansteht. Unter «Teams» findest du alles zu deinen Spielern, unter «Spiele» die Vorbereitung und Auswertung. Es ist nichts weggefallen, die Bereiche liegen nur geordnet auf Kacheln.' },
   { neu: 1, sel: () => '#askForm', t: 'Suche per Satz', x: 'Schreib einfach, wen du suchst, zum Beispiel «Linkshänder ab Jahrgang 2009, maximal 40 km entfernt». Die Filter stellen sich dann von selbst ein.' },
@@ -5621,6 +5626,7 @@ const TOUR = [
   { neu: 11, v: 'staefa', pre: tourSub('infos'), sel: () => '#zsTitel', t: 'Mitteilungen und Dokumente', x: 'Schreib eine Mitteilung an ein oder mehrere Teams. Spieler mit Zugang sehen sie auf ihrer Seite und bekommen auf Wunsch eine Nachricht aufs Handy. Eltern schickst du sie per E-Mail. Darunter legst du Dokumente ab, zum Beispiel ein Reglement oder den Lagerbrief.' },
   { neu: 12, v: 'mehr', sel: () => (erHTML() ? '#erBox' : '[data-mn="mehr"]'), t: 'Erinnerungen aufs Handy', x: 'Unter «Mehr» schaltest du Erinnerungen ein: vor Trainings und Spielen, bei geänderten Zeiten und Orten und wenn etwas offen ist. Du wählst, was du bekommst und wie lange vorher.' },
   { neu: 13, v: 'staefa', pre: tourSub('anwesend'), sel: () => '#zsAnw .anmehr', t: 'Testspiele eintragen', x: 'Mit «Training oder Spiel hinzufügen» trägst du auch Testspiele ein. Danach machst du das Aufgebot wie bei jedem anderen Spiel, und die Spieler sehen es auf ihrer Seite.' },
+  { neu: 15, v: 'staefa', pre: tourSub('kalender'), sel: () => (zsMode() === 'demo' || zsMode() === 'verbunden' ? '.kalkopf' : '#zsTitel'), t: 'Mein Kalender', x: 'Hier siehst du Trainings und Spiele der Teams, die du auswählst. Dazu trägst du private Termine ein, die nur du siehst. Du findest den Kalender in der Übersicht und unter «Mehr».' },
   { neu: 14, v: 'staefa', pre: tourSub('kraft'), sel: () => '#zsKr .card', t: 'Gewichte der Spieler', x: 'Spieler tragen auf ihrer Seite beim Kraftplan ein, wie viel sie geschafft haben. Du siehst hier ihren Fortschritt bei jeder Übung.' },
   { neu: 7, v: 'staefa', pre: tourSub('analyse'), sel: () => '#zsTitel', t: 'Spielanalyse', x: 'Öffne ein Spiel, schau dir die Szenen als kurze Filme an und beantworte zu jeder eine Frage. Daraus entsteht der Bericht. Du siehst nur die Spiele deiner eigenen Teams.' },
   { neu: 2, v: 'merk', sel: () => '#prBox', t: 'Probetraining', x: 'Nach der Anmeldung begleitest du hier Spieler vom ersten Interesse bis zum Entscheid. Wählst du ein Team, schlägt die Website seine nächsten Trainings vor. Bei einer Zusage legt sie direkt die Akte an.' },
@@ -6363,8 +6369,8 @@ state.zsub = lsGet('scouting.zsub', 'uebersicht');
 function renderZsSub() {
   const s = zsJetzt(); hashSave(); if (!state.ex.loaded && !state.ex.loading) { state.ex.loading = true; exLoad().finally(() => { state.ex.loading = false; }); }
   document.querySelectorAll('#zsSub [data-zsub]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.zsub === s));
-  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training' && s !== 'belastung'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsZug').hidden = s !== 'zugang'; $('#zsKr').hidden = s !== 'kraft'; $('#zsGg').hidden = s !== 'gespraeche'; $('#zsKon').hidden = s !== 'kontakte'; $('#zsInf').hidden = s !== 'infos'; $('#zsSa').hidden = s !== 'analyse'; mnMark(); miPunkt(); ggPunkt(); $('#zsBody').classList.toggle('inzug', ['zugang', 'kontakte', 'infos', 'analyse', 'gespraeche', 'kraft', 'belastung', 'training'].includes(s)); $('#zsTiles').hidden = s !== 'uebersicht'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
-  if (s === 'anwesend') renderAnw(); else if (s === 'training' || s === 'belastung') renderTrain(); else if (s === 'kader') renderKader(); else if (s === 'zugang') renderZugang(); else if (s === 'kraft') renderKraft(); else if (s === 'gespraeche') renderGespraeche(); else if (s === 'kontakte') renderKontakte(); else if (s === 'infos') renderInfos(); else if (s === 'analyse') renderSa();
+  $('#zsUeb').hidden = s !== 'uebersicht'; $('#zsTrain').hidden = s !== 'training' && s !== 'belastung'; $('#zsKader').hidden = s !== 'kader'; $('#zsAnw').hidden = s !== 'anwesend'; $('#zsZug').hidden = s !== 'zugang'; $('#zsKr').hidden = s !== 'kraft'; $('#zsKal').hidden = s !== 'kalender'; $('#zsGg').hidden = s !== 'gespraeche'; $('#zsKon').hidden = s !== 'kontakte'; $('#zsInf').hidden = s !== 'infos'; $('#zsSa').hidden = s !== 'analyse'; mnMark(); miPunkt(); ggPunkt(); $('#zsBody').classList.toggle('inzug', ['zugang', 'kontakte', 'infos', 'analyse', 'gespraeche', 'kraft', 'belastung', 'training', 'kalender'].includes(s)); $('#zsTiles').hidden = s !== 'uebersicht'; $('#zsExNote').innerHTML = s === 'uebersicht' ? '' : exNote();
+  if (s === 'anwesend') renderAnw(); else if (s === 'training' || s === 'belastung') renderTrain(); else if (s === 'kader') renderKader(); else if (s === 'zugang') renderZugang(); else if (s === 'kraft') renderKraft(); else if (s === 'kalender') renderKal(); else if (s === 'gespraeche') renderGespraeche(); else if (s === 'kontakte') renderKontakte(); else if (s === 'infos') renderInfos(); else if (s === 'analyse') renderSa();
 }
 $('#zsSub').addEventListener('click', (e) => { const b = e.target.closest('[data-zsub]'); if (b) { state.zsub = b.dataset.zsub; lsSet('scouting.zsub', state.zsub); renderZsSub(); } });
 
@@ -7349,7 +7355,7 @@ function netzWieder() { if (state.demo || zsMode() !== 'verbunden') return; exFl
 window.addEventListener('online', netzWieder); window.addEventListener('offline', () => { if (state.view === 'start') renderStart(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) netzWieder(); });
 // Als App behält das Handy die alte Seite länger. Beim Öffnen und Zurückkommen nachsehen, ob es eine neuere gibt. Mitten in der Arbeit erscheint nur ein Hinweis.
-const fsBeschaeftigt = () => { const a = document.activeElement; return !!(state.demo || (state.open && (state.open.id == null || !document.body.classList.contains('docked'))) || state.zs.open || state.zs.rm || state.sz.zettel || state.an.form || (state.view === 'staefa' && state.zsub === 'analyse') || document.body.classList.contains('wslive') || (state.tour != null && state.tour >= 0) || document.querySelector('[data-dirty]') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || [...document.querySelectorAll('input[type=password]')].some((i) => i.value)); };
+const fsBeschaeftigt = () => { const a = document.activeElement; return !!(state.demo || (state.open && (state.open.id == null || !document.body.classList.contains('docked'))) || state.zs.open || state.zs.rm || state.sz.zettel || state.an.form || state.kal.f || (state.view === 'staefa' && state.zsub === 'analyse') || document.body.classList.contains('wslive') || (state.tour != null && state.tour >= 0) || document.querySelector('[data-dirty]') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || [...document.querySelectorAll('input[type=password]')].some((i) => i.value)); };
 async function fsPruefen() {
   if (navigator.onLine === false || !/^http/.test(location.protocol)) return;
   try {
@@ -8072,11 +8078,114 @@ $('#zsKr').addEventListener('submit', async (e) => {
 function krPlan(pid) { const r = krFuer(pid), z = !r ? 'Noch kein Plan.' : (r.player_id == null ? 'Plan des Teams: ' : 'Eigener Plan: ') + r.daten.titel; return '<div class="noprint"><h3 style="margin-top:22px">Krafttraining</h3>' + (r ? '<details><summary>' + esc(z) + '</summary>' + krPlanHTML(r.daten) + '</details>' : '<p class="small muted">' + z + '</p>') + '<h4 style="margin:14px 0 6px">Eingetragene Gewichte</h4>' + krFort(pid) + '<p><button class="linkbtn small" data-krgo="' + pid + '">' + (r && r.player_id != null ? 'Plan bearbeiten' : 'Eigenen Plan erstellen') + '</button></p></div>'; }
 $('#drawer').addEventListener('click', (e) => { const b = e.target.closest('[data-krgo]'); if (!b) return; const pid = b.dataset.krgo, r = krFuer(pid); closeDetail(); state.zsub = 'kraft'; lsSet('scouting.zsub', 'kraft'); setView('staefa'); krAuf(r ? r.daten : {}, 'p' + pid, r && r.player_id != null ? r.id : ''); });
 
+/* ---------- Mein Kalender: Trainings und Spiele der gewählten Teams, dazu private Termine ----------
+   Private Termine liegen in der eigenen Tabelle «privattermin» (ANLEITUNG-SPIELER.md, Teil 10), nie in «eintraege» und nie auf dem Gerät. Jede Person liest nur ihre eigenen.
+   daten: titel, datum, dbis (letzter Tag), von, bis, ort, notiz, wdh ('' | w | w2 | m | j), wbis, ohne [Daten, an denen die Serie ausfällt] */
+const kalLeer = () => ({ mail: '', L: null, fehlt: false, laedt: false, am: 0, err: '', note: '', f: null, mon: '', tag: '', sicht: lsGet('scouting.kalsicht', 'monat'), auf: false });
+state.kal = kalLeer();
+Object.assign(SB, {
+  kalAlle: async () => SB.getAll('privattermin?select=id,daten&order=id'),
+  kalPut: async (row) => sbJson(await SB.req('privattermin?on_conflict=id', { frist: true, method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: row })),
+  kalDel: async (id) => sbJson(await SB.req('privattermin?id=eq.' + encodeURIComponent(id), { frist: true, method: 'DELETE', headers: { Prefer: 'return=minimal' } })),
+});
+Object.assign(MEM, {
+  kalM: null,
+  async kalAlle() { if (!MEM.kalM) MEM.kalM = new Map([{ titel: 'Zahnarzt', datum: prPlus(1), von: '10:30', bis: '11:15', ort: 'Stäfa' }, { titel: 'Ferien', datum: prPlus(9), dbis: prPlus(12) }, { titel: 'Sitzung Nachwuchs', datum: prPlus(-5), von: '19:00', bis: '20:30', wdh: 'w2' }].map((daten) => { const id = exId(); return [id, { id, daten }]; })); return JSON.parse(JSON.stringify([...MEM.kalM.values()])); },
+  async kalPut(row) { MEM.kalM.set(row.id, JSON.parse(JSON.stringify(row))); },
+  async kalDel(id) { MEM.kalM.delete(id); },
+});
+const KAL_W = [['', 'Einmalig'], ['w', 'Jede Woche'], ['w2', 'Alle zwei Wochen'], ['m', 'Jeden Monat'], ['j', 'Jedes Jahr']];
+const kalFehler = (e) => (istNetz(e) ? 'Nicht gespeichert: kein Netz. Versuch es nochmals, sobald du Netz hast.' : e.status === 403 ? 'Nicht gespeichert: Dafür hast du keinen Zugriff.' : 'Nicht gespeichert. Versuch es nochmals.');
+// Gewählte Teams, pro Person auf diesem Gerät. Ohne Wahl: Trainer ihre Teams, Leitung die Teams aus den Erinnerungen.
+function kalTeams() { const T = zgTeams(data()), w = lsGet('scouting.kalteams', null); return w && w.mail === exMail() ? T.filter((t) => w.t.includes(String(t.id))) : erTeams(); }
+async function kalHol() {
+  const k = state.kal, mail = exMail(); if (k.laedt === mail || state.zs.vorrat) return; k.laedt = mail; k.am = Date.now();
+  try { const L = await zsStore().kalAlle(); if (exMail() !== mail || state.kal !== k) return; k.L = L; k.fehlt = false; k.err = ''; }
+  catch (e) { if (state.kal !== k) return; if (e.status === 404) k.fehlt = true; else k.err = 'Deine privaten Termine konnten nicht geladen werden.' + (istNetz(e) ? ' Prüf die Verbindung.' : ''); }
+  finally { k.laedt = false; } kalZeig();
+}
+const kalZeig = () => { if (state.view === 'staefa' && zsJetzt() === 'kalender') renderKal(); };
+// Beginnt der Termin an diesem Tag? Serien zählen ab dem ersten Datum.
+function kalStart(o, ds) {
+  if (ds < o.datum || (o.ohne || []).includes(ds)) return false; if (ds === o.datum) return true; if (!o.wdh || (o.wbis && ds > o.wbis)) return false;
+  return o.wdh === 'm' ? ds.slice(8) === o.datum.slice(8) : o.wdh === 'j' ? ds.slice(5) === o.datum.slice(5) : ggAbst(o.datum, ds) % (o.wdh === 'w2' ? 14 : 7) === 0;
+}
+function kalAm(o, ds) { const n = o.dbis ? Math.min(60, ggAbst(o.datum, o.dbis)) : 0; for (let i = 0; i <= n; i++) { const s = i ? ggPlus(ds, -i) : ds; if (s < o.datum) break; if (kalStart(o, s)) return { start: s, i, n }; } return null; }
+function kalTag(x, T, ds) {
+  const L = [];
+  for (const t of T) {
+    for (const s of anTrainings(x, t.id, ds)) { const b = x.B.get(anKey(s)), aus = s.frei ? s.frei.titel || 'Ferien' : (b && b.daten.aus) || s.aus ? 'fällt aus' : ''; L.push({ art: 't', zeit: s.zv, bis: s.bis || '', titel: t.label, lang: 'Training ' + t.label, x: [(s.teile || []).map((y) => y.w).join(', dann '), s.ort, s.anders ? 'geändert' : s.plus ? 'zusätzlich' : ''], aus, geh: 'an:' + anKey(s) }); }
+    for (const s of anSpiele(x, t.id, ds)) L.push({ art: 's', zeit: s.zv === '00:00' ? '' : s.zv, bis: s.bis || '', titel: (s.spiel.heim ? 'gegen ' : 'bei ') + s.spiel.gegen, lang: t.label + ' ' + (s.spiel.heim ? 'gegen ' : 'bei ') + s.spiel.gegen, x: ['Spiel', s.ort, s.spiel.res ? s.spiel.res.join(':') : s.zv === '00:00' ? 'Zeit noch offen' : ''], aus: s.aus ? 'fällt aus' : '', geh: 'an:' + anKey(s) });
+  }
+  for (const r of state.kal.L || []) { const o = r.daten, a = kalAm(o, ds); if (a) L.push({ art: 'p', zeit: a.i ? '' : o.von || '', bis: a.n && a.i < a.n ? '' : o.bis || '', titel: o.titel, lang: o.titel, x: ['Privat', o.ort, a.n ? 'Tag ' + (a.i + 1) + ' von ' + (a.n + 1) : '', o.wdh ? (KAL_W.find(([w]) => w === o.wdh) || [])[1] : ''], notiz: o.notiz || '', aus: '', id: r.id + '|' + a.start }); }
+  return L.sort((a, b) => a.zeit.localeCompare(b.zeit) || a.titel.localeCompare(b.titel, 'de'));
+}
+function kalZeile(p) {
+  const in2 = '<b class="zll">' + esc(p.zeit || 'Ganzer Tag') + '</b><i class="kalpt ' + p.art + '" aria-hidden="true"></i><span' + (p.aus ? ' class="kalaus"' : '') + '><b>' + esc(p.lang) + '</b><small>' + esc([p.aus, p.bis ? 'bis ' + p.bis : '', ...p.x].filter(Boolean).join(' · ')) + '</small>' + (p.notiz ? '<small>' + esc(p.notiz) + '</small>' : '') + '</span><i aria-hidden="true">›</i></button>';
+  return '<button class="zlr" ' + (p.id ? 'data-kalt="' + esc(p.id) + '"' : 'data-geh="' + esc(p.geh) + '"') + '>' + in2;
+}
+function kalForm() {
+  const f = state.kal.f, r = f.id ? (state.kal.L || []).find((q) => q.id === f.id) : null, o = r ? r.daten : { datum: f.start }, feld = (n, l, typ, w, x, weit) => '<div class="field' + (weit ? ' weit' : '') + '"><label for="kal_' + n + '">' + l + '</label><input id="kal_' + n + '" name="' + n + '" type="' + typ + '" value="' + esc(w || '') + '" ' + (x || '') + '></div>';
+  return '<form class="card anform" id="kalForm"><h3 style="margin:0 0 12px">' + (r ? 'Termin ändern' : 'Privater Termin') + '</h3><div class="talfilters">' + feld('titel', 'Was', 'text', o.titel, 'required maxlength="80" autocomplete="off"', true) + feld('datum', 'Datum', 'date', o.datum, 'required min="2020-01-01" max="2100-12-31"') + feld('von', 'Von (leer = ganzer Tag)', 'time', o.von) + feld('bis', 'Bis (freiwillig)', 'time', o.bis) + feld('ort', 'Ort (freiwillig)', 'text', o.ort, 'maxlength="80" autocomplete="off"', true) +
+    '<div class="field"><label for="kal_wdh">Wiederholen</label><select id="kal_wdh" name="wdh">' + opts(KAL_W, o.wdh) + '</select></div><div class="field" id="kalWb"' + (o.wdh ? '' : ' hidden') + '><label for="kal_wbis">Wiederholen bis (leer = ohne Ende)</label><input id="kal_wbis" name="wbis" type="date" value="' + esc(o.wbis || '') + '"></div>' + feld('dbis', 'Letzter Tag, falls mehrere Tage', 'date', o.dbis) + feld('notiz', 'Notiz (freiwillig)', 'text', o.notiz, 'maxlength="300" autocomplete="off"', true) +
+    '</div><div class="row"><button class="btn" type="submit">Speichern</button><button class="btn secondary" type="button" data-kalzu>Abbrechen</button>' + (r ? (o.wdh ? '<button class="btn secondary" type="button" data-kalohne>Nur ' + esc(anTag(f.start)) + ' löschen</button>' : '') + '<button class="btn secondary" type="button" data-kalweg>' + (o.wdh ? 'Ganze Serie löschen' : 'Löschen') + '</button>' : '') + '<span class="msg" role="alert"></span></div><p class="small muted" style="margin:12px 0 0">' + (r && o.wdh ? 'Änderungen gelten für die ganze Serie. ' : '') + 'Nur du siehst diesen Termin in der App.</p></form>';
+}
+function renderKal() {
+  const box = $('#zsKal'), d = data(), heute = isoTag(refNow()); if (!box) return; if (state.kal.mail !== exMail()) { state.kal = { ...kalLeer(), mail: exMail() }; box.innerHTML = ''; }
+  const k = state.kal; if (!k.tag) { k.tag = heute; k.mon = heute.slice(0, 7); } if (Date.now() - k.am > 6e4 && !k.f) kalHol();
+  if (!$('#kalB')) box.innerHTML = '<div id="kalF"></div><div id="kalB"></div>';
+  const fk = k.f ? k.f.id + '|' + k.f.start : ''; if ($('#kalF').dataset.k !== fk) { $('#kalF').dataset.k = fk; $('#kalF').innerHTML = k.f ? kalForm() : ''; } // angefangene Eingaben bleiben beim Neuzeichnen stehen
+  const alle = zgTeams(d), T = kalTeams(), x = anCtx(d), erst = k.mon + '-01', von = ggPlus(erst, -((new Date(erst + 'T12:00:00').getDay() + 6) % 7)), letzt = ggPlus(ggPlus(erst, 31).slice(0, 7) + '-01', -1), Z = (ds) => kalTag(x, T, ds), darf = !k.fehlt && !state.zs.vorrat && !!k.L;
+  const hin = state.zs.vorrat ? 'Ohne Netz siehst du hier nur Trainings und Spiele. Private Termine sind auf diesem Gerät nicht gespeichert.' : k.fehlt ? 'Trainings und Spiele sind da. Für private Termine fehlt noch die einmalige Einrichtung im Speicher.' : k.err;
+  const kopf = '<div class="kalkopf"><div class="kalnav"><button class="btn secondary" data-kalm="-1" aria-label="Monat zurück">‹</button><h2 aria-live="polite">' + esc(new Date(erst + 'T12:00:00').toLocaleDateString('de-CH', { month: 'long', year: 'numeric' })) + '</h2><button class="btn secondary" data-kalm="1" aria-label="Monat vor">›</button><button class="btn secondary" data-kalm="0">Heute</button></div><div class="seg" role="group" aria-label="Ansicht">' + [['monat', 'Monat'], ['liste', 'Liste']].map(([v, l]) => '<button data-kals="' + v + '" aria-pressed="' + (k.sicht === v) + '">' + l + '</button>').join('') + '</div><button class="btn" data-kalneu' + (darf ? '' : ' disabled') + '>Termin hinzufügen</button></div>';
+  const wahl = '<details class="kalwahl"' + (k.auf || !T.length ? ' open' : '') + '><summary>Teams: <b>' + esc(T.length ? T.map((t) => t.label).join(', ') : 'noch keines gewählt') + '</b></summary><div class="kalteams" role="group" aria-label="Teams im Kalender">' + alle.map((t) => { const an = T.includes(t); return '<button class="chipbtn' + (an ? ' on' : '') + '" data-kalteam="' + esc(t.id) + '" aria-pressed="' + an + '">' + esc(t.label) + '</button>'; }).join('') + '</div></details>';
+  let h = kopf + (hin ? '<div class="notice" style="margin:0 0 12px">' + esc(hin) + '</div>' : '') + (k.note ? '<p class="msg ok" role="status" style="margin:0 0 10px">' + esc(k.note) + '</p>' : '') + (alle.length ? wahl : '');
+  if (k.sicht === 'liste') {
+    let n = ''; for (let ds = erst === heute.slice(0, 7) + '-01' ? heute : erst; ds <= letzt; ds = ggPlus(ds, 1)) { const L = Z(ds); if (L.length) n += '<h3 class="kaltag">' + esc((ds === heute ? 'Heute, ' : '') + anTag(ds, true)) + '</h3>' + zlBox(L.map(kalZeile)); }
+    h += n || '<div class="card"><p style="margin:0">In diesem Monat steht nichts mehr an.</p></div>';
+  } else {
+    const W = []; for (let i = 0; i < 42; i++) { const ds = ggPlus(von, i); if (i % 7 === 0 && ds > letzt) break; W.push([ds, Z(ds)]); }
+    h += '<div class="kalg"><div class="kalwt" aria-hidden="true">' + TAGE.map((t) => '<span>' + t + '</span>').join('') + '</div>' + W.map(([ds, L]) => '<button class="kald' + (ds.slice(0, 7) === k.mon ? '' : ' fremd') + (ds === heute ? ' heute' : '') + '" data-kald="' + ds + '" aria-pressed="' + (ds === k.tag) + '" aria-label="' + esc(anTag(ds, true) + (L.length ? ': ' + L.map((p) => (p.zeit ? p.zeit + ' ' : '') + p.lang + (p.aus ? ' (' + p.aus + ')' : '')).join(', ') : ': nichts eingetragen')) + '"><b>' + Number(ds.slice(8)) + '</b>' + L.slice(0, L.length > 4 ? 3 : 4).map((p) => '<span class="kalc ' + p.art + (p.aus ? ' kalaus' : '') + '">' + (p.zeit ? '<i>' + esc(p.zeit) + '</i> ' : '') + esc(p.titel) + '</span>').join('') + (L.length > 4 ? '<small>+ ' + (L.length - 3) + ' weitere</small>' : '') + '</button>').join('') + '</div><p class="kalleg small muted"><span><i class="kalpt t"></i>Training</span><span><i class="kalpt s"></i>Spiel</span><span><i class="kalpt p"></i>Privat</span></p>';
+    const L = Z(k.tag); h += '<h3 class="kaltag" id="kalTag">' + esc((k.tag === heute ? 'Heute, ' : '') + anTag(k.tag, true)) + '</h3>' + (L.length ? zlBox(L.map(kalZeile)) : '<div class="card"><p style="margin:0">An diesem Tag steht nichts an.</p></div>');
+  }
+  $('#kalB').innerHTML = h;
+}
+function kalAuf(id, start) { const k = state.kal; k.note = ''; k.f = { id, start }; renderKal(); const e = $('#kal_titel'); $('#kalF').scrollIntoView({ block: 'center', behavior: 'instant' }); if (e && !id) e.focus({ preventScroll: true }); }
+async function kalTun(tun, note, feld) { // erst speichern, dann schliessen: bei einem Fehler bleibt die Eingabe stehen
+  const k = state.kal, f = $('#kalForm'); if (k.busy) return; k.busy = true; f.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  try { await tun(); if (state.kal !== k) return; k.f = null; k.note = note; if (feld) { k.tag = feld; k.mon = feld.slice(0, 7); } renderKal(); const b = $('#zsKal [data-kalneu]'); if (b) b.focus({ preventScroll: true }); $('#zsKal').scrollIntoView({ block: 'nearest', behavior: 'instant' }); }
+  catch (e) { if (document.contains(f)) { f.querySelectorAll('button').forEach((b) => { b.disabled = false; }); trFehler(f, kalFehler(e)); } } finally { k.busy = false; }
+}
+const kalSetz = async (row) => { const k = state.kal; await zsStore().kalPut(row); k.L = [...(k.L || []).filter((r) => r.id !== row.id), row]; };
+$('#zsKal').addEventListener('click', (e) => {
+  const c = (q) => e.target.closest(q), k = state.kal; let b; const neu = (q) => { k.note = ''; renderKal(); const n = q && $('#zsKal ' + q); if (n) n.focus({ preventScroll: true }); };
+  if ((b = c('[data-kalm]'))) { const n = Number(b.dataset.kalm), h = isoTag(refNow()); k.mon = n ? ggPlus(k.mon + '-15', n * 30).slice(0, 7) : h.slice(0, 7); k.tag = k.mon === h.slice(0, 7) ? h : k.mon + '-01'; return neu('[data-kalm="' + n + '"]'); }
+  if ((b = c('[data-kals]'))) { k.sicht = b.dataset.kals; lsSet('scouting.kalsicht', k.sicht); return neu('[data-kals="' + k.sicht + '"]'); }
+  if ((b = c('[data-kald]'))) { k.tag = b.dataset.kald; if (k.f && !k.f.id && $('#kal_datum')) $('#kal_datum').value = k.tag; neu('[data-kald="' + k.tag + '"]'); if (matchMedia('(max-width: 860px)').matches) $('#kalTag').scrollIntoView({ block: 'nearest', behavior: 'instant' }); return; }
+  if ((b = c('[data-kalteam]'))) { const id = b.dataset.kalteam, W = new Set(kalTeams().map((t) => String(t.id))); if (!W.delete(id)) W.add(id); lsSet('scouting.kalteams', { mail: exMail(), t: [...W] }); k.auf = true; return neu('[data-kalteam="' + id + '"]'); }
+  if (c('[data-kalneu]')) return kalAuf('', k.sicht === 'liste' ? (k.mon === isoTag(refNow()).slice(0, 7) ? isoTag(refNow()) : k.mon + '-01') : k.tag);
+  if ((b = c('[data-kalt]'))) return state.zs.vorrat ? undefined : kalAuf(...b.dataset.kalt.split('|'));
+  if (c('[data-kalzu]')) { k.f = null; return neu('[data-kalneu]'); }
+  const r = k.f && k.f.id && (k.L || []).find((q) => q.id === k.f.id); if (!r) return;
+  if (c('[data-kalohne]')) { const s = k.f.start; return kalTun(() => kalSetz({ id: r.id, daten: { ...r.daten, ohne: [...new Set([...(r.daten.ohne || []), s])].sort().slice(-300) } }), 'Der Termin vom ' + anTag(s) + ' ist gelöscht.'); }
+  if ((b = c('[data-kalweg]')) && exArm(b)) return kalTun(async () => { await zsStore().kalDel(r.id); k.L = k.L.filter((q) => q.id !== r.id); }, 'Gelöscht.');
+});
+$('#zsKal').addEventListener('toggle', (e) => { if (e.target.matches('.kalwahl') && e.target.isConnected) state.kal.auf = e.target.open; }, true);
+$('#zsKal').addEventListener('input', (e) => { const f = e.target.closest('#kalForm'); if (!f) return; f.dataset.dirty = '1'; if (e.target.name === 'wdh') $('#kalWb').hidden = !e.target.value; });
+$('#zsKal').addEventListener('submit', (e) => {
+  e.preventDefault(); const f = e.target, k = state.kal, v = (n) => String(f.elements[n].value).trim(), o = { titel: v('titel'), datum: v('datum') }, r = k.f.id && (k.L || []).find((q) => q.id === k.f.id), nein = (t) => trFehler(f, t);
+  for (const n of ['von', 'bis', 'ort', 'notiz', 'wdh']) if (v(n)) o[n] = v(n); if (o.wdh && v('wbis')) o.wbis = v('wbis'); if (v('dbis') && v('dbis') !== o.datum) o.dbis = v('dbis');
+  if (!o.titel) return nein('Trag ein, was ansteht.'); if (o.bis && !o.von) return nein('Trag auch ein, wann der Termin beginnt.'); if (o.bis && !o.dbis && o.bis <= o.von) return nein('«Bis» muss nach «Von» liegen.');
+  if (o.dbis && o.dbis < o.datum) return nein('Der letzte Tag liegt vor dem Datum.'); if (o.dbis && ggAbst(o.datum, o.dbis) > 60) return nein('Ein Termin kann höchstens zwei Monate dauern.'); if (o.dbis && o.wdh && ggAbst(o.datum, o.dbis) > 6) return nein('Ein Termin, der sich wiederholt, kann höchstens eine Woche dauern.'); if (o.wbis && o.wbis < o.datum) return nein('«Wiederholen bis» liegt vor dem Datum.');
+  if (r && r.daten.ohne && o.wdh === r.daten.wdh && o.datum === r.daten.datum) o.ohne = r.daten.ohne;
+  kalTun(() => kalSetz({ id: r ? r.id : exId(), daten: o }), 'Gespeichert.', r && o.wdh ? k.f.start : o.datum);
+});
+
 /* ---------- Menü mit fünf Punkten: Übersicht, Mein Team, Spiel, Scouting, Mehr. Alles andere sind Kacheln auf diesen Seiten. ---------- */
 state.tm = { id: '', pid: null }; state.nachLogin = '';
-const MN_T = { uebersicht: 'Alle Spieler', kontakte: 'Kontakte', infos: 'Mitteilungen und Dokumente', anwesend: 'Anwesenheit', training: 'Trainingszeiten', belastung: 'Belastung', kraft: 'Krafttraining', kader: 'Kaderplaner', gespraeche: 'Gespräche', analyse: 'Spielanalyse', zugang: 'Zugänge' };
-const MN_E = { start: 'start', team: 'team', spiel: 'spiel', teams: 'spiel', wurf: 'spiel', report: 'spiel', spieler: 'scouting', merk: 'scouting', halle: 'scouting', mehr: 'mehr', daten: 'mehr' }, MN_S = { analyse: 'spiel', kontakte: 'mehr', infos: 'mehr', zugang: 'mehr' };
-const zsJetzt = () => (state.zs.vorrat ? 'anwesend' : state.zsub === 'zugang' && !zgLeitung() ? 'uebersicht' : state.zsub || 'uebersicht');
+const MN_T = { uebersicht: 'Alle Spieler', kontakte: 'Kontakte', infos: 'Mitteilungen und Dokumente', anwesend: 'Anwesenheit', training: 'Trainingszeiten', belastung: 'Belastung', kraft: 'Krafttraining', kader: 'Kaderplaner', gespraeche: 'Gespräche', analyse: 'Spielanalyse', zugang: 'Zugänge', kalender: 'Mein Kalender' };
+const MN_E = { start: 'start', team: 'team', spiel: 'spiel', teams: 'spiel', wurf: 'spiel', report: 'spiel', spieler: 'scouting', merk: 'scouting', halle: 'scouting', mehr: 'mehr', daten: 'mehr' }, MN_S = { analyse: 'spiel', kontakte: 'mehr', infos: 'mehr', zugang: 'mehr', kalender: 'mehr' };
+const zsJetzt = () => (state.zs.vorrat ? (state.zsub === 'kalender' ? 'kalender' : 'anwesend') : state.zsub === 'zugang' && !zgLeitung() ? 'uebersicht' : state.zsub || 'uebersicht');
 const tmListe = () => (rows(data()).length ? zgTeams(data()) : []), tmVon = (id) => tmListe().find((t) => String(t.id) === String(id));
 function mnMark() {
   const v = state.view, s = zsJetzt(), g = v === 'staefa' ? MN_S[s] || 'team' : MN_E[v] || 'start', tr = zgT(), T = tr ? tmListe() : [], bar = $('#subBar');
@@ -8140,7 +8249,7 @@ function renderStart() {
   const d = data(), z = state.zs, mode = zsMode(), box = $('#viewStart'), heute = isoTag(refNow()), n = stZahl(), netz = navigator.onLine !== false && !z.vorrat && !z.ohneNetz;
   if (!rows(d).length) { box.innerHTML = '<div class="card"><h2>Handball Scouting</h2><p>Hier sind noch keine Daten. Öffne sie einmal mit dem Passwort, solange du Internet hast.</p><button class="btn" data-geh="v:spieler">Passwort eingeben</button></div>'; return; }
   tmHol(); const da = tmDa(), T = zgTeams(d), leit = !zgT(), x = da ? anCtx(d) : null, mehrere = T.length > 1;
-  let h = '<div class="stkopf"><div><h1>Übersicht</h1><p class="muted">' + esc((zgT() && T.length ? T.map((t) => t.label).join(', ') + ' · ' : '') + new Date(refNow()).toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' })) + '</p></div>' + (netz ? '' : '<span class="bl bl1">Ohne Netz</span>') + '</div>' +
+  let h = '<div class="stkopf"><div><h1>Übersicht</h1><p class="muted">' + esc((zgT() && T.length ? T.map((t) => t.label).join(', ') + ' · ' : '') + new Date(refNow()).toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' })) + '</p></div>' + (netz ? '' : '<span class="bl bl1">Ohne Netz</span>') + (da ? '<button class="btn secondary" data-geh="sub:kalender">Mein Kalender</button>' : '') + '</div>' +
     (n ? '<div class="notice"><b>' + (n === 1 ? '1 Eintrag wartet' : n + ' Einträge warten') + ' auf diesem Gerät.</b> ' + (mode === 'verbunden' ? 'Sie werden von selbst übertragen, sobald du Netz hast.' : 'Melde dich an, dann werden sie übertragen.') + '</div>' : '');
   if (!da) h += tmWarte(); else if (!T.length) h += tmOhne();
   else {
@@ -8215,7 +8324,7 @@ function renderSp() {
     (R.length ? '<h2 class="sth2">Letzte Resultate</h2>' + zlBox(R.map(({ s, t }) => zlRow(x ? 'an:' + anKey(s) : 'v:report', '', (ein ? '' : '<b>' + esc(t.label) + '</b> ') + esc((s.spiel.heim ? 'gegen ' : 'bei ') + s.spiel.gegen), anTag(s.ds), '<b class="res">' + s.spiel.res.join(':') + '</b>'))) : '');
 }
 function renderMe() {
-  $('#viewMehr').innerHTML = '<h1>Mehr</h1>' + kacheln([kachel('sub:infos', 'Mitteilungen und Dokumente', 'An ein oder mehrere Teams'), kachel('sub:kontakte', 'Kontakte', 'Spieler und Eltern erreichen'), ...(zgLeitung() ? [kachel('sub:zugang', 'Zugänge', 'Trainer und Spieler freischalten')] : []), kachel('v:daten', 'Daten und App', 'Stand der Daten, App fürs Handy'), kachel('tour', 'Einführung', 'Kurz erklärt, Schritt für Schritt')]) + '<div id="erBox">' + erHTML() + '</div>' +
+  $('#viewMehr').innerHTML = '<h1>Mehr</h1>' + kacheln([kachel('sub:kalender', 'Mein Kalender', 'Trainings, Spiele und private Termine'), kachel('sub:infos', 'Mitteilungen und Dokumente', 'An ein oder mehrere Teams'), kachel('sub:kontakte', 'Kontakte', 'Spieler und Eltern erreichen'), ...(zgLeitung() ? [kachel('sub:zugang', 'Zugänge', 'Trainer und Spieler freischalten')] : []), kachel('v:daten', 'Daten und App', 'Stand der Daten, App fürs Handy'), kachel('tour', 'Einführung', 'Kurz erklärt, Schritt für Schritt')]) + '<div id="erBox">' + erHTML() + '</div>' +
     (zsMode() === 'verbunden' ? '<p class="small muted" style="margin-top:22px">' + (state.zs.me ? 'Angemeldet: ' + esc(state.zs.me.name + zgRolleTxt(data())) + ' · ' : '') + '<button class="linkbtn small" data-abmelden>Abmelden</button></p>' : zsMode() === 'anmelden' ? '<p style="margin-top:22px"><button class="btn" data-geh="login">Anmelden</button></p>' : '');
 }
 $('#viewMehr').addEventListener('click', (e) => { if (e.target.closest('[data-abmelden]')) { zsLogout(false); neuAnsicht(); } });
