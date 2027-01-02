@@ -456,6 +456,22 @@ function faelliges(p: Person, P: Plan[], DA: { team: string; datum: string; von:
   }
   return O;
 }
+// Private Termine aus dem Kalender: gleiche Regeln wie in der App (kalStart). «er» = Minuten vor Beginn, bei ganzen Tagen vor Mitternacht. Die Notiz steht nie in der Nachricht.
+type Privat = { id: string; daten: { titel?: string; datum?: string; dbis?: string; von?: string; bis?: string; ort?: string; wdh?: string; wbis?: string; ohne?: string[]; er?: unknown } };
+function beginnt(o: Privat['daten'], ds: string): boolean {
+  const a = String(o.datum || ''); if (!/^\d{4}-\d\d-\d\d$/.test(a) || ds < a || (Array.isArray(o.ohne) && o.ohne.includes(ds))) return false; if (ds === a) return true; if (!o.wdh || (o.wbis && ds > o.wbis)) return false;
+  return o.wdh === 'm' ? ds.slice(8) === a.slice(8) : o.wdh === 'j' ? ds.slice(5) === a.slice(5) : Math.round((mi(ds, '12:00') - mi(a, '12:00')) / 1440) % (o.wdh === 'w2' ? 14 : 7) === 0;
+}
+function privates(L: Privat[], heute: string, uhr: string): Post[] {
+  const jetzt = mi(heute, uhr), O: Post[] = [];
+  for (const { id, daten: o } of L) for (const ds of [heute, plusT(heute, 1)]) {
+    if (o.er === 'nein' || !beginnt(o, ds)) continue; const u = z5(o.von), er = o.er == null ? (u ? 60 : 360) : Number(o.er); if (!(er >= -720 && er <= 1440)) continue;
+    const b = mi(ds, u || '00:00'), bis = u ? b + (er ? 0 : 10) : b + 1200; if (jetzt < b - er || jetzt >= bis) continue;
+    const t = ds === heute ? 'Heute' : 'Morgen', e = o.dbis && o.dbis > String(o.datum) ? plusT(ds, Math.round((mi(o.dbis, '12:00') - mi(String(o.datum), '12:00')) / 1440)) : '';
+    O.push({ was: 'pr|' + id + '|' + ds + '|' + u + '|' + er, titel: String(o.titel || 'Termin').slice(0, 80), text: t + (u ? ' um ' + u : '') + (e ? ', bis ' + tagL(e) : u && o.bis ? ', bis ' + z5(o.bis) : u ? '' : ', ganzer Tag') + (o.ort ? ', ' + String(o.ort).slice(0, 80) : ''), bis });
+  }
+  return O;
+}
 const geraete = (mail: string): Promise<Geraet[]> => chef('trainerpush?select=endpoint,email,p256dh,auth&email=eq.' + encodeURIComponent(mail));
 const kurzG = (s: unknown) => String(s || '').slice(0, 60);
 async function erinnern() {
@@ -467,7 +483,9 @@ async function erinnern() {
   } catch { /* ohne Gegner */ }
   let geschickt = 0, fehler = 0;
   for (const p of d.personen as Person[]) try {
-    const F = faelliges(p, d.plan, d.da, S, heute, uhr); if (!F.length) continue;
+    const F = faelliges(p, d.plan, d.da, S, heute, uhr);
+    if (p.wahl.privat !== false) try { F.push(...privates(await chef('privattermin?select=id,daten&email=eq.' + encodeURIComponent(p.email) + '&limit=1000'), heute, uhr)); } catch (e) { console.error('Private Termine: ' + (e as Error).message); } // alles andere geht trotzdem raus
+    if (!F.length) continue;
     const neu = new Set((await chef('rpc/erinnern_neu', 'POST', { p_email: p.email, p_was: F.map((f) => f.was) })) as string[]), G = neu.size ? await geraete(p.email) : [];
     for (const f of F) if (neu.has(f.was)) {
       const r = await an(G, { titel: f.titel, text: f.text, tag: f.was }, 'trainerpush', Math.max(300, Math.round((f.bis - jetzt) * 60))); geschickt += r.spieler; fehler += r.fehler;
@@ -488,7 +506,7 @@ Deno.serve(async (req) => {
     }
     if (b.trainer && (tun === 'schluessel' || tun === 'probe')) { // für Trainer und Leitung selbst
       const m = await frag('trainer_ich'); if (!m) return antwort({ fehler: 'Kein Zugriff' }, 403); if (tun === 'schluessel') return antwort({ key: (await schluessel()).oeffentlich });
-      return antwort(await an(await geraete(m), { titel: 'Es klappt', text: 'So erinnert dich die App an Trainings, Spiele und offene Punkte.', tag: 'probe' }, 'trainerpush'));
+      return antwort(await an(await geraete(m), { titel: 'Es klappt', text: 'So erinnert dich die App an Trainings, Spiele, private Termine und offene Punkte.', tag: 'probe' }, 'trainerpush'));
     }
     if (tun === 'schluessel' || tun === 'probe') { // für den Spieler selbst
       const pid = Number((await frag('spieler_pid')) || 0); if (!pid) return antwort({ fehler: 'Kein Zugriff' }, 403);
@@ -705,6 +723,7 @@ alter table public.privattermin enable row level security;
 revoke all on public.privattermin from anon, authenticated;
 grant select, delete on public.privattermin to authenticated;
 grant insert (id, daten), update (id, daten) on public.privattermin to authenticated;
+grant select on public.privattermin to service_role; -- für die Erinnerungen aufs Handy
 drop policy if exists "nur eigene Termine" on public.privattermin;
 create policy "nur eigene Termine" on public.privattermin for all to authenticated
   using (email = public.ich() and public.ist_person() and not public.ist_sicherung())
@@ -712,6 +731,8 @@ create policy "nur eigene Termine" on public.privattermin for all to authenticat
 commit;
 notify pgrst, 'reload schema';
 ```
+
+Erinnerungen an private Termine schickt dasselbe kleine Programm wie in Teil 8. Dafür braucht `spieler-melden` den Code aus Teil 6 in der Fassung ab 02.01.2027. In der Nachricht stehen Titel, Zeit und Ort, nie die Notiz.
 
 ## Platz für Videos
 
